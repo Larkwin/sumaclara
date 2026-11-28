@@ -312,6 +312,7 @@ export function catalogueEntry(ds: Dataset, bundle: Bundle, file: string): Catal
     title: bundle.title,
     product: ds.items[bundle.item].product,
     kind: ds.items[bundle.item].kind,
+    kindOf: ds.items[bundle.item].kind_of,
     variant: bundle.variant,
     sample: bundle.sample,
     status: bundle.status,

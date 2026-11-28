@@ -282,3 +282,63 @@
   font-size: 13px;
   color: var(--ink-2);
 }
+
+/* Ask: search by name. The field is ink on card; only the button is accent. */
+.ask {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ask label {
+  color: var(--ink-2);
+  font-size: 15px;
+}
+
+.ask-row {
+  display: flex;
+  gap: 8px;
+}
+
+.ask-row input {
+  flex: 1;
+  min-width: 0;
+  min-height: 48px;
+  padding: 0 12px;
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+  font-size: 17px;
+}
+
+.ask-row input::placeholder {
+  color: var(--ink-3);
+}
+
+.ask-row input:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 1px;
+}
+
+/* Confirm: a category trace is outlined dashed, like every "not proven for this one". */
+.trace-card.category {
+  border-style: dashed;
+}
+
+.confirm-top {
+  margin: -8px 0 -12px -12px;
+}
+
+.confirm-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.confirm-records {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 15px;
+}

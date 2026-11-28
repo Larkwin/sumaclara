@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
+import { Confirm } from './ask/Confirm.tsx'
+import { search } from './ask/search.ts'
 import type { Tab } from './BottomNav.tsx'
 import type { Bundle, CatalogueEntry } from './bundle/types.ts'
 import { loadBundle, loadCatalogue, loadVersion } from './data/bundles.ts'
@@ -15,8 +17,12 @@ import type { Lens } from './trace/model.ts'
 import { TraceScreen, type Notice } from './trace/TraceScreen.tsx'
 import './App.css'
 
+/** Where Back from a trace goes. */
+type Back = Tab | 'confirm'
+
 type View =
   | { kind: Tab }
+  | { kind: 'confirm'; query: string }
   | { kind: 'link'; failed: boolean }
   | {
       kind: 'trace'
@@ -25,7 +31,7 @@ type View =
       lens?: Lens
       savedCopy: boolean
       notice?: Notice
-      back: Tab
+      back: Back
     }
 
 export default function App() {
@@ -37,6 +43,7 @@ export default function App() {
     linkedSaveId(location.pathname) ? { kind: 'link', failed: false } : { kind: 'home' },
   )
   const [toast, setToast] = useState<string | null>(null)
+  const [query, setQuery] = useState('')
   const online = useOnline()
   useSaves(saves)
 
@@ -66,7 +73,7 @@ export default function App() {
   }, [toast])
 
   const openEntry = useCallback(
-    (entry: CatalogueEntry, back: Tab = 'home') =>
+    (entry: CatalogueEntry, back: Back = 'home') =>
       loadBundle(entry)
         .then((bundle) => setView({ kind: 'trace', bundle, savedCopy: false, back }))
         .catch(() => setError(true)),
@@ -113,9 +120,9 @@ export default function App() {
     }
   }, [catalogue])
 
-  const go = (tab: Tab) => {
+  const go = (to: Back) => {
     if (location.pathname !== '/') history.replaceState(null, '', '/')
-    setView({ kind: tab })
+    setView(to === 'confirm' ? { kind: 'confirm', query } : { kind: to })
   }
 
   let screen
@@ -152,6 +159,17 @@ export default function App() {
         )}
       </main>
     )
+  } else if (view.kind === 'confirm') {
+    const all = catalogue ?? []
+    screen = (
+      <Confirm
+        locale={locale}
+        results={search(all, view.query)}
+        onOpen={(entry) => void openEntry(entry, 'confirm')}
+        onBack={() => go('home')}
+        onGo={go}
+      />
+    )
   } else if (view.kind === 'saved') {
     screen = <SavedScreen saves={saves} locale={locale} onOpen={openSaved} onGo={go} onToast={setToast} />
   } else {
@@ -168,6 +186,9 @@ export default function App() {
         onOpen={(entry) => void openEntry(entry)}
         onGo={go}
         onSwitchLanguage={() => setLocale(locale === 'es-CR' ? 'en' : 'es-CR')}
+        query={query}
+        onQuery={setQuery}
+        onSearch={(q) => setView({ kind: 'confirm', query: q })}
       />
     )
   }

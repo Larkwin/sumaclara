@@ -15,7 +15,7 @@ export function BottomNav({ locale, current, onGo }: { locale: Locale; current: 
           key={tab}
           type="button"
           aria-current={current === tab ? 'page' : undefined}
-          onClick={() => current !== tab && onGo(tab)}
+          onClick={() => onGo(tab)}
         >
           <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
             <path d={ICONS[tab]} fill="none" stroke="currentColor" strokeWidth="1.6" />

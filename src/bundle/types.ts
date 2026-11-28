@@ -224,6 +224,8 @@ export interface CatalogueEntry {
   /** Items of one product are records of possibly the same thing. */
   product: string
   kind: 'product' | 'service' | 'category'
+  /** The category this item is a kind of, offered beside it on Confirm. */
+  kindOf?: string
   variant?: Text
   sample: boolean
   status: 'draft' | 'published'
