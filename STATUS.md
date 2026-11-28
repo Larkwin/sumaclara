@@ -90,6 +90,8 @@ Account `040211217890`, region `us-east-1`. Set `AWS_REGION=us-east-1` for any l
   - On phones the list under the map is short and scrolls.
   - The coffee's mills have no coordinates yet, so its line runs dashed from Los Santos to San José, and the list says "Location not recorded yet" for them.
   - The web build shows maps offline only in a page that loaded them first (no service worker); the phone apps always have them.
+- **Differs from the design doc, on purpose:** map label positions are worked out in the app (`src/trace/maplabels.ts`), from each language's real text, not by the compiler. Bundles stay the same in both languages; the compiler stores stop positions only.
+- **Bundle hashes** were checked to match between CI (Node 22) and a Mac on Node 26, with map paths in the bundles. If a hash ever differs, build the phone app on Node 22 (`.nvmrc`) so its share links match the website's bundles.
 - **The web build has no service worker.** Saved traces open offline in the native apps and within a loaded web session, but not after an offline reload of the website.
 - **The "?" button only shows a "comes next" message**, and so does "Add your record".
 - **Permission text is English only.** `Info.plist` holds English purpose strings and there is no `es.lproj/InfoPlist.strings`, so a phone set to Spanish also sees English. Add it with Ask and Confirm, when the camera is first used.
