@@ -4,6 +4,8 @@ Trace: a phone-first app (plus a one-page site) that shows what a product or ser
 
 Read the technical design doc before changing data shapes or drawings: https://claude.ai/artifact/LLh1YE4CKJUWApG6LhHoR5
 
+Read `STATUS.md` for where the build stands, what hasn't been verified, and what comes next. Keep it current when you finish a piece of work.
+
 ## Non-negotiables
 
 - **One trace screen renders any item from data.** No screens or components special-cased for a product.

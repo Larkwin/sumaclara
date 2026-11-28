@@ -2,7 +2,7 @@
 
 Ask about anything you buy or use. See what it is made of, where each part has been and what it took, with every fact graded and sourced. No scores, no verdicts. Hackathon entry for UN SDG target 12.8; Spanish-first, for Costa Rica.
 
-Working title: Trace. App ID: `co.larkwin.trace`.
+Working title: Trace. App ID: `co.larkwin.trace`. Where the build stands and what comes next: [STATUS.md](STATUS.md).
 
 ## Design docs
 
