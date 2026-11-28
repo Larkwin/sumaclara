@@ -1,6 +1,6 @@
 # Status
 
-Where the build stands, for whoever picks it up next. Updated 28 November 2026, on the `first-deploy-fixes` branch (after the first deploy attempt).
+Where the build stands, for whoever picks it up next. Updated 28 November 2026, after the first deploy and the iOS walk against it.
 
 The design is in the [technical design doc](https://claude.ai/artifact/LLh1YE4CKJUWApG6LhHoR5), with the coffee sourcing sheet in its second tab. The [brief](https://claude.ai/artifact/7UTyfrjpwgy9mLNu4ZUqwA), [design handoff](https://claude.ai/artifact/Lf3rn2XnsJKhY3GGSf939M) and [prototype canvas](https://claude.ai/code/artifact/701fc3e6-c205-4632-9227-3047c7cc26f4) are the source of truth for the why and the UX.
 
@@ -13,7 +13,7 @@ The design is in the [technical design doc](https://claude.ai/artifact/LLh1YE4CK
 | Data tools | Checker and compiler. One bundle per item, named by content hash, plus a catalogue. Journey measures (distance, borders, hand-offs, share known, round trips) graded by their weakest input. | `tools/` |
 | Trace screen | One screen for every item: depth strip, Made of (stand-in shapes per form), Journey (as a stop list), What it took, peek card, where the record stops. | `src/trace/` |
 | Saving | On the phone first with a frozen copy, then sent to the server. Retry, resend when back online, Saved screen, share links `/t/<id>`, newer-version notice, offline bar. | `src/saves/`, `src/SavedScreen.tsx` |
-| Backend | AWS as CDK code: S3 and CloudFront for the site, `/api` through API Gateway and Lambda to DynamoDB, and a GitHub OIDC deploy role. | `infra/` |
+| Backend | AWS as CDK code: S3 and CloudFront for the site, `/api` through API Gateway and Lambda to DynamoDB, and a GitHub OIDC deploy role. Live at https://d1ygma80xyigxw.cloudfront.net. | `infra/` |
 | CI | Every push and pull request: lint, unit tests, build, browser tests, infra tests and synth. Pushes to `main` deploy once these pass and `AWS_DEPLOY_ROLE_ARN` is set. | `.github/workflows/ci.yml` |
 
 **Tests, all passing locally (macOS, Node 26) and in GitHub Actions:**
@@ -24,8 +24,14 @@ The design is in the [technical design doc](https://claude.ai/artifact/LLh1YE4CK
 
 ## Verified
 
-- **GitHub Actions.** Every run on `main` and on branches has passed (app, infra). The deploy job is skipped until `AWS_DEPLOY_ROLE_ARN` is set. The `ci-node24` branch moves the actions to their Node 24 majors (checkout v7, setup-node v7, configure-aws-credentials v6) to clear the Node 20 warning.
-- **iOS Simulator** (Xcode 27.2, iOS 27.2, iPhone 18 Pro), built with no sync server:
+- **GitHub Actions.** App and infra checks pass on every push. The actions run on their Node 24 majors (checkout v7, setup-node v7, configure-aws-credentials v6). Pushes to `main` deploy; the first successful deploy was `6596424`, in about 5 minutes.
+- **The live site** (https://d1ygma80xyigxw.cloudfront.net): the app, share links `/t/<id>`, the catalogue served `no-cache`, and the API (`POST /api/saves` validates, `GET /api/saves/{id}` returns 404 for unknown saves). A preflight from `capacitor://localhost` gets the CORS headers; one from another origin doesn't.
+- **iOS against the live site** (built with `VITE_SYNC_URL=https://d1ygma80xyigxw.cloudfront.net/api VITE_SHARE_URL=https://d1ygma80xyigxw.cloudfront.net`, fresh install):
+  - A save syncs in under a second; Saved says "también en línea", and the API returns the save.
+  - Its share link opens in a browser at the same place (Cátodo, Recorrido).
+  - With the Mac's network cut: the trace opens from the phone with the offline bar ("Sin conexión. Los rastreos guardados se abren igual."); a save stays on the phone ("En este teléfono. No se pudo guardar en línea." with Reintentar); Reintentar while offline tries again without trouble; the save reopens with "Sin conexión · mostrando la copia guardada".
+  - Back online, the app sent the waiting save by itself within a second of the network returning, so Reintentar wasn't needed. Retry succeeding after a failure is covered by the browser test.
+- **iOS Simulator** (Xcode 27.2, iOS 27.2, iPhone 18 Pro), first run, built with no sync server:
   - Builds and launches. The first frame is blank for about 3 seconds on a cold start, then the home list.
   - Walk: open the BRAND1 battery, peek at Metales del cátodo, Ver dentro, Recorrido, save ("Guardado en este teléfono"), Atrás twice, Guardados, Abrir. It reopens on Cátodo with Recorrido selected.
   - The save survives quitting the app and rebooting the simulator. Files are in the app's `Documents/trace/` (`saves.json`, `device.json`, `bundles/<hash>.json`).
@@ -34,42 +40,38 @@ The design is in the [technical design doc](https://claude.ai/artifact/LLh1YE4CK
   - The camera permission prompt shows the Spanish text from `Info.plist`.
 - **Fixed on that run:** the peek card's title was cut off and unreachable, and Ver dentro sat half under the lens bar. The info band now centres safely, the peek keeps its title and actions in view while its lines scroll, and the stage is sized from the height inside the safe areas.
 
-Xcode 27 has no Simulator.app (DeviceHub replaces it) and `simctl` cannot tap. The run was driven through the simulator's web inspector socket, the channel Safari's Develop menu uses, with `simctl io screenshot` for the pictures.
+Xcode 27 has no Simulator.app (DeviceHub replaces it) and `simctl` cannot tap. The runs were driven through the simulator's web inspector socket, the channel Safari's Develop menu uses, with `simctl io screenshot` for the pictures. WebKit's inspector ignores `awaitPromise` on `Runtime.evaluate`; use `Runtime.awaitPromise` for async steps. To test offline, the Mac's own network has to be cut: the simulator has no network switch of its own.
 
 ## Not yet verified
 
-- **iOS offline.** The simulator shares the Mac's network, so reopening a save offline (and the offline bar) has not been seen on iOS yet. It is folded into the walk after the first deploy, which also needs a save made offline and Retry.
 - **Android.** Never compiled: this Mac has no Android SDK, Android Studio or Java. Deferred by choice: iOS only for now, Android once it is installed.
-- **The app on AWS.** `TraceStack` has not been deployed yet (see AWS below). The cloud environment's AWS keys were rejected by AWS. Deploys don't need them, so remove them from that environment's settings.
+- **A real phone.** Only the simulator so far. The cloud environment's AWS keys were rejected by AWS; deploys don't need them, so remove them from that environment's settings.
 
 ## AWS
 
 Account `040211217890`, region `us-east-1`. Set `AWS_REGION=us-east-1` for any local `cdk` command: the local CLI profile defaults to `ca-central-1`.
 
 - **Done, 28 November 2026:** CDK bootstrap (`CDKToolkit`) and `GithubDeployStack`, which made the role `arn:aws:iam::040211217890:role/sdg-trace-github-deploy`. It uses the account's existing GitHub OIDC provider, which another project made; don't delete that provider during clean-up. The GitHub variables `AWS_DEPLOY_ROLE_ARN` and `AWS_REGION` are set.
-- **First deploy, from `main` at `6663208`, failed twice; both causes are fixed on `first-deploy-fixes`:**
+- **First deploy.** `main` at `6663208` failed twice; both causes were fixed in `6596424`, which deployed:
   1. GitHub couldn't assume the role. The repository uses GitHub's immutable OIDC subjects, so tokens say `repo:Larkwin@263109032/sdg-trace@1475136838:ref:refs/heads/main`, not `repo:Larkwin/sdg-trace:…`. The role now trusts the immutable form (`subjectPrefix` in `infra/bin/app.ts`); the corrected role is already deployed.
-  2. `TraceStack` then failed and rolled back: API Gateway's CORS settings refuse `capacitor://localhost` ("Invalid format for origin"). The sync function now answers CORS itself, for the two native origins, with an `OPTIONS` route beside each call. The rollback left nothing behind; the stack sits in `ROLLBACK_COMPLETE`, which the next `cdk deploy` replaces.
+  2. `TraceStack` then failed and rolled back: API Gateway's CORS settings refuse `capacitor://localhost` ("Invalid format for origin"). The sync function now answers CORS itself, for the two native origins, with an `OPTIONS` route beside each call. The rollback left nothing behind.
 - **Tags.** Everything is tagged `project=sdg-trace`: the bootstrap stack (`--tags project=sdg-trace`) and both app stacks (`Tags.of(app)` in `infra/bin/app.ts`, which CloudFormation copies to each resource). The saves table is kept when its stack is deleted, and carries the tag too. To list what exists: `aws resourcegroupstaggingapi get-resources --tag-filters Key=project,Values=sdg-trace --region us-east-1` (IAM roles don't show there; `aws iam list-role-tags --role-name sdg-trace-github-deploy`).
 - **Shared.** The bootstrap stack serves any CDK app in this account and region, not only Trace. Check before removing it.
 
 ## Next, in order
 
-1. **First deploy.** Bootstrap, the deploy role and the GitHub variables are done.
-    - Merge `first-deploy-fixes`; that push deploys. Then rebuild the phone app with `VITE_SYNC_URL=https://<site>/api VITE_SHARE_URL=https://<site>`.
-    - Walk it on the simulator: a save syncs; a save made offline shows Retry and sends; a saved trace reopens offline with the offline bar.
-2. **Drawings.** The generation job and `data/drawings/picks.yaml`, replacing the stand-in shapes in `src/trace/glyphs.tsx`. Needs the SPUR models chosen (still to test).
-3. **Maps.** The two base maps (`cr`, `world`) and projected routes, as specified in the design doc's Maps sections. Journey keeps its stop list as the words.
-4. **The rest of the demo set:**
+1. **Drawings.** The generation job and `data/drawings/picks.yaml`, replacing the stand-in shapes in `src/trace/glyphs.tsx`. Needs the SPUR models chosen (still to test).
+2. **Maps.** The two base maps (`cr`, `world`) and projected routes, as specified in the design doc's Maps sections. Journey keeps its stop list as the words.
+3. **The rest of the demo set:**
     - The pineapple (BRAND2) shows a missing field.
     - The beer (BRAND3) shows a possible duplicate: the same beer brewed in two places.
     - Two category traces, "Coffee, any origin" and "AA battery, any brand", with the `kind_of` fallback graded Typical. `kind_of` is in the schema and checked, but inheritance isn't implemented yet.
-5. **Ask and Confirm.** On-device search over the catalogue's aliases. Photo matching through a second Lambda at `/api/match`, which holds the model key. Confirm with its no-match and possible-duplicate states. The current home list is a stand-in for both.
-6. **English data text.** The translation job into `data/i18n/en.yaml`. Bundles already use any translation whose hash matches the current Spanish.
-7. **How to read, and the one-page site.** The site carries the map data credits.
-8. **Coffee sourcing**, from the sourcing tab. Anything not found becomes an explicit Unknown. Change `status` to `published` only once `npm run data:check` shows 0 missing.
+4. **Ask and Confirm.** On-device search over the catalogue's aliases. Photo matching through a second Lambda at `/api/match`, which holds the model key. Confirm with its no-match and possible-duplicate states. The current home list is a stand-in for both.
+5. **English data text.** The translation job into `data/i18n/en.yaml`. Bundles already use any translation whose hash matches the current Spanish.
+6. **How to read, and the one-page site.** The site carries the map data credits.
+7. **Coffee sourcing**, from the sourcing tab. Anything not found becomes an explicit Unknown. Change `status` to `published` only once `npm run data:check` shows 0 missing.
 
-9. **Android**, once Android Studio is installed on the Mac: an emulator image, `npm run sync`, and the same walk as on iOS.
+8. **Android**, once Android Studio is installed on the Mac: an emulator image, `npm run sync`, and the same walk as on iOS.
 
 ## Open decisions
 
