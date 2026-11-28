@@ -1,13 +1,19 @@
 // One part's route on the trace's base map. The compiler projected every stop;
 // this only layers lines, markers and label buttons over the drawing. Line
 // styles come from the same stop list the words show, so the two can't differ.
-import { useEffect, useId, useState } from 'react'
+//
+// A wide route plays a tour the first time it's shown (maptour.ts): the map
+// flies along it a step at a time, then pulls back to the whole route. Skip,
+// tapping a stop, or choosing one in the list ends it; Replay plays it again.
+// With reduced motion there is no tour, and lines appear without drawing on.
+import { memo, useEffect, useId, useMemo, useState } from 'react'
 import type { Bundle } from '../bundle/types.ts'
-import { tf, type Locale } from '../i18n/index.ts'
+import { t, tf, type Locale } from '../i18n/index.ts'
 import { hasBaseMap, loadBaseMap } from '../maps/load.ts'
 import type { BaseMap } from '../maps/types.ts'
-import { groupStops, placeLabels } from './maplabels.ts'
 import { pick } from './format.ts'
+import { groupStops, placeLabels } from './maplabels.ts'
+import { planTour, tourFrame, type View } from './maptour.ts'
 import type { StopView } from './model.ts'
 
 function regionName(iso2: string, locale: Locale): string {
@@ -24,6 +30,24 @@ function legStyle(stops: StopView[], from: number, to: number): 'solid' | 'dashe
   return 'solid'
 }
 
+const reducedMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
+
+/** Parts that have played their tour in this session, so switching back doesn't replay it. */
+const toured = new Set<string>()
+
+/** The drawing itself: drawn once, not on every frame of a tour. */
+const BaseLayer = memo(function BaseLayer({ map }: { map: BaseMap }) {
+  return (
+    <>
+      <path className="map-sea" d={map.sea} />
+      {map.graticule && <path className="map-grat" d={map.graticule} />}
+      <path className="map-land" d={map.land} />
+      <path className="map-home" d={map.home} />
+      <path className="map-lines" d={map.lines} />
+    </>
+  )
+})
+
 export function RouteMap(props: {
   bundle: Bundle
   route: string
@@ -35,6 +59,9 @@ export function RouteMap(props: {
   const { bundle, route, stops, locale, selected, onPick } = props
   const [map, setMap] = useState<BaseMap | null | 'failed'>(null)
   const ids = useId()
+  const geo = bundle.routes[route].geo!
+  const full = bundle.view!
+  const tourKey = `${bundle.hash}:${route}`
 
   useEffect(() => {
     let live = true
@@ -47,40 +74,77 @@ export function RouteMap(props: {
     }
   }, [bundle.map, bundle.mapVersion])
 
-  const geo = bundle.routes[route].geo!
-  const [vx, vy, vw, vh] = bundle.view!
+  const frameSize = typeof map === 'object' && map ? map.frame : null
+  const tour = useMemo(
+    () => (frameSize && !reducedMotion() ? planTour(geo, full, frameSize) : null),
+    [geo, full, frameSize],
+  )
+
+  // A play of the tour: when its clock started (null until the first frame), and
+  // which stop was chosen then; choosing another stop ends it.
+  const [play, setPlay] = useState<{ at: number | null; sel: number | undefined } | null>(() =>
+    toured.has(tourKey) || reducedMotion() ? null : { at: null, sel: selected },
+  )
+  const [now, setNow] = useState(0)
+  const running = Boolean(play && tour && play.sel === selected)
+
+  useEffect(() => {
+    if (!running || !play || !tour) return
+    toured.add(tourKey)
+    let raf = 0
+    const tick = (time: number) => {
+      if (play.at === null) return setPlay({ ...play, at: time })
+      setNow(time)
+      if (time - play.at >= tour.total) return setPlay(null)
+      raf = requestAnimationFrame(tick)
+    }
+    raf = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(raf)
+  }, [running, play, tour, tourKey])
+
   // Without its drawing (a build that lacks it, or a web page offline before it loaded) the list says it all.
   if (map === 'failed' || !hasBaseMap(bundle.map, bundle.mapVersion!)) return null
-  if (!map) return <div className="route-map" style={{ aspectRatio: `${vw} / ${vh}` }} />
+  if (!map) return <div className="route-map" style={{ aspectRatio: `${full[2]} / ${full[3]}` }} />
 
+  const frame = running && tour ? tourFrame(tour, geo, play!.at === null ? 0 : Math.max(0, now - play!.at)) : null
+  const view: View = frame?.view ?? full
+  const [vx, vy, vw, vh] = view
   const [dw, dh] = map.display
-  // Frame units per display pixel: sizes meant in pixels are multiplied by this.
+  // Frame units per display pixel, for the view on screen now: sizes meant in pixels are multiplied by this.
   const u = vw / dw
   const toDisplay = (p: [number, number]) => [(p[0] - vx) / u, (p[1] - vy) / u] as const
   const last = stops.length - 1
+  const shows = (i: number) => !frame || i <= frame.markersUpTo
 
   // Where you are is labelled first, and names any label it shares; then the route in order.
-  const order = [last, ...stops.keys()].filter((i, k, all) => all.indexOf(i) === k)
+  const labelled = !frame ? null : frame.moving ? [] : frame.labels === 'all' ? null : frame.labels
+  const order = [last, ...stops.keys()].filter((i, k, all) => all.indexOf(i) === k && shows(i) && (!labelled || labelled.includes(i)))
   const points = order.flatMap((i) => {
     const p = geo.at[i]
     return p ? [{ i, x: toDisplay(p)[0], y: toDisplay(p)[1], name: stops[i].name }] : []
   })
-  const labels = placeLabels(groupStops(points), [dw, dh])
-  const cuts = geo.at.flatMap((p, i) => (p && stops[i].arrive === 'cut' && !geo.legs.some((l) => l.to === i) ? [i] : []))
+  // Labels keep clear of the tour button (bottom left) and the credit (bottom right).
+  const overlays = [
+    ...(tour ? [{ left: 0, top: dh - 40, width: 170, height: 40 }] : []),
+    { left: dw - 170, top: dh - 20, width: 170, height: 20 },
+  ]
+  const labels = placeLabels(groupStops(points), [dw, dh], overlays)
+  const cuts = geo.at.flatMap((p, i) => (p && shows(i) && stops[i].arrive === 'cut' && !geo.legs.some((l) => l.to === i) ? [i] : []))
   const named = stops.filter((_, i) => geo.at[i]).map((s) => s.name)
   const alt = tf(locale, 'map.alt', { name: pick(bundle.nodes[route]?.name, locale), stops: [...new Set(named)].join('; ') })
-
   const textSize = 10 * u
   const inView = (x: number, y: number) => x > vx && x < vx + vw && y > vy && y < vy + vh
+  const [fw, fh] = map.frame
+
+  const pickStop = (i: number) => {
+    setPlay(null)
+    onPick(i)
+  }
 
   return (
     <div className="route-map" style={{ aspectRatio: `${dw} / ${dh}` }}>
       <svg className="drw map-svg" viewBox={`${vx} ${vy} ${vw} ${vh}`} role="img" aria-label={alt}>
-        <path className="map-sea" d={map.sea} />
-        {map.graticule && <path className="map-grat" d={map.graticule} />}
-        <path className="map-land" d={map.land} />
-        <path className="map-home" d={map.home} />
-        <path className="map-lines" d={map.lines} />
+        <BaseLayer map={map} />
         <g className="map-names" fontSize={textSize} letterSpacing={1.5 * u}>
           {map.labels
             .filter((l) => inView(l.x, l.y))
@@ -92,11 +156,20 @@ export function RouteMap(props: {
         </g>
 
         {geo.legs.map((leg, k) => {
+          // In a tour, legs ahead of the camera wait; the current one draws as the clock runs.
+          if (frame && k >= frame.drawn && frame.drawing?.leg !== k) return null
           const mask = `${ids}-m${k}`
+          const progress = frame?.drawing?.leg === k ? frame.drawing.progress : undefined
           return (
             <g key={`${route}-${k}`}>
-              <mask id={mask} maskUnits="userSpaceOnUse" x={vx} y={vy} width={vw} height={vh}>
-                <path className="map-draw" d={leg.d} strokeWidth={14 * u} pathLength={1} style={{ animationDelay: `${k * 0.35}s` }} />
+              <mask id={mask} maskUnits="userSpaceOnUse" x={0} y={0} width={fw} height={fh}>
+                <path
+                  className={tour ? 'map-draw-still' : 'map-draw'}
+                  d={leg.d}
+                  strokeWidth={14 * u}
+                  pathLength={1}
+                  style={progress !== undefined ? { strokeDashoffset: 1 - progress } : tour ? undefined : { animationDelay: `${k * 0.35}s` }}
+                />
               </mask>
               <path className={`map-route ${legStyle(stops, leg.from, leg.to)}`} d={leg.d} mask={`url(#${mask})`} />
               {leg.enters && (
@@ -116,7 +189,7 @@ export function RouteMap(props: {
         })}
 
         {geo.at.map((p, i) => {
-          if (!p) return null
+          if (!p || !shows(i)) return null
           const mark = stops[i].mark
           const k = `mk${i}`
           const at = `translate(${p[0]} ${p[1]}) scale(${u})`
@@ -145,7 +218,7 @@ export function RouteMap(props: {
       </svg>
 
       {geo.legs.map((leg, k) => {
-        if (!leg.enters) return null
+        if (!leg.enters || frame) return null
         const [x, y] = toDisplay([leg.enters.x, leg.enters.y])
         const text = tf(locale, 'map.from', { place: stops[leg.from].name, km: new Intl.NumberFormat(locale).format(leg.enters.km) })
         return (
@@ -165,7 +238,7 @@ export function RouteMap(props: {
           type="button"
           className="map-stop"
           aria-pressed={l.stops.includes(selected ?? -1)}
-          onClick={() => onPick(l.stops[0])}
+          onClick={() => pickStop(l.stops[0])}
           style={{
             left: `${(l.left / dw) * 100}%`,
             top: `${(l.top / dh) * 100}%`,
@@ -176,6 +249,17 @@ export function RouteMap(props: {
           {l.text}
         </button>
       ))}
+
+      {tour &&
+        (running ? (
+          <button type="button" className="map-tour" onClick={() => setPlay(null)}>
+            {t(locale, 'map.skip')}
+          </button>
+        ) : (
+          <button type="button" className="map-tour" onClick={() => setPlay({ at: null, sel: selected })}>
+            {t(locale, 'map.replay')}
+          </button>
+        ))}
       <p className="map-credit">{tf(locale, 'map.credit', {})}</p>
     </div>
   )

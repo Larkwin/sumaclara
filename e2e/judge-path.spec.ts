@@ -149,3 +149,31 @@ test('language: Español switches the screens and the data text to Spanish', asy
   await expect(page.locator('.part-label', { hasText: 'Metales del cátodo' })).toBeVisible()
   await expect(page.getByRole('tab', { name: 'Recorrido' })).toBeVisible()
 })
+
+test.describe('with motion', () => {
+  test.use({ reducedMotion: 'no-preference' })
+
+  test('journey tour: a wide route plays step by step, Skip and choosing a stop end it, the coffee has none', async ({ page }) => {
+    await openTrace(page, /BRAND1/)
+    await page.getByRole('tab', { name: 'Journey' }).click()
+    const map = page.locator('.route-map')
+    await map.getByRole('button', { name: 'Skip', exact: true }).click()
+    await expect(map.getByRole('button', { name: 'Replay the journey' })).toBeVisible()
+    await expect(map.getByRole('button', { name: 'Ontario', exact: true })).toBeVisible()
+    await expect(map.locator('.map-route')).toHaveCount(7)
+
+    // Choosing a stop in the list ends a replay at the whole route, with that stop chosen.
+    await map.getByRole('button', { name: 'Replay the journey' }).click()
+    await expect(map.getByRole('button', { name: 'Skip', exact: true })).toBeVisible()
+    await page.locator('.stop', { hasText: 'Port of Vancouver' }).click()
+    await expect(map.getByRole('button', { name: 'Replay the journey' })).toBeVisible()
+    await expect(page.locator('.peek')).toContainText('Port of Vancouver')
+
+    // One regional leg is already in view: no tour.
+    await back(page).click()
+    await openTrace(page, /Tarrazú/)
+    await page.getByRole('tab', { name: 'Journey' }).click()
+    await expect(page.locator('.route-map .map-svg')).toBeVisible()
+    await expect(page.locator('.map-tour')).toHaveCount(0)
+  })
+})

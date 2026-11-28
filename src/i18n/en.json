@@ -61,6 +61,8 @@
   "map.alt": "Map of the route of {name}: {stops}.",
   "map.from": "From {place} · at least {km} km",
   "map.credit": "Map outlines: Natural Earth",
+  "map.skip": "Skip",
+  "map.replay": "Replay the journey",
   "stop.unknown": "Place unknown",
   "stop.missing": "Place not recorded yet",
   "stop.noLocation": "Location not recorded yet",

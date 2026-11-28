@@ -61,6 +61,8 @@
   "map.alt": "Mapa del recorrido de {name}: {stops}.",
   "map.from": "Desde {place} · al menos {km} km",
   "map.credit": "Contornos: Natural Earth",
+  "map.skip": "Saltar",
+  "map.replay": "Recorrer de nuevo",
   "stop.unknown": "Lugar desconocido",
   "stop.missing": "Lugar sin registrar todavía",
   "stop.noLocation": "Ubicación sin registrar todavía",

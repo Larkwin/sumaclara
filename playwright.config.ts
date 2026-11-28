@@ -13,6 +13,8 @@ export default defineConfig({
     baseURL: 'http://127.0.0.1:4174',
     viewport: { width: 390, height: 844 },
     locale: 'en-US',
+    // Steady screens for the tests; the map tour has its own test with motion on.
+    reducedMotion: 'reduce',
     trace: 'off',
     launchOptions: { executablePath },
   },

@@ -48,7 +48,7 @@ export function groupStops(points: StopPoint[]): LabelGroup[] {
   return groups.map(({ names, ...g }) => ({ ...g, text: names.length > 1 ? `${names[0]} +${names.length - 1}` : names[0] }))
 }
 
-type Box = { left: number; top: number; width: number; height: number }
+export type Box = { left: number; top: number; width: number; height: number }
 const overlaps = (a: Box, b: Box) =>
   a.left < b.left + b.width + GAP &&
   b.left < a.left + a.width + GAP &&
@@ -58,7 +58,8 @@ const overlaps = (a: Box, b: Box) =>
 /** Centred over the marker, slid sideways to stay inside the frame. */
 const centred = (x: number, width: number, w: number) => Math.max(GAP, Math.min(w - GAP - width, x - width / 2))
 
-export function placeLabels(groups: LabelGroup[], size: [number, number]): PlacedLabel[] {
+/** Place labels; `avoid` holds other things drawn over the map, such as buttons and the credit. */
+export function placeLabels(groups: LabelGroup[], size: [number, number], avoid: Box[] = []): PlacedLabel[] {
   const [w, h] = size
   const markers: Box[] = groups.map((g) => ({ left: g.x - MARKER, top: g.y - MARKER, width: MARKER * 2, height: MARKER * 2 }))
   const placed: PlacedLabel[] = []
@@ -77,6 +78,7 @@ export function placeLabels(groups: LabelGroup[], size: [number, number]): Place
         c.left + c.width <= w - GAP &&
         c.top + c.height <= h - GAP &&
         !placed.some((p) => overlaps(c, p)) &&
+        !avoid.some((a) => overlaps(c, a)) &&
         !markers.some((m, mi) => mi !== gi && overlaps(c, m)),
     )
     if (fits) placed.push({ ...g, ...fits })

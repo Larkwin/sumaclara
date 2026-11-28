@@ -338,6 +338,34 @@
   .map-draw { animation: none; stroke-dashoffset: 0; }
 }
 
+/* In a tour the clock draws each leg: fully drawn unless told otherwise. */
+.map-draw-still {
+  fill: none;
+  stroke: #fff;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+
+.map-tour {
+  position: absolute;
+  left: 6px;
+  bottom: 6px;
+  height: calc(100cqw * 30 / 390);
+  padding: 0 10px;
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  background: var(--sea);
+  color: var(--accent);
+  font-size: calc(100cqw * 13 / 390);
+  cursor: pointer;
+}
+
+.map-tour::after {
+  content: '';
+  position: absolute;
+  inset: calc(50% - 22px) -4px;
+}
+
 .map-exact,
 .map-here { fill: var(--ink); }
 .map-approx { fill: var(--sea); stroke: var(--ink); stroke-width: 2; }

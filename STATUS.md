@@ -1,6 +1,6 @@
 # Status
 
-Where the build stands, for whoever picks it up next. Updated 28 November 2026, on the `maps` branch: the Journey lens draws each route on a map.
+Where the build stands, for whoever picks it up next. Updated 28 November 2026, on the `map-tour` branch: wide routes play a tour along the map.
 
 The design is in the [technical design doc](https://claude.ai/artifact/LLh1YE4CKJUWApG6LhHoR5), with the coffee sourcing sheet in its second tab. The [brief](https://claude.ai/artifact/7UTyfrjpwgy9mLNu4ZUqwA), [design handoff](https://claude.ai/artifact/Lf3rn2XnsJKhY3GGSf939M) and [prototype canvas](https://claude.ai/code/artifact/701fc3e6-c205-4632-9227-3047c7cc26f4) are the source of truth for the why and the UX.
 
@@ -12,14 +12,14 @@ The design is in the [technical design doc](https://claude.ai/artifact/LLh1YE4CK
 | Data | Shared registries, the ICE grid as a shared node, the Tarrazú coffee (real, `draft`, 45 fields still to source) and the BRAND1 battery (sample, `published`, invented figures labelled "(muestra)", "(sample)" in English, nothing missing). English for every data string of both items, in `data/i18n/en.yaml`. | `data/` |
 | Data tools | Checker and compiler; `npm run data:strings` lists data text with no English, and a published item without full English fails the build. One bundle per item, named by content hash, plus a catalogue. Journey measures (distance, borders, hand-offs, share known, round trips) graded by their weakest input. | `tools/` |
 | Trace screen | One screen for every item: depth strip, Made of (stand-in shapes per form), Journey (the route on a map, then the same stops as a list), What it took, peek card, where the record stops. | `src/trace/` |
-| Maps | Two base maps drawn from Natural Earth (the world-atlas package, public domain): Costa Rica at 1:10m in Transverse Mercator on 84°W with a 50 km scale bar, and the world at 1:110m in Equal Earth centred on 160°W. `npm run maps` writes them; they're committed and ship inside the app. The compiler projects every route onto its trace's map: stop positions, great-circle lines, an arrow for a leg from beyond the Costa Rica map, and a crop of the world around the trace's stops. The app draws lines in ink (solid or dashed from the same rules as the list), markers by place precision, a cut mark after an unknown origin, labels as buttons that open the stop's card, and the lines drawing on in order. Traces saved before maps show the list alone. | `data/registry/maps.yaml`, `tools/maps.ts`, `tools/lib/geo.ts`, `tools/lib/routemap.ts`, `src/maps/`, `src/trace/RouteMap.tsx` |
+| Maps | Two base maps drawn from Natural Earth (the world-atlas package, public domain): Costa Rica at 1:10m in Transverse Mercator on 84°W with a 50 km scale bar, and the world at 1:110m in Equal Earth centred on 160°W. `npm run maps` writes them; they're committed and ship inside the app. The compiler projects every route onto its trace's map: stop positions, great-circle lines, an arrow for a leg from beyond the Costa Rica map, and a crop of the world around the trace's stops. The app draws lines in ink (solid or dashed from the same rules as the list), markers by place precision, a cut mark after an unknown origin, labels as buttons that open the stop's card, and the lines drawing on in order. Traces saved before maps show the list alone. A wide route plays a tour the first time each part is shown in a session: the map flies along it a step at a time (short legs share a step), drawing each leg and naming the stops it reaches, then pulls back to the whole route, in about 5 to 12 seconds. Skip, tapping a stop, or choosing one in the list ends it; Replay plays it again. Which routes tour depends on the geometry alone (`src/trace/maptour.ts`): the battery's parts do, the coffee's one regional leg doesn't. No tour with reduced motion. | `data/registry/maps.yaml`, `tools/maps.ts`, `tools/lib/geo.ts`, `tools/lib/routemap.ts`, `src/maps/`, `src/trace/RouteMap.tsx` |
 | Saving | On the phone first with a frozen copy, then sent to the server. Retry, resend when back online, Saved screen, share links `/t/<id>`, newer-version notice, offline bar. | `src/saves/`, `src/SavedScreen.tsx` |
 | Backend | AWS as CDK code: S3 and CloudFront for the site, `/api` through API Gateway and Lambda to DynamoDB, and a GitHub OIDC deploy role. Live at https://d1ygma80xyigxw.cloudfront.net. | `infra/` |
 | CI | Every push and pull request: lint, unit tests, build, browser tests, infra tests and synth. Pushes to `main` deploy once these pass and `AWS_DEPLOY_ROLE_ARN` is set. | `.github/workflows/ci.yml` |
 
 **Tests, all passing locally (macOS, Node 26) and in GitHub Actions:**
-- 60 unit tests (`npm test`), including where places land on the maps and how labels are placed.
-- 9 browser tests (`npm run e2e`): the judge's path in English, the route map and its labels, offline reopen with the map, the switch to Spanish, and an iPhone SE-sized screen.
+- 68 unit tests (`npm test`), including where places land on the maps, how labels are placed, and how a tour is planned.
+- 10 browser tests (`npm run e2e`): the judge's path in English, the route map and its labels, the map tour, offline reopen with the map, the switch to Spanish, and an iPhone SE-sized screen. They run with reduced motion, except the tour's own test.
 - 32 infra tests (`npm test` in `infra/`).
 - A real `cdk synth` against the production build.
 
@@ -86,7 +86,8 @@ Account `040211217890`, region `us-east-1`. Set `AWS_REGION=us-east-1` for any l
 - **Drawings are the stand-in shapes, by choice**, one simple shape per form.
 - **Map limits.**
   - Los Santos is a dashed ring at its centre point, not its canton outlines. Those need geoBoundaries and a licence check.
-  - Crowded stops can go unlabelled on the map (Monterrey and Manzanillo on the battery's world view); the list under the map names every stop.
+  - Crowded stops can go unlabelled on the whole-route view (Monterrey and Manzanillo on the battery's world map). The tour names them as it passes, and the list under the map names every stop.
+  - The tour ran at a steady 60 fps on the iPhone 18 Pro simulator; not yet tried on a real phone.
   - On phones the list under the map is short and scrolls.
   - The coffee's mills have no coordinates yet, so its line runs dashed from Los Santos to San José, and the list says "Location not recorded yet" for them.
   - The web build shows maps offline only in a page that loaded them first (no service worker); the phone apps always have them.

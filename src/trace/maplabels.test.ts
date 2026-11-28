@@ -39,6 +39,11 @@ describe('map labels', () => {
           expect(a.left + a.width <= b.left || b.left + b.width <= a.left || a.top + a.height <= b.top || b.top + b.height <= a.top).toBe(true)
   })
 
+  it('keeps clear of buttons and text drawn over the map', () => {
+    const [p] = placeLabels([{ stops: [0], x: 50, y: 250, text: 'Ontario' }], [390, 300], [{ left: 0, top: 260, width: 170, height: 40 }])
+    expect(p.top + p.height).toBeLessThanOrEqual(256)
+  })
+
   it('sizes labels generously for their text', () => {
     expect(labelWidth('Ontario')).toBeGreaterThan(70)
   })
