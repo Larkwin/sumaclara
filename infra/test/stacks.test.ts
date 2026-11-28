@@ -56,9 +56,9 @@ describe('sync function', () => {
 })
 
 describe('sync API', () => {
-  it('has exactly the two routes the app calls', () => {
+  it('has exactly the two routes the app calls, and their CORS preflights', () => {
     const keys = Object.values(template.findResources('AWS::ApiGatewayV2::Route')).map((r) => r.Properties.RouteKey)
-    expect(keys.sort()).toEqual(['GET /api/saves/{id}', 'POST /api/saves'])
+    expect(keys.sort()).toEqual(['GET /api/saves/{id}', 'OPTIONS /api/saves', 'OPTIONS /api/saves/{id}', 'POST /api/saves'])
   })
 
   it('is throttled', () => {
@@ -68,9 +68,13 @@ describe('sync API', () => {
     })
   })
 
-  it('allows the native apps by origin', () => {
-    template.hasResourceProperties('AWS::ApiGatewayV2::Api', {
-      CorsConfiguration: Match.objectLike({ AllowOrigins: ['capacitor://localhost', 'https://localhost'] }),
+  // API Gateway's own CORS refuses capacitor://localhost ("Invalid format for
+  // origin"), so the function answers CORS and the API has none of its own.
+  it('allows the native apps by origin, in the function', () => {
+    const apis = Object.values(template.findResources('AWS::ApiGatewayV2::Api'))
+    expect(apis.every((a) => a.Properties.CorsConfiguration === undefined)).toBe(true)
+    template.hasResourceProperties('AWS::Lambda::Function', {
+      Environment: { Variables: Match.objectLike({ ALLOWED_ORIGINS: 'capacitor://localhost,https://localhost' }) },
     })
   })
 })
@@ -144,9 +148,16 @@ describe('web hosting', () => {
 
 describe('GitHub deploy role', () => {
   const gh = Template.fromStack(
-    new GithubDeployStack(new App(), 'Gh', { env, repository: 'Larkwin/sdg-trace', branch: 'main' }),
+    new GithubDeployStack(new App(), 'Gh', {
+      env,
+      repository: 'Larkwin/sdg-trace',
+      subjectPrefix: 'repo:Larkwin@263109032/sdg-trace@1475136838',
+      branch: 'main',
+    }),
   )
 
+  // The repository uses GitHub's immutable OIDC subjects (owner and repository
+  // IDs), so a renamed or recreated repository with the same name can't match.
   it('trusts only this repository main branch, through OIDC', () => {
     gh.hasResourceProperties('AWS::IAM::Role', {
       AssumeRolePolicyDocument: {
@@ -156,7 +167,7 @@ describe('GitHub deploy role', () => {
             Condition: {
               StringEquals: {
                 'token.actions.githubusercontent.com:aud': 'sts.amazonaws.com',
-                'token.actions.githubusercontent.com:sub': 'repo:Larkwin/sdg-trace:ref:refs/heads/main',
+                'token.actions.githubusercontent.com:sub': 'repo:Larkwin@263109032/sdg-trace@1475136838:ref:refs/heads/main',
               },
             },
           }),
@@ -179,6 +190,7 @@ describe('GitHub deploy role', () => {
       new GithubDeployStack(new App(), 'Gh2', {
         env,
         repository: 'Larkwin/sdg-trace',
+        subjectPrefix: 'repo:Larkwin@263109032/sdg-trace@1475136838',
         branch: 'main',
         existingProviderArn: 'arn:aws:iam::123456789012:oidc-provider/token.actions.githubusercontent.com',
       }),

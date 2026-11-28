@@ -6,12 +6,13 @@
 //
 // The web build calls /api on its own origin, so it needs no CORS. The native
 // apps call the full URL and are allowed by origin (capacitor://localhost,
-// https://localhost).
+// https://localhost). The sync function answers CORS itself: API Gateway's CORS
+// settings refuse the capacitor:// scheme.
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { Annotations, CfnOutput, Duration, RemovalPolicy, Stack, type StackProps } from 'aws-cdk-lib'
-import { CorsHttpMethod, HttpApi, HttpMethod, HttpStage } from 'aws-cdk-lib/aws-apigatewayv2'
+import { HttpApi, HttpMethod, HttpStage } from 'aws-cdk-lib/aws-apigatewayv2'
 import { HttpLambdaIntegration } from 'aws-cdk-lib/aws-apigatewayv2-integrations'
 import * as cloudfront from 'aws-cdk-lib/aws-cloudfront'
 import { HttpOrigin, S3BucketOrigin } from 'aws-cdk-lib/aws-cloudfront-origins'
@@ -59,7 +60,11 @@ export class TraceStack extends Stack {
       architecture: Architecture.ARM_64,
       memorySize: 256,
       timeout: Duration.seconds(5),
-      environment: { TABLE_NAME: table.tableName },
+      environment: {
+        TABLE_NAME: table.tableName,
+        // The function answers CORS: API Gateway's CORS refuses capacitor://localhost.
+        ALLOWED_ORIGINS: [...NATIVE_ORIGINS, ...(props.extraOrigins ?? [])].join(','),
+      },
       logGroup: new LogGroup(this, 'SyncLogs', {
         retention: RetentionDays.ONE_MONTH,
         removalPolicy: RemovalPolicy.DESTROY,
@@ -79,12 +84,6 @@ export class TraceStack extends Stack {
     const api = new HttpApi(this, 'Api', {
       description: 'Trace sync API',
       createDefaultStage: false,
-      corsPreflight: {
-        allowOrigins: [...NATIVE_ORIGINS, ...(props.extraOrigins ?? [])],
-        allowMethods: [CorsHttpMethod.GET, CorsHttpMethod.POST],
-        allowHeaders: ['content-type'],
-        maxAge: Duration.hours(1),
-      },
     })
     new HttpStage(this, 'ApiStage', {
       httpApi: api,
@@ -94,8 +93,8 @@ export class TraceStack extends Stack {
       throttle: { rateLimit: 20, burstLimit: 40 },
     })
     const integration = new HttpLambdaIntegration('SyncIntegration', syncFn)
-    api.addRoutes({ path: '/api/saves', methods: [HttpMethod.POST], integration })
-    api.addRoutes({ path: '/api/saves/{id}', methods: [HttpMethod.GET], integration })
+    api.addRoutes({ path: '/api/saves', methods: [HttpMethod.POST, HttpMethod.OPTIONS], integration })
+    api.addRoutes({ path: '/api/saves/{id}', methods: [HttpMethod.GET, HttpMethod.OPTIONS], integration })
 
     // The web build: private bucket, served only through CloudFront.
     const bucket = new Bucket(this, 'Site', {

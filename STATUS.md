@@ -1,6 +1,6 @@
 # Status
 
-Where the build stands, for whoever picks it up next. Updated 28 November 2026, on the `native-first-run` branch (after the first local and iOS Simulator runs).
+Where the build stands, for whoever picks it up next. Updated 28 November 2026, on the `first-deploy-fixes` branch (after the first deploy attempt).
 
 The design is in the [technical design doc](https://claude.ai/artifact/LLh1YE4CKJUWApG6LhHoR5), with the coffee sourcing sheet in its second tab. The [brief](https://claude.ai/artifact/7UTyfrjpwgy9mLNu4ZUqwA), [design handoff](https://claude.ai/artifact/Lf3rn2XnsJKhY3GGSf939M) and [prototype canvas](https://claude.ai/code/artifact/701fc3e6-c205-4632-9227-3047c7cc26f4) are the source of truth for the why and the UX.
 
@@ -19,7 +19,7 @@ The design is in the [technical design doc](https://claude.ai/artifact/LLh1YE4CK
 **Tests, all passing locally (macOS, Node 26) and in GitHub Actions:**
 - 44 unit tests (`npm test`).
 - 6 browser tests (`npm run e2e`): the judge's path, plus the peek card on an iPhone SE-sized screen.
-- 29 infra tests (`npm test` in `infra/`).
+- 32 infra tests (`npm test` in `infra/`).
 - A real `cdk synth` against the production build.
 
 ## Verified
@@ -46,15 +46,17 @@ Xcode 27 has no Simulator.app (DeviceHub replaces it) and `simctl` cannot tap. T
 
 Account `040211217890`, region `us-east-1`. Set `AWS_REGION=us-east-1` for any local `cdk` command: the local CLI profile defaults to `ca-central-1`.
 
-- **Done, 28 November 2026:** CDK bootstrap (`CDKToolkit`) and `GithubDeployStack`, which made the role `arn:aws:iam::040211217890:role/sdg-trace-github-deploy`. It uses the account's existing GitHub OIDC provider, which another project made; don't delete that provider during clean-up.
+- **Done, 28 November 2026:** CDK bootstrap (`CDKToolkit`) and `GithubDeployStack`, which made the role `arn:aws:iam::040211217890:role/sdg-trace-github-deploy`. It uses the account's existing GitHub OIDC provider, which another project made; don't delete that provider during clean-up. The GitHub variables `AWS_DEPLOY_ROLE_ARN` and `AWS_REGION` are set.
+- **First deploy, from `main` at `6663208`, failed twice; both causes are fixed on `first-deploy-fixes`:**
+  1. GitHub couldn't assume the role. The repository uses GitHub's immutable OIDC subjects, so tokens say `repo:Larkwin@263109032/sdg-trace@1475136838:ref:refs/heads/main`, not `repo:Larkwin/sdg-trace:…`. The role now trusts the immutable form (`subjectPrefix` in `infra/bin/app.ts`); the corrected role is already deployed.
+  2. `TraceStack` then failed and rolled back: API Gateway's CORS settings refuse `capacitor://localhost` ("Invalid format for origin"). The sync function now answers CORS itself, for the two native origins, with an `OPTIONS` route beside each call. The rollback left nothing behind; the stack sits in `ROLLBACK_COMPLETE`, which the next `cdk deploy` replaces.
 - **Tags.** Everything is tagged `project=sdg-trace`: the bootstrap stack (`--tags project=sdg-trace`) and both app stacks (`Tags.of(app)` in `infra/bin/app.ts`, which CloudFormation copies to each resource). The saves table is kept when its stack is deleted, and carries the tag too. To list what exists: `aws resourcegroupstaggingapi get-resources --tag-filters Key=project,Values=sdg-trace --region us-east-1` (IAM roles don't show there; `aws iam list-role-tags --role-name sdg-trace-github-deploy`).
 - **Shared.** The bootstrap stack serves any CDK app in this account and region, not only Trace. Check before removing it.
 
 ## Next, in order
 
-1. **First deploy.** Bootstrap and the deploy role are done.
-    - Set the `AWS_DEPLOY_ROLE_ARN` and `AWS_REGION` variables in GitHub.
-    - The next push to `main` deploys. Then rebuild the phone app with `VITE_SYNC_URL=https://<site>/api VITE_SHARE_URL=https://<site>`.
+1. **First deploy.** Bootstrap, the deploy role and the GitHub variables are done.
+    - Merge `first-deploy-fixes`; that push deploys. Then rebuild the phone app with `VITE_SYNC_URL=https://<site>/api VITE_SHARE_URL=https://<site>`.
     - Walk it on the simulator: a save syncs; a save made offline shows Retry and sends; a saved trace reopens offline with the offline bar.
 2. **Drawings.** The generation job and `data/drawings/picks.yaml`, replacing the stand-in shapes in `src/trace/glyphs.tsx`. Needs the SPUR models chosen (still to test).
 3. **Maps.** The two base maps (`cr`, `world`) and projected routes, as specified in the design doc's Maps sections. Journey keeps its stop list as the words.

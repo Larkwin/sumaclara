@@ -5,6 +5,10 @@
 //
 // Saves hold no personal data: an anonymous device ID, which trace, and where
 // in it. A save can only be overwritten by the device that made it.
+//
+// CORS is answered here, not by API Gateway, whose CORS settings refuse the
+// native apps' origin (capacitor://localhost). The web build calls /api on its
+// own origin and needs none.
 import { ConditionalCheckFailedException, DynamoDBClient } from '@aws-sdk/client-dynamodb'
 import { DynamoDBDocumentClient, GetCommand, PutCommand } from '@aws-sdk/lib-dynamodb'
 import type { APIGatewayProxyEventV2, APIGatewayProxyStructuredResultV2 } from 'aws-lambda'
@@ -66,7 +70,30 @@ export function parseSave(raw: unknown): { deviceId: string; save: PublicSave } 
   return { deviceId, save: { id, item, hash, path: path as string[], lens: lens as PublicSave['lens'], savedAt } }
 }
 
-export function makeHandler(store: Store, now: () => Date = () => new Date()) {
+const PREFLIGHT = {
+  'access-control-allow-methods': 'GET, POST',
+  'access-control-allow-headers': 'content-type',
+  'access-control-max-age': '3600',
+}
+
+/** The CORS headers for a request from this origin: none unless it is allowed. */
+function corsFor(origin: string | undefined, origins: readonly string[]): Record<string, string> {
+  return origin && origins.includes(origin) ? { 'access-control-allow-origin': origin, vary: 'origin' } : {}
+}
+
+export function makeHandler(store: Store, now: () => Date = () => new Date(), origins: readonly string[] = []) {
+  const route = routes(store, now)
+  return async (event: APIGatewayProxyEventV2): Promise<APIGatewayProxyStructuredResultV2> => {
+    const cors = corsFor(event.headers?.origin, origins)
+    if (event.routeKey?.startsWith('OPTIONS ')) {
+      return { statusCode: 204, headers: Object.keys(cors).length ? { ...cors, ...PREFLIGHT } : {} }
+    }
+    const res = await route(event)
+    return { ...res, headers: { ...res.headers, ...cors } }
+  }
+}
+
+function routes(store: Store, now: () => Date) {
   return async (event: APIGatewayProxyEventV2): Promise<APIGatewayProxyStructuredResultV2> => {
     try {
       if (event.routeKey === 'POST /api/saves') {
@@ -129,6 +156,6 @@ export function dynamoStore(tableName: string, client = DynamoDBDocumentClient.f
 let live: ReturnType<typeof makeHandler> | undefined
 
 export const handler = (event: APIGatewayProxyEventV2) => {
-  live ??= makeHandler(dynamoStore(process.env.TABLE_NAME ?? ''))
+  live ??= makeHandler(dynamoStore(process.env.TABLE_NAME ?? ''), undefined, (process.env.ALLOWED_ORIGINS ?? '').split(',').filter(Boolean))
   return live(event)
 }

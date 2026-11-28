@@ -11,7 +11,7 @@ The AWS set-up for Trace, as code (AWS CDK, TypeScript). One domain serves every
 - **Saves table.** On-demand, with point-in-time recovery. It is kept if the stack is deleted. Rows hold an anonymous device ID, which trace and where in it, and nothing personal.
 - **Sync function.** It can read and write single saves and nothing else. It validates every field, refuses to overwrite another device's save, and never returns device IDs.
 - **Uploads.** Hashed files are cached for a year; `index.html` and `bundles/index.json` are never cached. Old files are kept, so a share link to an earlier version of a trace still loads that version.
-- **Deploys.** GitHub Actions deploys through OpenID Connect, so no AWS keys are stored in GitHub. Only workflows on `main` of `Larkwin/sdg-trace` can assume the role, and the role can only hand off to the CDK bootstrap roles.
+- **Deploys.** GitHub Actions deploys through OpenID Connect, so no AWS keys are stored in GitHub. Only workflows on `main` of `Larkwin/sdg-trace` can assume the role, and the role can only hand off to the CDK bootstrap roles. The repository uses GitHub's immutable OIDC subjects, so tokens name it by IDs (`repo:Larkwin@263109032/sdg-trace@1475136838`); that prefix is `subjectPrefix` in `bin/app.ts`. If the role can't be assumed ("Not authorized to perform sts:AssumeRoleWithWebIdentity"), compare it with `gh api repos/Larkwin/sdg-trace/actions/oidc/customization/sub`.
 
 ## One-time set-up
 

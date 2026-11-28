@@ -29,6 +29,10 @@ const get = (id: string): APIGatewayProxyEventV2 =>
   ({ routeKey: 'GET /api/saves/{id}', pathParameters: { id }, isBase64Encoded: false }) as unknown as APIGatewayProxyEventV2
 
 const clock = () => new Date('2026-11-29T15:00:05.000Z')
+const ORIGINS = ['capacitor://localhost', 'https://localhost']
+const from = (origin: string, event: APIGatewayProxyEventV2): APIGatewayProxyEventV2 => ({ ...event, headers: { origin } })
+const preflight = (path: string, origin: string): APIGatewayProxyEventV2 =>
+  ({ routeKey: `OPTIONS ${path}`, headers: { origin }, isBase64Encoded: false }) as unknown as APIGatewayProxyEventV2
 
 describe('POST /api/saves', () => {
   it('stores a valid save with its device and when it arrived', async () => {
@@ -100,5 +104,38 @@ describe('when storage fails', () => {
     const res = await makeHandler(broken, clock)(get(ID))
     expect(res.statusCode).toBe(500)
     expect(res.body).not.toContain('sdg-trace')
+  })
+})
+
+describe('CORS for the native apps', () => {
+  it('answers a preflight from an allowed origin', async () => {
+    const res = await makeHandler(memoryStore(), clock, ORIGINS)(preflight('/api/saves', 'capacitor://localhost'))
+    expect(res.statusCode).toBe(204)
+    expect(res.headers).toMatchObject({
+      'access-control-allow-origin': 'capacitor://localhost',
+      'access-control-allow-methods': 'GET, POST',
+      'access-control-allow-headers': 'content-type',
+      'access-control-max-age': '3600',
+      vary: 'origin',
+    })
+  })
+
+  it('names the allowed origin on real responses too', async () => {
+    const handler = makeHandler(memoryStore(), clock, ORIGINS)
+    const posted = await handler(from('https://localhost', post({ deviceId: DEVICE, save })))
+    expect(posted.statusCode).toBe(201)
+    expect(posted.headers).toMatchObject({ 'access-control-allow-origin': 'https://localhost', vary: 'origin' })
+    const got = await handler(from('capacitor://localhost', get(ID)))
+    expect(got.statusCode).toBe(200)
+    expect(got.headers).toMatchObject({ 'access-control-allow-origin': 'capacitor://localhost' })
+  })
+
+  it('gives other origins, and requests with none, no CORS headers', async () => {
+    const handler = makeHandler(memoryStore(), clock, ORIGINS)
+    const other = await handler(preflight('/api/saves/{id}', 'https://example.com'))
+    expect(other.statusCode).toBe(204)
+    expect(other.headers?.['access-control-allow-origin']).toBeUndefined()
+    const same = await handler(post({ deviceId: DEVICE, save }))
+    expect(same.headers?.['access-control-allow-origin']).toBeUndefined()
   })
 })

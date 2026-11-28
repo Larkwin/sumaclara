@@ -9,6 +9,13 @@ import type { Construct } from 'constructs'
 export interface GithubDeployStackProps extends StackProps {
   /** owner/name */
   repository: string
+  /**
+   * How GitHub names the repository in its OIDC tokens: `sub_claim_prefix` from
+   * `gh api repos/<owner>/<name>/actions/oidc/customization/sub`. With immutable
+   * subjects on, it carries the owner and repository IDs
+   * (`repo:<owner>@<owner id>/<name>@<repo id>`); without, `repo:<owner>/<name>`.
+   */
+  subjectPrefix: string
   branch: string
   /** An account can hold one GitHub OIDC provider; pass its ARN if it already exists. */
   existingProviderArn?: string
@@ -32,7 +39,7 @@ export class GithubDeployStack extends Stack {
       assumedBy: new iam.WebIdentityPrincipal(provider.openIdConnectProviderArn, {
         StringEquals: {
           'token.actions.githubusercontent.com:aud': 'sts.amazonaws.com',
-          'token.actions.githubusercontent.com:sub': `repo:${props.repository}:ref:refs/heads/${props.branch}`,
+          'token.actions.githubusercontent.com:sub': `${props.subjectPrefix}:ref:refs/heads/${props.branch}`,
         },
       }),
     })
