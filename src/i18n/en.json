@@ -61,6 +61,7 @@
   "took.from": "From: {name}",
   "journey.parts": "Part",
   "journey.summary": "{distance} · {borders} · {handoffs}",
+  "journey.labelled": "{label}: {value}",
   "journey.borders.one": "{n} border",
   "journey.borders.other": "{n} borders",
   "journey.handoffs.one": "{n} hand-off",

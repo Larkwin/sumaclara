@@ -103,7 +103,7 @@ test('missing data: the pineapple farm is named but its location is not recorded
   await openTrace(page, /BRAND2/)
   await page.getByRole('tab', { name: 'Journey' }).click()
   await expect(page.locator('.stop', { hasText: 'BRAND2 farm' })).toContainText('Location not recorded yet')
-  await expect(page.locator('.info')).toContainText('Not recorded yet · 0 borders · 1 hand-off')
+  await expect(page.locator('.info')).toContainText('Distance travelled: not recorded yet · 0 borders · 1 hand-off')
 
   await page.getByRole('tab', { name: 'What it took' }).click()
   await page.getByRole('button', { name: 'Environment' }).click()
@@ -121,6 +121,19 @@ test('possible duplicate: the two BRAND3 beer records point at each other', asyn
   await expect(others).toContainText('This one: Brewed in Mexico.')
   await page.getByRole('tab', { name: 'Journey' }).click()
   await expect(page.locator('.stop', { hasText: 'Brewery, Guadalajara' })).toBeVisible()
+})
+
+test('category: "Coffee, any origin" is listed after the products and backs the Tarrazú cup', async ({ page }) => {
+  await page.goto('/')
+  const titles = await page.locator('.trace-card-title').allTextContents()
+  expect(titles.slice(-2).sort()).toEqual(['AA battery, any brand', 'Coffee, any origin'])
+  await page.getByRole('button', { name: /Coffee, any origin/ }).click()
+  await expect(page.locator('.stage-made')).toBeVisible()
+  await page.getByRole('tab', { name: 'What it took' }).click()
+  // A category has no journey of its own to count.
+  await expect(page.getByRole('button', { name: 'Journey', exact: true })).toHaveCount(0)
+  await page.getByRole('button', { name: 'Environment' }).click()
+  await expect(page.locator('.tile', { hasText: 'Deforestation' })).toContainText('Unknown')
 })
 
 test('failure: a save that cannot reach the server stays on the phone and Try again sends it', async ({ page }) => {

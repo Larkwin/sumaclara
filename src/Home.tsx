@@ -45,7 +45,7 @@ export function Home(props: {
             <p className="muted">{t(locale, 'home.loading')}</p>
           ) : (
             <ul className="trace-list">
-              {catalogue.map((entry) => (
+              {[...catalogue.filter((e) => e.kind !== 'category'), ...catalogue.filter((e) => e.kind === 'category')].map((entry) => (
                 <li key={entry.item}>
                   <button type="button" className="trace-card" onClick={() => onOpen(entry)}>
                     <span className="trace-card-title">{pick(entry.title, locale)}</span>

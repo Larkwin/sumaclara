@@ -113,6 +113,15 @@ describe('the real data', () => {
     expect(build(ds, 'bateria-marca-aa').others).toBeUndefined()
   })
 
+  it('links the coffee to its category, which only gives figures it has sourced', () => {
+    const b = build(ds, 'cafe-tarrazu-taza')
+    expect(b.kindOf).toEqual({ item: 'cafe-cualquier-origen', title: { es: 'Café, cualquier origen', en: 'Coffee, any origin' } })
+    for (const id of b.took.filter((id) => b.claims[id].from)) {
+      expect(b.claims[id].value?.placeholder, id).toBeUndefined()
+      expect(['typical', 'modelled', 'unknown'], id).toContain(b.claims[id].grade)
+    }
+  })
+
   it('has English for every string of every item', () => {
     for (const id of Object.keys(report.items)) {
       const missing: Untranslated[] = []
@@ -305,6 +314,16 @@ describe('category fallback', () => {
     const b = compileItem(ds, report.items.prueba)
     expect(b.took).toContain('item/categoria:water')
     expect(b.took).not.toContain('item/prueba:water')
+  })
+
+  it('takes nothing from a category still waiting for its own figure', () => {
+    const ds = withCategory(
+      '  - { on: item/prueba, measure: water, value: { n: "[##]" }, unit: L, grade: typical, source: s-a }',
+      '  - { on: item/categoria, measure: water, value: { n: "[##]" }, unit: L, grade: typical, source: s-a }',
+    )
+    const b = build(ds, 'prueba')
+    expect(b.took).toContain('item/prueba:water')
+    expect(b.took).not.toContain('item/categoria:water')
   })
 
   it('keeps the category’s claim ids, so its English applies', () => {

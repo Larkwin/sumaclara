@@ -61,6 +61,7 @@
   "took.from": "De: {name}",
   "journey.parts": "Parte",
   "journey.summary": "{distance} · {borders} · {handoffs}",
+  "journey.labelled": "{label}: {value}",
   "journey.borders.one": "{n} frontera",
   "journey.borders.other": "{n} fronteras",
   "journey.handoffs.one": "{n} traspaso",

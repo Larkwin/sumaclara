@@ -53,6 +53,7 @@ export interface Reach {
   /**
    * Item measures taken from the category the item is a kind of: those the item
    * doesn't state, or states only as a placeholder. An explicit Unknown is stated.
+   * A category's own placeholder is never taken.
    */
   inherited: { row: ClaimRow; from: string }[]
   refs: Ref[]
@@ -220,7 +221,8 @@ export function reach(ds: Dataset, itemId: string): Reach {
     )
     for (const row of ds.claims) {
       if (row.on !== `item/${category.id}` || (row.scope !== undefined && row.scope !== category.id)) continue
-      if (stated.has(row.measure)) continue
+      // A category still waiting for its own figure has nothing to give yet.
+      if (stated.has(row.measure) || isPlaceholderValue(row.value ?? undefined)) continue
       r.inherited.push({ row, from: category.id })
       const at = `claims[${row.index}]`
       ref('measure', row.measure, row.file, `${at}.measure`)

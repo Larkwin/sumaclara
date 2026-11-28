@@ -1,6 +1,6 @@
 # A cup of Tarrazú coffee. Real trace, draft until every [placeholder] is
 # sourced (see the Coffee sourcing tab of the technical design doc).
-# kind_of: cafe-cualquier-origen comes back once the category trace exists.
+# Whatever it lacks, the category trace "Coffee, any origin" fills, graded Typical at best.
 
 item:
   id: cafe-tarrazu-taza
@@ -11,6 +11,7 @@ item:
   map: cr
   per: taza
   root: taza-de-cafe
+  kind_of: cafe-cualquier-origen
   aliases: [café de Tarrazú, cafecito, taza de café, café]
 
 nodes:

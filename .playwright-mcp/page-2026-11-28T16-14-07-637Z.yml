@@ -1,0 +1,12 @@
+- generic [active] [ref=e1]:
+  - generic [ref=e2]:
+    - generic [ref=e5]:
+      - generic [ref=e11]:
+        - link "@OECtoday is on twitter." [ref=e12] [cursor=pointer]:
+          - /url: https://twitter.com/OECtoday
+        - generic [ref=e13]: Follow to be the first to know about trade insights.
+        - link "Learn More" [ref=e14] [cursor=pointer]:
+          - /url: https://twitter.com/OECtoday
+      - generic [ref=e20]: Loading ...
+    - main [ref=e23]
+  - alert [ref=e24]

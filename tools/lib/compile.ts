@@ -192,7 +192,8 @@ export function compileItem(ds: Dataset, report: ItemReport, untranslated?: Untr
         known: calcClaim(`${base}:chain_known`, 'chain_known', j.known),
       }
       routes[input.node] = { stops, ...ids, roundTrip: j.roundTrip, continents: j.continents }
-      if (input === principal) principalRoute.push(ids.distance, ids.borders, ids.handoffs, ids.known)
+      // A category has no journey of its own to measure: its routes are only what is typical.
+      if (input === principal && item.kind !== 'category') principalRoute.push(ids.distance, ids.borders, ids.handoffs, ids.known)
     }
   }
 
