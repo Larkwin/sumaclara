@@ -11,6 +11,7 @@ item:
   per: batería
   root: bateria
   aliases: [batería, pila, pila AA, batería AA]
+  photo: { class: AA battery, description: An AA battery whose label shows the brand BRAND1., must_read: [BRAND1] }
   here:
     place: tienda-sj
     activity: Vendida aquí

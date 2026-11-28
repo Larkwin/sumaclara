@@ -18,6 +18,13 @@ export interface MatchProduct {
   mustRead: string[]
 }
 
+/** What the server matches photos against: compiled from data/ into bundles/match.json. */
+export interface MatchCatalogue {
+  products: MatchProduct[]
+  /** Category traces by the class of object they cover, offered when no product matches. */
+  categories: { item: string; class: string }[]
+}
+
 export interface Match {
   /** What the photo shows: one of the known classes, or a short name of its own. */
   objectType: string
@@ -51,6 +58,14 @@ export function matchPrompt(products: MatchProduct[], extraClasses: string[] = [
 }
 
 const fold = (s: string) => s.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase()
+
+/** The category trace for what the model saw: its class named in the object type, or the other way round. */
+export function categoryFor(objectType: string, categories: MatchCatalogue['categories']): string | null {
+  const seen = fold(objectType)
+  if (!seen) return null
+  const hit = categories.find((c) => seen.includes(fold(c.class)) || fold(c.class).includes(seen))
+  return hit?.item ?? null
+}
 
 /** The JSON object in a model's reply (bare, fenced, or alone in an array). */
 function firstObject(reply: string): Record<string, unknown> | null {

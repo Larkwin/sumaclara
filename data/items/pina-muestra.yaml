@@ -13,6 +13,7 @@ item:
   per: piña
   root: pina
   aliases: [piña, piña dorada, fruta]
+  photo: { class: pineapple, description: A pineapple with a sticker showing the brand BRAND2., must_read: [BRAND2] }
   here:
     place: tienda-sj
     activity: Vendida aquí

@@ -13,6 +13,7 @@ item:
   per: taza
   root: cafe-tipico
   aliases: [café, taza de café, cafecito, café de cualquier origen]
+  photo: { class: coffee }
 
 nodes:
   cafe-tipico:        { name: "Café, cualquier origen", form: liquid, made_by: preparar-cafe-tipico }

@@ -2,7 +2,8 @@
 //
 //   https://<site>/            the web build, from a private S3 bucket through CloudFront
 //   https://<site>/t/<id>      share links: any path without a file extension serves the app
-//   https://<site>/api/*       the sync API: API Gateway (HTTP) → Lambda → DynamoDB
+//   https://<site>/api/*       the API: saves (API Gateway → Lambda → DynamoDB), and
+//                              photo matching (API Gateway → Lambda → Claude)
 //
 // The web build calls /api on its own origin, so it needs no CORS. The native
 // apps call the full URL and are allowed by origin (capacitor://localhost,
@@ -12,16 +13,18 @@ import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { Annotations, CfnOutput, Duration, RemovalPolicy, Stack, type StackProps } from 'aws-cdk-lib'
-import { HttpApi, HttpMethod, HttpStage } from 'aws-cdk-lib/aws-apigatewayv2'
+import { CfnStage, HttpApi, HttpMethod, HttpStage } from 'aws-cdk-lib/aws-apigatewayv2'
 import { HttpLambdaIntegration } from 'aws-cdk-lib/aws-apigatewayv2-integrations'
 import * as cloudfront from 'aws-cdk-lib/aws-cloudfront'
 import { HttpOrigin, S3BucketOrigin } from 'aws-cdk-lib/aws-cloudfront-origins'
 import { AttributeType, Billing, TableV2 } from 'aws-cdk-lib/aws-dynamodb'
+import { PolicyStatement } from 'aws-cdk-lib/aws-iam'
 import { Architecture, Runtime } from 'aws-cdk-lib/aws-lambda'
 import { NodejsFunction, OutputFormat } from 'aws-cdk-lib/aws-lambda-nodejs'
 import { LogGroup, RetentionDays } from 'aws-cdk-lib/aws-logs'
 import { BlockPublicAccess, Bucket, BucketEncryption } from 'aws-cdk-lib/aws-s3'
 import { BucketDeployment, CacheControl, Source } from 'aws-cdk-lib/aws-s3-deployment'
+import { Secret } from 'aws-cdk-lib/aws-secretsmanager'
 import type { Construct } from 'constructs'
 
 export interface TraceStackProps extends StackProps {
@@ -31,8 +34,19 @@ export interface TraceStackProps extends StackProps {
   extraOrigins?: string[]
 }
 
+// Files that change in place with every build: uploaded uncached, after the rest.
+const ENTRY_POINTS = ['index.html', 'bundles/index.json', 'bundles/match.json']
+
 // The origins Capacitor serves the native apps from.
 const NATIVE_ORIGINS = ['capacitor://localhost', 'https://localhost']
+
+// Photo matching: Claude on the Anthropic API first, then on Bedrock. Moving to
+// Bedrock only is a matter of these ids (Haiku 5.5 is allowed there already).
+const MATCH_ANTHROPIC_MODEL = 'claude-haiku-5-5'
+const MATCH_BEDROCK_PROFILE = 'us.anthropic.claude-haiku-4-5-20251001-v1:0'
+const BEDROCK_MODELS = ['anthropic.claude-haiku-4-5-20251001-v1:0', 'anthropic.claude-haiku-5-5']
+// A us. inference profile routes to any of these regions.
+const BEDROCK_US_REGIONS = ['us-east-1', 'us-east-2', 'us-west-2']
 
 export class TraceStack extends Stack {
   constructor(scope: Construct, id: string, props: TraceStackProps = {}) {
@@ -85,7 +99,7 @@ export class TraceStack extends Stack {
       description: 'Trace sync API',
       createDefaultStage: false,
     })
-    new HttpStage(this, 'ApiStage', {
+    const stage = new HttpStage(this, 'ApiStage', {
       httpApi: api,
       stageName: '$default',
       autoDeploy: true,
@@ -104,6 +118,65 @@ export class TraceStack extends Stack {
       removalPolicy: RemovalPolicy.DESTROY,
       autoDeleteObjects: true,
     })
+
+    // Photo matching. The Anthropic key lives only here, in Secrets Manager. It
+    // is created holding a random value, which the function treats as no key
+    // (Bedrock answers); store the real one with put-secret-value. The function
+    // reads it again after a 401, so a new key needs no redeploy.
+    const anthropicKey = new Secret(this, 'AnthropicKey', {
+      secretName: 'sdg-trace/anthropic-api-key',
+      description: 'Anthropic API key for photo matching (/api/match). Anything that is not an Anthropic key means Bedrock only.',
+      removalPolicy: RemovalPolicy.DESTROY,
+    })
+    const matchFn = new NodejsFunction(this, 'Match', {
+      entry: fileURLToPath(new URL('../lambda/match.ts', import.meta.url)),
+      handler: 'handler',
+      runtime: Runtime.NODEJS_22_X,
+      architecture: Architecture.ARM_64,
+      memorySize: 512,
+      // Under API Gateway's 30 s: about 8 s for the Anthropic API, 12 s for Bedrock.
+      timeout: Duration.seconds(25),
+      environment: {
+        ANTHROPIC_MODEL: MATCH_ANTHROPIC_MODEL,
+        KEY_SECRET_ID: anthropicKey.secretArn,
+        BEDROCK_MODEL: MATCH_BEDROCK_PROFILE,
+        SITE_BUCKET: bucket.bucketName,
+        ALLOWED_ORIGINS: [...NATIVE_ORIGINS, ...(props.extraOrigins ?? [])].join(','),
+      },
+      logGroup: new LogGroup(this, 'MatchLogs', {
+        retention: RetentionDays.ONE_MONTH,
+        removalPolicy: RemovalPolicy.DESTROY,
+      }),
+      bundling: {
+        format: OutputFormat.ESM,
+        minify: true,
+        sourceMap: true,
+        target: 'node22',
+        // The Lambda runtime provides the AWS SDK; the Anthropic SDK is bundled.
+        externalModules: ['@aws-sdk/*'],
+      },
+    })
+    anthropicKey.grantRead(matchFn)
+    // The product list the photo is matched against, and nothing else in the bucket.
+    bucket.grantRead(matchFn, 'bundles/match.json')
+    matchFn.addToRolePolicy(
+      new PolicyStatement({
+        actions: ['bedrock:InvokeModel'],
+        resources: [
+          ...BEDROCK_MODELS.map((m) => `arn:aws:bedrock:${this.region}:${this.account}:inference-profile/us.${m}`),
+          ...BEDROCK_MODELS.flatMap((m) => BEDROCK_US_REGIONS.map((r) => `arn:aws:bedrock:${r}::foundation-model/${m}`)),
+        ],
+      }),
+    )
+    const matchRoutes = api.addRoutes({
+      path: '/api/match',
+      methods: [HttpMethod.POST, HttpMethod.OPTIONS],
+      integration: new HttpLambdaIntegration('MatchIntegration', matchFn),
+    })
+    // Each match calls a paid model: a much tighter limit than the rest of the API.
+    const cfnStage = stage.node.defaultChild as CfnStage
+    cfnStage.routeSettings = { 'POST /api/match': { ThrottlingRateLimit: 2, ThrottlingBurstLimit: 5 } }
+    for (const route of matchRoutes) cfnStage.node.addDependency(route)
 
     // Paths without a file extension (/, /t/<id>) are app routes: serve index.html.
     const spaRoutes = new cloudfront.Function(this, 'SpaRoutes', {
@@ -150,20 +223,21 @@ function handler(event) {
     // a trace still finds that version's bundle.
     if (props.siteDir && existsSync(props.siteDir)) {
       const longLived = new BucketDeployment(this, 'DeployAssets', {
-        sources: [Source.asset(props.siteDir, { exclude: ['index.html', 'bundles/index.json'] })],
+        sources: [Source.asset(props.siteDir, { exclude: ENTRY_POINTS })],
         destinationBucket: bucket,
         prune: false,
         cacheControl: [CacheControl.fromString('public, max-age=31536000, immutable')],
         memoryLimit: 512,
       })
       const entry = (file: string) => Source.data(file, readFileSync(join(props.siteDir!, file), 'utf8'))
+      const entries = ENTRY_POINTS.filter((f) => existsSync(join(props.siteDir!, f)))
       const entryPoints = new BucketDeployment(this, 'DeployEntryPoints', {
-        sources: [entry('index.html'), entry('bundles/index.json')],
+        sources: entries.map(entry),
         destinationBucket: bucket,
         prune: false,
         cacheControl: [CacheControl.fromString('no-cache')],
         distribution,
-        distributionPaths: ['/index.html', '/bundles/index.json'],
+        distributionPaths: entries.map((f) => `/${f}`),
         memoryLimit: 512,
       })
       // Entry points go up after the files they point to.

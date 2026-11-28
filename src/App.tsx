@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Confirm } from './ask/Confirm.tsx'
+import { matchPhoto, photoResults, shrink, type PhotoMatch } from './ask/photo.ts'
 import { search } from './ask/search.ts'
 import type { Tab } from './BottomNav.tsx'
 import type { Bundle, CatalogueEntry } from './bundle/types.ts'
@@ -22,7 +23,7 @@ type Back = Tab | 'confirm'
 
 type View =
   | { kind: Tab }
-  | { kind: 'confirm'; query: string }
+  | { kind: 'confirm'; query: string; photo?: { url: string; match: PhotoMatch } }
   | { kind: 'link'; failed: boolean }
   | {
       kind: 'trace'
@@ -34,6 +35,9 @@ type View =
       back: Back
     }
 
+/** The API the app talks to: saves, share links and photo matching. Unset, it works on its own. */
+const API_BASE = import.meta.env.VITE_SYNC_URL as string | undefined
+
 export default function App() {
   const [locale, setLocale] = useState<Locale>(DEFAULT_LOCALE)
   const [catalogue, setCatalogue] = useState<CatalogueEntry[] | null>(null)
@@ -44,6 +48,9 @@ export default function App() {
   )
   const [toast, setToast] = useState<string | null>(null)
   const [query, setQuery] = useState('')
+  // The last Confirm, so Back from a trace opened there returns to it.
+  const [lastConfirm, setLastConfirm] = useState<Extract<View, { kind: 'confirm' }> | null>(null)
+  const [photoBusy, setPhotoBusy] = useState(false)
   const online = useOnline()
   useSaves(saves)
 
@@ -122,7 +129,25 @@ export default function App() {
 
   const go = (to: Back) => {
     if (location.pathname !== '/') history.replaceState(null, '', '/')
-    setView(to === 'confirm' ? { kind: 'confirm', query } : { kind: to })
+    setView(to === 'confirm' && lastConfirm ? lastConfirm : { kind: to === 'confirm' ? 'home' : to })
+  }
+  const confirm = (next: Extract<View, { kind: 'confirm' }>) => {
+    setLastConfirm(next)
+    setView(next)
+  }
+
+  const askPhoto = async (file: File) => {
+    if (!API_BASE) return
+    setPhotoBusy(true)
+    try {
+      const { base64, url } = await shrink(file)
+      const match = await matchPhoto(API_BASE, base64)
+      confirm({ kind: 'confirm', query: match.labelText ?? match.objectType, photo: { url, match } })
+    } catch {
+      setToast(t(locale, 'photo.failed'))
+    } finally {
+      setPhotoBusy(false)
+    }
   }
 
   let screen
@@ -164,7 +189,8 @@ export default function App() {
     screen = (
       <Confirm
         locale={locale}
-        results={search(all, view.query)}
+        results={view.photo ? photoResults(all, view.photo.match) : search(all, view.query)}
+        photo={view.photo}
         onOpen={(entry) => void openEntry(entry, 'confirm')}
         onBack={() => go('home')}
         onGo={go}
@@ -188,7 +214,9 @@ export default function App() {
         onSwitchLanguage={() => setLocale(locale === 'es-CR' ? 'en' : 'es-CR')}
         query={query}
         onQuery={setQuery}
-        onSearch={(q) => setView({ kind: 'confirm', query: q })}
+        onSearch={(q) => confirm({ kind: 'confirm', query: q })}
+        onPhoto={API_BASE ? (file) => void askPhoto(file) : undefined}
+        photoBusy={photoBusy}
       />
     )
   }

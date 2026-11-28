@@ -12,6 +12,7 @@ item:
   per: botella
   root: cerveza-mx
   aliases: [cerveza, birra, botella de cerveza, cerveza importada]
+  photo: { class: beer bottle, description: "A bottle of BRAND3 beer; its label says where it was brewed, Costa Rica or Mexico.", must_read: [BRAND3] }
   here:
     place: tienda-sj
     activity: Vendida aquí
