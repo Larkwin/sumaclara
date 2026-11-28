@@ -1,8 +1,8 @@
 # Status
 
-Where the build stands, for whoever picks it up next. Updated 28 November 2026: the Android app's first run (from `android-first-run`), photo matching end to end (from the `match-api` branch), and the one-page site with its sourced figures and the domain sumaclara.org (from the `claude/quirky-turing-i1dpdq` branch).
+Where the build stands, for whoever picks it up next. Updated 28 November 2026: the app renamed Sumaclara, the Android app's first run (from `android-first-run`), photo matching end to end (from the `match-api` branch), and the one-page site with its sourced figures and the domain sumaclara.org (from the `claude/quirky-turing-i1dpdq` branch).
 
-**The product is named Sumaclara** (one word; decided 28 November 2026), at sumaclara.org. The site uses the name; the app, its screens and the repository's docs still say Trace until a separate change renames them.
+**The product is named Sumaclara** (one word; decided 28 November 2026), at sumaclara.org. The site and the app both use the name: on screen, in the page title, on the phones' home screens and in the camera permission text. The app ID stays `co.larkwin.trace` (changing it would make a new app on the phones), and "trace" as an ordinary word is unchanged.
 
 The design is in the [technical design doc](https://claude.ai/artifact/LLh1YE4CKJUWApG6LhHoR5), with the coffee sourcing sheet in its second tab. The [brief](https://claude.ai/artifact/7UTyfrjpwgy9mLNu4ZUqwA), [design handoff](https://claude.ai/artifact/Lf3rn2XnsJKhY3GGSf939M) and [prototype canvas](https://claude.ai/code/artifact/701fc3e6-c205-4632-9227-3047c7cc26f4) are the source of truth for the why and the UX.
 

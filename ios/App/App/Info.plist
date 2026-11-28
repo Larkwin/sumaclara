@@ -12,13 +12,13 @@
 		<string>es</string>
 	</array>
 	<key>CFBundleDisplayName</key>
-        <string>Trace</string>
+        <string>Sumaclara</string>
 	<key>NSCameraUsageDescription</key>
-	<string>Trace uses the camera to recognise the product you photograph.</string>
+	<string>Sumaclara uses the camera to recognise the product you photograph.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Trace opens your photos to recognise a product from a picture.</string>
+	<string>Sumaclara opens your photos to recognise a product from a picture.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
-	<string>Trace can save a trace's card to your photos.</string>
+	<string>Sumaclara can save a trace's card to your photos.</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>

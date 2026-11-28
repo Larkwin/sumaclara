@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Trace: a phone-first app (plus a one-page site) that shows what a product or service is made of, where each part has been and what it took. Hackathon build for UN SDG 12.8, Costa Rica.
+Sumaclara (one word; first called Trace, and the repository is still `sdg-trace`): a phone-first app (plus a one-page site) that shows what a product or service is made of, where each part has been and what it took. Hackathon build for UN SDG 12.8, Costa Rica.
 
 Read the technical design doc before changing data shapes or drawings: https://claude.ai/artifact/LLh1YE4CKJUWApG6LhHoR5
 
