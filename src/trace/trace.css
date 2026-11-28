@@ -552,6 +552,13 @@
   line-height: 1.15;
 }
 
+.tile-per,
+.tile-from {
+  font-size: 13px;
+  line-height: 1.3;
+  color: var(--ink-3);
+}
+
 .stage-empty {
   margin: 0;
   padding: 24px;

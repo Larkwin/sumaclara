@@ -18,6 +18,7 @@ import type {
   Value,
 } from '../../src/bundle/types.ts'
 import type { ItemReport } from './check.ts'
+import { weakest } from '../../src/bundle/grades.ts'
 import { isPlaceholder } from './graph.ts'
 import { resolve } from 'node:path'
 import type { BaseMap } from '../../src/maps/types.ts'
@@ -195,10 +196,25 @@ export function compileItem(ds: Dataset, report: ItemReport, untranslated?: Untr
     }
   }
 
+  // A measure taken from the category is capped at Typical: a weaker grade stays
+  // weaker. Its claim keeps the category's id, so the category's English applies.
+  const inherited = new Map(r.inherited.map((x) => [x.row.measure, x]))
+  const addInherited = (x: (typeof r.inherited)[number]) => {
+    const id = addClaim(`${x.row.on}:${x.row.measure}`, 'measure', { ...x.row, grade: weakest([x.row.grade, 'typical']) })
+    claims[id].from = x.from
+    return id
+  }
   const took = [
     ...principalRoute,
-    ...r.rows.filter((row) => row.on === `item/${item.id}` || row.on.startsWith('context/')).map(addRow),
+    ...r.rows
+      .filter((row) => row.on === `item/${item.id}` || row.on.startsWith('context/'))
+      .map((row) => (inherited.has(row.measure) ? addInherited(inherited.get(row.measure)!) : addRow(row))),
   ]
+  for (const x of r.inherited) {
+    const id = addInherited(x)
+    if (!took.includes(id)) took.push(id)
+  }
+  const category = item.kind_of ? ds.items[item.kind_of] : undefined
 
   const places: Record<string, BPlace> = {}
   for (const pid of r.places) {
@@ -256,6 +272,7 @@ export function compileItem(ds: Dataset, report: ItemReport, untranslated?: Untr
     view,
     title: str.t(`node.${item.root}.name`, ds.nodes[item.root].name),
     variant: str.maybe(`item.${item.id}.variant`, item.variant),
+    kindOf: category ? { item: category.id, title: str.t(`node.${category.root}.name`, ds.nodes[category.root].name) } : undefined,
     others: othersOf(ds, item.id, str),
     per: str.t(`item.${item.id}.per`, item.per),
     root: item.root,
@@ -293,6 +310,7 @@ export function catalogueEntry(ds: Dataset, bundle: Bundle, file: string): Catal
     file,
     title: bundle.title,
     product: ds.items[bundle.item].product,
+    kind: ds.items[bundle.item].kind,
     variant: bundle.variant,
     sample: bundle.sample,
     status: bundle.status,

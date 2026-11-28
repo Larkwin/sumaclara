@@ -39,7 +39,7 @@ function stepStop(ds: Dataset, sid: string, by?: Mode): RawStop {
     by,
     org: step.operator,
     via: false,
-    unknownPlace: !step.known && !step.place,
+    unknownPlace: !step.place && (!step.known || step.location?.grade === 'unknown'),
   }
 }
 

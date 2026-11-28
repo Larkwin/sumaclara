@@ -1,7 +1,8 @@
 // "What it took": measures grouped as Journey, Environment, Labour, shown as
 // tiles. Every tile says its grade in words; tapping it shows the source.
 import type { Bundle } from '../bundle/types.ts'
-import { gradeWord, t, type Locale } from '../i18n/index.ts'
+import { gradeWord, t, tf, type Locale } from '../i18n/index.ts'
+import { pick } from './format.ts'
 import { groupsFor } from './model.ts'
 
 export function Took(props: {
@@ -38,7 +39,11 @@ export function Took(props: {
           >
             <span className="tile-label">{r.label}</span>
             <span className="tile-value">{r.value}</span>
+            {r.claim.per && <span className="tile-per">{tf(locale, 'took.per', { per: pick(r.claim.per, locale) })}</span>}
             <span className="word">{gradeWord(locale, r.claim.grade)}</span>
+            {r.claim.from && bundle.kindOf && (
+              <span className="tile-from">{tf(locale, 'took.from', { name: pick(bundle.kindOf.title, locale) })}</span>
+            )}
           </button>
         ))}
       </div>

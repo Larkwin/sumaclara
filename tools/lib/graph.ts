@@ -9,6 +9,15 @@ export function isPlaceholder(value: unknown): boolean {
   return typeof value === 'string' && PLACEHOLDER.test(value)
 }
 
+/** A value still waiting for its figure or words, such as { n: "[##]" }. */
+export function isPlaceholderValue(value: S.ValueIn | undefined): boolean {
+  if (!value) return false
+  if ('n' in value) return typeof value.n === 'string'
+  if ('text' in value) return isPlaceholder(value.text)
+  if ('list' in value) return value.list.some(isPlaceholder)
+  return false
+}
+
 export type RefKind = 'node' | 'step' | 'place' | 'org' | 'source' | 'context' | 'measure' | 'item'
 
 export interface Site {
@@ -41,6 +50,11 @@ export interface Reach {
   rows: ClaimRow[]
   /** Claim rows in this item's file whose subject the item never reaches. */
   stray: ClaimRow[]
+  /**
+   * Item measures taken from the category the item is a kind of: those the item
+   * doesn't state, or states only as a placeholder. An explicit Unknown is stated.
+   */
+  inherited: { row: ClaimRow; from: string }[]
   refs: Ref[]
   claims: ClaimSite[]
   texts: TextSite[]
@@ -60,6 +74,7 @@ export function reach(ds: Dataset, itemId: string): Reach {
     contexts: [],
     rows: [],
     stray: [],
+    inherited: [],
     refs: [],
     claims: [],
     texts: [],
@@ -193,6 +208,27 @@ export function reach(ds: Dataset, itemId: string): Reach {
   }
   // Claims in this item's own file aimed at something the item never reaches.
   r.stray = ds.claims.filter((row) => row.scope === itemId && !subjects.has(row.on))
+
+  // Category fallback: what the item lacks, its category fills. Measures only for
+  // now; the inherited rows' sources count as reached, so the checks see them.
+  const category = item.kind_of ? ds.items[item.kind_of] : undefined
+  if (category) {
+    const stated = new Set(
+      r.rows
+        .filter((row) => (row.on === `item/${itemId}` || row.on.startsWith('context/')) && !isPlaceholderValue(row.value ?? undefined))
+        .map((row) => row.measure),
+    )
+    for (const row of ds.claims) {
+      if (row.on !== `item/${category.id}` || (row.scope !== undefined && row.scope !== category.id)) continue
+      if (stated.has(row.measure)) continue
+      r.inherited.push({ row, from: category.id })
+      const at = `claims[${row.index}]`
+      ref('measure', row.measure, row.file, `${at}.measure`)
+      claim(row, row.file, at)
+      text(row.per, row.file, `${at}.per`)
+      if (row.value !== undefined) r.values.push({ value: row.value, file: row.file, at: `${at}.value` })
+    }
+  }
 
   return r
 }
