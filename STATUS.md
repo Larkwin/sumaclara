@@ -1,6 +1,6 @@
 # Status
 
-Where the build stands, for whoever picks it up next. Updated 28 November 2026, on the `ask-confirm` branch (built on `kind-of`): search on the phone, and Confirm.
+Where the build stands, for whoever picks it up next. Updated 28 November 2026, on the `photo-match` branch: the matching core and a comparison of Bedrock vision models.
 
 The design is in the [technical design doc](https://claude.ai/artifact/LLh1YE4CKJUWApG6LhHoR5), with the coffee sourcing sheet in its second tab. The [brief](https://claude.ai/artifact/7UTyfrjpwgy9mLNu4ZUqwA), [design handoff](https://claude.ai/artifact/Lf3rn2XnsJKhY3GGSf939M) and [prototype canvas](https://claude.ai/code/artifact/701fc3e6-c205-4632-9227-3047c7cc26f4) are the source of truth for the why and the UX.
 
@@ -21,7 +21,7 @@ The design is in the [technical design doc](https://claude.ai/artifact/LLh1YE4CK
 **Tests, all passing locally (macOS, Node 26) and in GitHub Actions:**
 - 85 unit tests (`npm test`), including where places land on the maps, how labels are placed, how a tour is planned, the pineapple's unrecorded farm, the beer records naming each other, a product with several items needing a variant on each, the category fallback's rules, and search over the real catalogue.
 - 15 browser tests (`npm run e2e`): the judge's path in English, the route map and its labels, the map tour, the pineapple's missing field, the beer's two records, the coffee category, search to Confirm and back, a search with no match, offline reopen with the map, the switch to Spanish, and an iPhone SE-sized screen. They run with reduced motion, except the tour's own test.
-- 32 infra tests (`npm test` in `infra/`).
+- 38 infra tests (`npm test` in `infra/`), including the photo-match checks.
 - A real `cdk synth` against the production build.
 
 ## Verified
@@ -62,7 +62,11 @@ Account `040211217890`, region `us-east-1`. Set `AWS_REGION=us-east-1` for any l
 
 ## Next, in order
 
-1. **Photo matching.** A second Lambda at `/api/match` calls a vision model on Amazon Bedrock with the photo and the closed list of products (generic class and a one-line visual description each, to add to the item schema), and returns the object type, a product or none, a confidence and any label text read. The Lambda's role holds the Bedrock permission; there is no key in the app. Confirm then shows the match, or for no match the category trace for the object type the model named. A real brand never opens a sample as if it were that brand. Offline, the app points to search. Model choice: research into the smallest capable Bedrock vision models in the account is under way, then a head-to-head on the demo objects. English permission text gets its Spanish (`es.lproj/InfoPlist.strings`) and Android gets its camera permission at the same time. Aliases are Spanish only; English search relies on titles and variants.
+1. **Photo matching.** A second Lambda at `/api/match` calls a vision model on Amazon Bedrock with the photo and the closed list of products (generic class and a one-line visual description each, to add to the item schema), and returns the object type, a product or none, a confidence and any label text read. The Lambda's role holds the Bedrock permission; there is no key in the app. Confirm then shows the match, or for no match the category trace for the object type the model named. A real brand never opens a sample as if it were that brand. Offline, the app points to search. Model choice, from a head-to-head on 28 November (`infra/scripts/match-eval.ts`, 12 photos: 9 freely licensed Commons photos of real brands and objects, and 3 drawn labels for BRAND1, BRAND2 and BRAND3 "Hecha en México"):
+    - Most models read the real brand ("DURACELL") and still picked the sample, even Sonnet 4.6, and two invented a "BRAND2" sticker on plain pineapples. So the honesty rule is enforced in code (`infra/lambda/match-core.ts`): a product counts only if its `mustRead` words are in the label text the model read.
+    - With that check: Claude Haiku 4.5 12/12 right, labels 8/8, 0.9 s median, about $0.0019 a call; Claude Sonnet 4.6 12/12, 1.3 s, $0.0055; Nova 2 Lite 12/12 but weaker label reading (6/8), 1.2 s, $0.0003; Ministral 3 14B 11/12; Gemma 3 12B 10/12 (invented stickers); Nemotron Nano 12B VL 9/12.
+    - GPT-6 Luna, Claude Haiku 5.5 and Sonnet 5.5 refused ("not available for this account"): access is pending with AWS. Re-run with `node scripts/match-eval.ts <photo dir> Haiku` once approved.
+    - Recommended: Claude Haiku 4.5 (`us.anthropic.claude-haiku-4-5-20251001-v1:0`), with Nova 2 Lite as the cheap fallback. Then retest on phone photos of the demo objects. English permission text gets its Spanish (`es.lproj/InfoPlist.strings`) and Android gets its camera permission at the same time. Aliases are Spanish only; English search relies on titles and variants.
 2. **How to read, and the one-page site.** Both carry the map credit ("Map outlines: Natural Earth"; add "Cantons: geoBoundaries" if canton outlines arrive). Until then the credit sits under each map.
 3. **The research batch**, done together later without rushing (decided 28 November). Every figure from a source actually read; anything not found becomes an explicit Unknown ("no public source found yet"). Change an item's `status` to `published` only once `npm run data:check` shows 0 missing for it, and update the English for any Spanish that changes.
     - **Coffee, any origin** (9 missing): emissions and land per kg of coffee (likely Poore & Nemecek 2018, via Our World in Data); water per cup (likely the Water Footprint Network); the largest producing country and its share (ICO or FAOSTAT); a typical dose per cup (the SCA brewing guide). Once sourced, these fill the Tarrazú cup's placeholders, graded Estimate or Typical.
@@ -73,7 +77,7 @@ Account `040211217890`, region `us-east-1`. Set `AWS_REGION=us-east-1` for any l
 
 ## Open decisions
 
-- Which model to use for photo matching: a Bedrock vision model, to be compared on the demo objects (SPUR credits set aside for now, 28 November). Decided 28 November: models are used for photo matching only; the stand-in drawings stay and data text is translated by hand.
+- Which model to use for photo matching: Claude Haiku 4.5 recommended after the head-to-head (see Next, Photo matching), to confirm. Decided 28 November: models are used for photo matching only; the stand-in drawings stay and data text is translated by hand.
 - Spanish grade words, for native review: Probado, La empresa dice, Típico, Estimación, Desconocido.
 - Headline measures (currently distance, borders, emissions, water).
 - Branching for levels with more than six parts (the GPU trace).
