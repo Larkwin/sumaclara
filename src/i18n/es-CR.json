@@ -1,0 +1,14 @@
+{
+  "app.name": "Trace",
+  "app.tagline": "Pregunte por cualquier cosa que compra o usa. Vea de qué está hecha, por dónde ha pasado y lo que costó hacerla.",
+  "app.skeleton": "Esqueleto de la app. La pantalla del rastreo viene después.",
+  "app.platform": "Plataforma",
+  "app.switchLanguage": "English",
+  "grade.heading": "Cómo de bien se sabe",
+  "grade.documented": "Probado",
+  "grade.disclosed": "La empresa dice",
+  "grade.typical": "Típico",
+  "grade.modelled": "Estimación",
+  "grade.unknown": "Desconocido",
+  "sample.stamp": "Muestra · datos ficticios"
+}

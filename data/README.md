@@ -1,0 +1,18 @@
+# data
+
+The source of truth for every trace in v1. YAML in git, checked and compiled by `tools/`, then loaded into Postgres as a copy.
+
+| Folder | Holds |
+| --- | --- |
+| `items/` | One file per trace (`cafe-tarrazu-taza.yaml`, `bateria-muestra.yaml`). Shared nodes, such as ICE grid electricity, live in `items/shared/`. |
+| `registry/` | Records written once and used by every trace: places, organisations, sources, measure types, contexts (a place plus a commodity), and `maps.yaml`. |
+| `i18n/` | Machine and human translations of data text, keyed by where each string sits, with a hash of the Spanish source. One file per model while we compare (`en.<model>.yaml`), then `en.yaml`. |
+| `drawings/` | Exported library SVGs for review, and `picks.yaml`, where curation is recorded. |
+
+Rules the checker enforces are in the design doc, under "The recommended model in detail". The ones to keep in mind while writing:
+
+- Write text in Costa Rican Spanish. English comes from the translation job.
+- Every fact is a claim with one of five grades: `documented`, `disclosed`, `typical`, `modelled`, `unknown`.
+- A claim needs a source unless its grade is `unknown`, in which case it needs a reason.
+- Bracketed placeholders such as `[Mill name]` count as missing fields. A published real item with one fails the build.
+- Sample items use invented companies only (BRAND1, BRAND2, BRAND3, REFINERY1, PROCESSOR1). A real item must never reach a fictional record.

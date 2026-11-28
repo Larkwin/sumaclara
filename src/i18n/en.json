@@ -1,0 +1,14 @@
+{
+  "app.name": "Trace",
+  "app.tagline": "Ask about anything you buy or use. See what it is made of, where it has been and what it took to make.",
+  "app.skeleton": "App skeleton. The trace screen comes next.",
+  "app.platform": "Platform",
+  "app.switchLanguage": "Español",
+  "grade.heading": "How well it is known",
+  "grade.documented": "Proven",
+  "grade.disclosed": "Company says",
+  "grade.typical": "Typical",
+  "grade.modelled": "Estimate",
+  "grade.unknown": "Unknown",
+  "sample.stamp": "Sample · fictional data"
+}

@@ -1,0 +1,80 @@
+.shell {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.shell-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+h1,
+h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+}
+
+h1 {
+  font-size: 32px;
+}
+
+h2 {
+  font-size: 20px;
+  margin-bottom: 8px;
+}
+
+.tagline {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 17px;
+}
+
+/* Tappable things use the accent, and only tappable things. */
+.tap {
+  min-height: 48px;
+  padding: 0 16px;
+  border: 1px solid var(--accent);
+  border-radius: 2px;
+  background: transparent;
+  color: var(--accent);
+  cursor: pointer;
+}
+
+/* Hatching is the drafting mark for "hypothetical". */
+.stamp {
+  align-self: flex-start;
+  margin: 0;
+  padding: 6px 10px;
+  border: 1.5px solid var(--ink);
+  background: repeating-linear-gradient(135deg, var(--card) 0 6px, var(--rule) 6px 7px);
+  font-size: 13px;
+  letter-spacing: 0.06em;
+}
+
+.grades {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--rule);
+}
+
+.grades li {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.shell-foot {
+  color: var(--ink-3);
+  font-size: 14px;
+}
+
+.shell-foot p {
+  margin: 0;
+}
