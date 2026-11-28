@@ -20,6 +20,7 @@ describe('routing on the CloudFront address, with or without a domain', () => {
       expect(served(route(domain, cdn, '/about'))).toBe('/site/index.html')
       expect(served(route(domain, cdn, '/about/'))).toBe('/site/index.html')
       expect(served(route(domain, cdn, '/aboutx'))).toBe('/index.html')
+      expect(served(route(domain, cdn, '/privacy'))).toBe('/site/privacy.html')
       expect(served(route(domain, cdn, '/bundles/index.json'))).toBe('/bundles/index.json')
       expect(served(route(domain, cdn, '/app'))).toBe('302 /')
     })
@@ -35,6 +36,14 @@ describe('routing on sumaclara.org', () => {
     expect(served(route(D, 'app.sumaclara.org', '/'))).toBe('/index.html')
     expect(served(route(D, 'app.sumaclara.org', '/t/abc'))).toBe('/index.html')
     expect(served(route(D, 'app.sumaclara.org', '/about'))).toBe('/site/index.html')
+  })
+
+  it('serves the privacy policy at /privacy on every host', () => {
+    for (const host of ['sumaclara.org', 'app.sumaclara.org']) {
+      expect(served(route(D, host, '/privacy'))).toBe('/site/privacy.html')
+      expect(served(route(D, host, '/privacy/'))).toBe('/site/privacy.html')
+    }
+    expect(served(route(D, 'www.sumaclara.org', '/privacy'))).toBe('301 https://sumaclara.org/privacy')
   })
 
   it("sends the site's Open buttons to the app's host", () => {

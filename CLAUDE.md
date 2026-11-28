@@ -17,10 +17,11 @@ Read `STATUS.md` for where the build stands, what hasn't been verified, and what
 - **Models are for photo matching only.** No generated drawings (the current drawings stay) and no machine translation job.
 - **Samples are always stamped** and use invented companies only (BRAND1, BRAND2, BRAND3, REFINERY1, PROCESSOR1).
 - **Saved traces open offline.** Fonts are bundled; nothing on the trace screen may need the network.
+- **The privacy policy stays true.** `site/privacy.html` says what the app, the site and the server keep. Change it in the same commit as anything that changes that: see "What the policy rests on" in `site/README.md`. Nothing is stored on a device before the person asks for something that needs it, and no cookies, analytics or third-party requests without consent.
 
 ## Commands
 
-- `npm run dev`: compile data, then the web dev server (the app at `/`, the one-page site at `/about`)
+- `npm run dev`: compile data, then the web dev server (the app at `/`, the one-page site at `/about`, its privacy policy at `/privacy`)
 - `npm run data:check`: check `data/` and list missing fields per item
 - `npm run data:strings`: list data text with no current English, as a stub for `data/i18n/en.yaml`
 - `npm run maps`: redraw the base maps in `src/maps/` from `data/registry/maps.yaml` (bump a map's version when its drawing changes; commit the output)

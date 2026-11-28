@@ -64,6 +64,37 @@ describe('saving a trace', () => {
   })
 })
 
+describe('what is stored on the device', () => {
+  it('stores nothing until something is saved', async () => {
+    const files = memoryFiles()
+    const saves = new Saves(files, fakeServer().client, { now: clock, makeId: ids })
+    await saves.init()
+    expect([...files.data.keys()]).toEqual([])
+    expect(saves.deviceId).toBe('')
+  })
+
+  it('makes the device ID at the first send, keeps it, and reuses it', async () => {
+    const files = memoryFiles()
+    const server = fakeServer()
+    const saves = new Saves(files, server.client, { now: clock, makeId: ids })
+    await saves.init()
+    await saves.save(bundle('aaa111', 'one'), ['one'], 'made')
+    await saves.save(bundle('bbb222', 'two'), ['two'], 'made')
+    const id = saves.deviceId
+    expect(id).not.toBe('')
+    expect(server.received.map((r) => r.deviceId)).toEqual([id, id])
+    expect(JSON.parse(files.data.get('trace/device.json')!)).toEqual({ id })
+  })
+
+  it('makes no device ID when saves stay on the device', async () => {
+    const files = memoryFiles()
+    const saves = new Saves(files, noSync, { now: clock, makeId: ids })
+    await saves.init()
+    await saves.save(bundle(), ['bateria'], 'made')
+    expect(files.data.has('trace/device.json')).toBe(false)
+  })
+})
+
 describe('when sending fails', () => {
   it('marks the save failed with the reason, and Retry sends it', async () => {
     const server = fakeServer()

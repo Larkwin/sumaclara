@@ -6,6 +6,11 @@ import { terms } from './ask/search.ts'
 import { TraceCard } from './ask/TraceCard.tsx'
 import { t, type Locale } from './i18n/index.ts'
 
+/** The privacy policy, on the site. The stores need it reachable from inside the app. */
+function privacyUrl(locale: Locale): string {
+  return `https://sumaclara.org/privacy${locale === 'en' ? '' : '?lang=es'}`
+}
+
 export function Home(props: {
   locale: Locale
   catalogue: CatalogueEntry[] | null
@@ -86,6 +91,7 @@ export function Home(props: {
               {t(locale, 'ask.photo')}
             </label>
           ))}
+        {onPhoto && !photoBusy && !offline && <p className="ask-note">{t(locale, 'ask.photoNote')}</p>}
 
         <section aria-labelledby="traces">
           <h2 id="traces">{t(locale, 'home.heading')}</h2>
@@ -108,6 +114,12 @@ export function Home(props: {
             </ul>
           )}
         </section>
+
+        <p className="home-legal">
+          <a href={privacyUrl(locale)} target="_blank" rel="noopener">
+            {t(locale, 'home.privacy')}
+          </a>
+        </p>
       </main>
       <BottomNav locale={locale} current="home" onGo={onGo} />
     </div>

@@ -8,8 +8,8 @@
 // data-t-content="key" writes content (for <meta>), data-t-href="key" writes a
 // link that differs by language (a source's Spanish edition).
 //
-// It also answers /about with the site in dev and preview, as CloudFront does
-// in production (infra/lib/trace-stack.ts).
+// It also answers /about and /privacy in dev and preview, as CloudFront does in
+// production (infra/lib/routing.ts).
 import { readFileSync } from 'node:fs'
 import type { Connect, Plugin } from 'vite'
 
@@ -46,15 +46,19 @@ export function keysIn(html: string): string[] {
   return [...keys]
 }
 
-const SITE_PAGE = /[\\/]site[\\/]index\.html$/
+const SITE_PAGE = /[\\/]site[\\/](index|privacy)\.html$/
 const ABOUT = /^\/about\/?(\?.*)?$/
+const PRIVACY = /^\/privacy\/?(\?.*)?$/
 const APP = /^\/app\/?(\?.*)?$/
 
-// /about serves the site; /app, where the site's buttons point, goes to the app.
+// /about serves the site, /privacy its privacy page; /app, where the site's
+// buttons point, goes to the app.
 // In production the app has its own host (app.<domain>); locally it is /.
 const rewriteAbout: Connect.NextHandleFunction = (req, res, next) => {
   const about = req.url?.match(ABOUT)
   if (about) req.url = `/site/index.html${about[1] ?? ''}`
+  const privacy = req.url?.match(PRIVACY)
+  if (privacy) req.url = `/site/privacy.html${privacy[1] ?? ''}`
   if (APP.test(req.url ?? '')) {
     res.statusCode = 302
     res.setHeader('Location', '/')

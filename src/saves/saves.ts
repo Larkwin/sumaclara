@@ -1,6 +1,11 @@
 // Saved traces. A save is written to the device first, with a frozen copy of
 // the bundle it was made from, so it opens offline and stays as it was seen.
 // Then it is sent to the server; that step can fail, and Retry sends it again.
+//
+// Nothing is written to the device until the person saves something: the
+// random device ID that groups their saves on the server is made at the first
+// send, not when the app opens (the privacy page says so; so does EU law on
+// storing things on someone's device).
 import type { Bundle, Text } from '../bundle/types.ts'
 import type { Lens } from '../trace/model.ts'
 import type { Files } from './files.ts'
@@ -30,6 +35,7 @@ export class Saves {
   private device = ''
   private listeners = new Set<() => void>()
   private sending = new Set<string>()
+  private deviceReady: Promise<string> | null = null
   /** Changes on every update, for React's useSyncExternalStore. */
   version = 0
 
@@ -43,10 +49,6 @@ export class Saves {
   async init(): Promise<void> {
     const device = await this.files.read(DEVICE)
     if (device) this.device = (JSON.parse(device) as { id: string }).id
-    else {
-      this.device = this.makeId()
-      await this.files.write(DEVICE, JSON.stringify({ id: this.device }))
-    }
     const saved = await this.files.read(SAVES)
     this.items = saved ? (JSON.parse(saved) as Save[]) : []
     // A send interrupted by closing the app is a send that didn't happen.
@@ -54,8 +56,24 @@ export class Saves {
     this.changed()
   }
 
+  /** Empty until the first save is sent to the server. */
   get deviceId(): string {
     return this.device
+  }
+
+  /** The device ID, made and stored the first time a save is sent. */
+  private ensureDevice(): Promise<string> {
+    if (this.device) return Promise.resolve(this.device)
+    this.deviceReady ??= (async () => {
+      const id = this.makeId()
+      await this.files.write(DEVICE, JSON.stringify({ id }))
+      this.device = id
+      return id
+    })().catch((e: unknown) => {
+      this.deviceReady = null
+      throw e
+    })
+    return this.deviceReady
   }
 
   get syncEnabled(): boolean {
@@ -136,7 +154,7 @@ export class Saves {
     this.update(id, { sync: 'pending', error: undefined })
     try {
       const { id: sid, item, hash, path, lens, savedAt } = save
-      await this.sync.push(this.device, { id: sid, item, hash, path, lens, savedAt })
+      await this.sync.push(await this.ensureDevice(), { id: sid, item, hash, path, lens, savedAt })
       this.update(id, { sync: 'synced', syncedAt: this.now().toISOString() })
     } catch (e) {
       this.update(id, { sync: 'failed', error: e instanceof Error ? e.message : String(e) })

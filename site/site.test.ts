@@ -7,9 +7,12 @@ import { gradeWord } from '../src/i18n/index.ts'
 import { fillStrings, keysIn } from '../tools/site-html.ts'
 import en from './i18n/en.json'
 import es from './i18n/es-CR.json'
+import { STORE_KEY } from './lang.ts'
 
-const html = readFileSync(new URL('./index.html', import.meta.url), 'utf8')
-const script = readFileSync(new URL('./main.ts', import.meta.url), 'utf8')
+const read = (file: string) => readFileSync(new URL(file, import.meta.url), 'utf8')
+const pages = { home: read('./index.html'), privacy: read('./privacy.html') }
+const html = Object.values(pages).join('\n')
+const script = ['./main.ts', './lang.ts', './privacy.ts'].map(read).join('\n')
 const tables: Record<string, Record<string, string>> = { 'es-CR': es, en }
 
 describe('site text', () => {
@@ -44,10 +47,18 @@ describe('site text', () => {
   })
 
   it('fills every element and attribute at build time, leaving none empty', () => {
-    const filled = fillStrings(html, en)
+    expect(fillStrings(pages.privacy, en)).not.toMatch(/\sdata-t="[^"]+"[^>]*>\s*<\//)
+    const filled = fillStrings(pages.home, en)
     expect(filled).not.toMatch(/\sdata-t="[^"]+"[^>]*>\s*<\//)
     expect(filled).toContain('<title data-t="meta.title">Sumaclara: see what’s behind the thing in your hand</title>')
     expect(filled).toMatch(/<meta name="description" data-t-content="meta.description" content="Sumaclara shows /)
+  })
+
+  it('names, in the privacy policy, the one key the site stores in a browser', () => {
+    for (const table of Object.values(tables)) {
+      expect(table['pv.lang.text']).toContain(STORE_KEY)
+      expect(table['pv.cookies.1.what']).toContain(STORE_KEY)
+    }
   })
 
   it('refuses to build with a key that has no text', () => {

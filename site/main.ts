@@ -24,13 +24,7 @@ import type { BaseMap } from '../src/maps/types.ts'
 import { formatValue, pick } from '../src/trace/format.ts'
 import { groupStops, placeLabels } from '../src/trace/maplabels.ts'
 import { stopsFor, type StopView } from '../src/trace/model.ts'
-import en from './i18n/en.json'
-import es from './i18n/es-CR.json'
-
-type Strings = Record<string, string>
-const STRINGS: Record<Locale, Strings> = { 'es-CR': es, en }
-const ATTRIBUTES = ['aria-label', 'content', 'href'] as const
-const STORE_KEY = 'trace-site-locale'
+import { STRINGS, startLanguage } from './lang.ts'
 
 /** The trace and part the journey section shows. Its copy is written about this route. */
 const FEATURED = { item: 'bateria-marca-aa', route: 'metales-catodo' }
@@ -38,39 +32,6 @@ const FEATURED = { item: 'bateria-marca-aa', route: 'metales-catodo' }
 const $ = <T extends Element>(sel: string) => document.querySelector<T>(sel)
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches
-
-// ---- Language -------------------------------------------------------------
-
-function initialLocale(): Locale {
-  const asked = new URLSearchParams(location.search).get('lang')
-  if (asked === 'es') return 'es-CR'
-  if (asked === 'en') return 'en'
-  try {
-    const saved = localStorage.getItem(STORE_KEY)
-    if (saved === 'es-CR' || saved === 'en') return saved
-  } catch {
-    // Storage can be blocked; English is the default.
-  }
-  return 'en'
-}
-
-function applyStrings(locale: Locale) {
-  const strings = STRINGS[locale]
-  for (const el of document.querySelectorAll<HTMLElement | SVGElement>('[data-t]')) {
-    const text = strings[el.getAttribute('data-t')!]
-    if (text !== undefined) el.innerHTML = text
-  }
-  for (const attr of ATTRIBUTES) {
-    for (const el of document.querySelectorAll(`[data-t-${attr}]`)) {
-      const text = strings[el.getAttribute(`data-t-${attr}`)!]
-      if (text !== undefined) el.setAttribute(attr, text)
-    }
-  }
-  document.documentElement.lang = locale === 'en' ? 'en' : 'es'
-  document.title = strings['meta.title']
-  // The button names the other language, in that language.
-  $('#lang')?.setAttribute('lang', locale === 'en' ? 'es' : 'en')
-}
 
 // ---- The journey ----------------------------------------------------------
 
@@ -213,11 +174,12 @@ function drawCounts(bundles: Bundle[], locale: Locale) {
 
 // ---- Page -----------------------------------------------------------------
 
-let locale = initialLocale()
+let currentLocale: () => Locale = () => 'en'
 let featured: { bundle: Bundle; map: BaseMap } | null | 'failed' = null
 let records: Bundle[] | null = null
 
 function renderData() {
+  const locale = currentLocale()
   if (featured === 'failed') routeFailed(locale)
   else if (featured) {
     try {
@@ -228,17 +190,6 @@ function renderData() {
     }
   }
   if (records) drawCounts(records, locale)
-}
-
-function setLocale(next: Locale) {
-  locale = next
-  try {
-    localStorage.setItem(STORE_KEY, next)
-  } catch {
-    // Not remembered; the switch still works for this visit.
-  }
-  applyStrings(locale)
-  renderData()
 }
 
 async function loadData() {
@@ -285,7 +236,6 @@ function watchSections() {
   }
 }
 
-if (locale !== 'en') applyStrings(locale)
-$('#lang')?.addEventListener('click', () => setLocale(locale === 'en' ? 'es-CR' : 'en'))
+currentLocale = startLanguage(() => renderData())
 watchSections()
 void loadData()
