@@ -122,7 +122,8 @@
   border-style: dashed;
 }
 
-/* Stage: a 390 x 480 drawing area that scales down on short screens. */
+/* Stage: a 390 x 480 drawing area that scales down on short screens. Its
+   height is 56% of the screen inside the safe areas (notch, home bar). */
 .stage {
   flex: none;
   display: flex;
@@ -131,7 +132,7 @@
 
 .stage-box {
   position: relative;
-  width: min(100%, calc(56dvh * 390 / 480));
+  width: min(100%, calc((100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom)) * 0.56 * 390 / 480));
   aspect-ratio: 390 / 480;
 }
 
@@ -443,15 +444,32 @@
   border-top: 1px solid var(--rule);
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  /* safe: content taller than the band starts at its top, where it can scroll. */
+  justify-content: safe center;
   overflow-y: auto;
 }
 
 .summary,
-.peek {
+.peek,
+.peek-body {
   display: flex;
   flex-direction: column;
   gap: 6px;
+}
+
+/* The peek keeps its title and actions in view; only its lines scroll. */
+.peek {
+  min-height: 0;
+}
+
+.peek-head,
+.peek-actions {
+  flex: none;
+}
+
+.peek-body {
+  min-height: 0;
+  overflow-y: auto;
 }
 
 .info-line {

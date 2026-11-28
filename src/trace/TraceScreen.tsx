@@ -242,12 +242,14 @@ export function TraceScreen(props: {
               <span className="peek-title">{peek.title}</span>
               <span className="word">{gradeWord(locale, peek.grade)}</span>
             </div>
-            {peek.value && <span className="peek-value">{peek.value}</span>}
-            {peek.lines.map((line, i) => (
-              <p key={i} className="peek-line">
-                {line}
-              </p>
-            ))}
+            <div className="peek-body">
+              {peek.value && <span className="peek-value">{peek.value}</span>}
+              {peek.lines.map((line, i) => (
+                <p key={i} className="peek-line">
+                  {line}
+                </p>
+              ))}
+            </div>
             <div className="peek-actions">
               <button type="button" className="btn-ghost" onClick={() => setSel(null)}>
                 {t(locale, 'peek.close')}
