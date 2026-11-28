@@ -1,6 +1,8 @@
 # Status
 
-Where the build stands, for whoever picks it up next. Updated 28 November 2026, on the `match-api` branch: photo matching, end to end (not yet deployed).
+Where the build stands, for whoever picks it up next. Updated 28 November 2026: photo matching end to end (from the `match-api` branch), and the one-page site with its sourced figures and the domain sumaclara.org (from the `claude/quirky-turing-i1dpdq` branch).
+
+**The product is named Sumaclara** (one word; decided 28 November 2026), at sumaclara.org. The site uses the name; the app, its screens and the repository's docs still say Trace until a separate change renames them.
 
 The design is in the [technical design doc](https://claude.ai/artifact/LLh1YE4CKJUWApG6LhHoR5), with the coffee sourcing sheet in its second tab. The [brief](https://claude.ai/artifact/7UTyfrjpwgy9mLNu4ZUqwA), [design handoff](https://claude.ai/artifact/Lf3rn2XnsJKhY3GGSf939M) and [prototype canvas](https://claude.ai/code/artifact/701fc3e6-c205-4632-9227-3047c7cc26f4) are the source of truth for the why and the UX.
 
@@ -18,11 +20,13 @@ The design is in the [technical design doc](https://claude.ai/artifact/LLh1YE4CK
 | Saving | On the phone first with a frozen copy, then sent to the server. Retry, resend when back online, Saved screen, share links `/t/<id>`, newer-version notice, offline bar. | `src/saves/`, `src/SavedScreen.tsx` |
 | Backend | AWS as CDK code: S3 and CloudFront for the site, `/api` through API Gateway and Lambda to DynamoDB, and a GitHub OIDC deploy role. Live at https://d1ygma80xyigxw.cloudfront.net. | `infra/` |
 | CI | Every push and pull request: lint, unit tests, build, browser tests, infra tests and synth. Pushes to `main` deploy once these pass and `AWS_DEPLOY_ROLE_ARN` is set. | `.github/workflows/ci.yml` |
+| One-page site | At `sumaclara.org` once the domain is attached (and at `/about` on every host), a second page of the same Vite build: the idea, why it matters (three sourced outside figures), how it works, the battery sample's route drawn from its bundle with the app's own stop, line and label rules, the five grades and the three line styles, a count of the demo records' facts by grade (computed on load, one ink, words beside the bars), SDG target 12.8 and UNEP's five information principles, the principles, the demo records, who it's for, and how it stays free. Paper and navy ink, with three navy bands carrying the app's grid. English by default, Español one tap away (remembered; `?lang=es` for a shared link); words in `site/i18n/`, filled into the HTML at build time so it reads without JavaScript. Every outside figure was checked against its source page on 28 November 2026 and links to it; a numbered Sources section lists all 18. Its Open buttons point at `/app`, which goes to `app.sumaclara.org` from the site's host and to `/` elsewhere. Carries the map credit. | `site/`, `tools/site-html.ts` |
+| Domain | `sumaclara.org` for the site, `app.sumaclara.org` for the app and its share links, `www` redirected to the root; one distribution, routed by host (`infra/lib/routing.ts`). A DNS-validated certificate for the three names, TLS 1.2 minimum, A and AAAA alias records. Attached only when the `HOSTED_ZONE_ID` GitHub variable is set; until then the stack is as before. The CloudFront address keeps serving the app at `/` and the site at `/about`. | `infra/lib/trace-stack.ts`, `infra/lib/routing.ts`, `infra/bin/app.ts` |
 
 **Tests, all passing locally (macOS, Node 26) and in GitHub Actions:**
-- 88 unit tests (`npm test`), including where places land on the maps, how labels are placed, how a tour is planned, the pineapple's unrecorded farm, the beer records naming each other, a product with several items needing a variant on each, the category fallback's rules, and search over the real catalogue.
-- 18 browser tests (`npm run e2e`): the judge's path in English, the route map and its labels, the map tour, the pineapple's missing field, the beer's two records, the coffee category, search to Confirm and back, a search with no match, a photo matched, a brand with no record, a failed check and offline photos (with the API stubbed), offline reopen with the map, the switch to Spanish, and an iPhone SE-sized screen. They run with reduced motion, except the tour's own test.
-- 50 infra tests (`npm test` in `infra/`), including the photo-match checks, the match function's fallbacks and refusals, and its route, throttle, secret and IAM.
+- 95 unit tests (`npm test`), including where places land on the maps, how labels are placed, how a tour is planned, the pineapple's unrecorded farm, the beer records naming each other, a product with several items needing a variant on each, the category fallback's rules, and search over the real catalogue, and the site's words in both languages.
+- 24 browser tests (`npm run e2e`): the judge's path in English, the route map and its labels, the map tour, the pineapple's missing field, the beer's two records, the coffee category, search to Confirm and back, a search with no match, a photo matched, a brand with no record, a failed check and offline photos (with the API stubbed), offline reopen with the map, the switch to Spanish, and an iPhone SE-sized screen, and the site at `/about` (English with and without JavaScript, its route from the data, Spanish, 320 px, Open reaching the app, every figure linked to a source, the Spanish edition of a source in Spanish). They run with reduced motion, except the tour's own test.
+- 59 infra tests (`npm test` in `infra/`), including the photo-match checks, the match function's fallbacks and refusals, and its route, throttle, secret and IAM, the routing rules for every host, and the domain's certificate, aliases and records.
 - A real `cdk synth` against the production build.
 
 ## Verified
@@ -47,6 +51,18 @@ Xcode 27 has no Simulator.app (DeviceHub replaces it) and `simctl` cannot tap. T
 
 ## Not yet verified
 
+- **The site's figures: what's left to check by hand.** Every figure on the site was checked on 28 November 2026 against the source page itself, by research agents and spot-checks (the UN Goal 12 text, the 2026 statistical annex, and INEC's table 34, where the phone share was recomputed from the counts: 97.5%, not 97.4%). Five things a script couldn't settle:
+    - UNEP's guidelines: the English edition (wedocs.unep.org) blocks scripts. The five principle names were confirmed in the official Spanish edition. Open the English link once in a browser.
+    - ICAFE's report link is a rolling "actual" address. It served the 2025 report on 28 November 2026; if the 2026 report replaces it after this year's coffee congress, update the coffee figures.
+    - The FAO pineapple share (63% in 2025) is provisional, and the site says so.
+    - The IEA published a 2026 edition of its critical minerals outlook that couldn't be opened; the site cites the 2025 edition's figures.
+    - The Ecolabel Index count (456) is undated; the site says when it was read.
+- **The brief's evidence figures, corrected.** The design brief lists two under "verify before submission":
+    - "53.4% of connected households go online mainly by mobile" is not what INEC measured: ENAHO asks about each connection type separately, so the shares add to 125%. The site uses 97.5% of homes with a mobile phone (ENAHO July 2025, table 34) and SUTEL's 106 mobile internet subscriptions per 100 people instead.
+    - The Etiqueta Ambiental market study (65% distrust unverified labels, 36% knew the label, 70% named price) exists on One Planet Network (fieldwork August 2024 to August 2025; the 36% is an average), but its page blocks scripts, so it is not on the site. Open it in a browser and confirm before using it.
+- **The site and the domain on the live deploy.** Set `HOSTED_ZONE_ID` (see `infra/README.md`, "The domain"), push to `main`, then check: `sumaclara.org` shows the site, `www.sumaclara.org` redirects to it, `app.sumaclara.org` opens the app, a share link `app.sumaclara.org/t/<id>` opens its trace, the site's Open buttons reach the app, and the CloudFront address still opens the app at `/`.
+- **Phone builds against the domain.** Rebuild with `VITE_SYNC_URL=https://app.sumaclara.org/api VITE_SHARE_URL=https://app.sumaclara.org` so share links use the new address. The current iOS build keeps working against the CloudFront address.
+
 - **Android.** Never compiled: this Mac has no Android SDK, Android Studio or Java. Deferred by choice: iOS only for now, Android once it is installed.
 - **A real phone.** Only the simulator so far. The cloud environment's AWS keys were rejected by AWS; deploys don't need them, so remove them from that environment's settings.
 
@@ -70,7 +86,7 @@ Account `040211217890`, region `us-east-1`. Set `AWS_REGION=us-east-1` for any l
     - Haiku 5.5 on the Anthropic API (same photos and prompt): with thinking off, 12/12, labels 8/8, 0.8 s median, about $0.0002 a call (a tenth of Haiku 4.5); it picked a sample once before the brand check caught it. At low effort with thinking on, 12/12 but one answer took 11 s. Haiku 4.5 on the API matched its Bedrock run (12/12, 0.9 s).
     - Recommended: Claude Haiku 5.5 with thinking off, on the Anthropic API for now (the key held by the Lambda, in Secrets Manager), moving to Bedrock (`us.anthropic.claude-haiku-5-5`) once access is approved. Haiku 4.5 on Bedrock is the fallback that works today. Then retest on phone photos of the demo objects.
     - The runner reads the Anthropic key from `ANTHROPIC_API_KEY`; locally it is kept in `~/.config/trace/anthropic-key`, outside the repo. English permission text gets its Spanish (`es.lproj/InfoPlist.strings`) and Android gets its camera permission at the same time. Aliases are Spanish only; English search relies on titles and variants.
-2. **How to read, and the one-page site.** Both carry the map credit ("Map outlines: Natural Earth"; add "Cantons: geoBoundaries" if canton outlines arrive). Until then the credit sits under each map.
+2. **How to read.** It carries the map credit ("Map outlines: Natural Earth"; add "Cantons: geoBoundaries" if canton outlines arrive); until then the credit sits under each map. The one-page site is done (`/about`) and carries it already. Link the two once How to read exists, and add TestFlight and APK links to the site's closing section when there are builds (it says "in testing" for now).
 3. **The research batch**, done together later without rushing (decided 28 November). Every figure from a source actually read; anything not found becomes an explicit Unknown ("no public source found yet"). Change an item's `status` to `published` only once `npm run data:check` shows 0 missing for it, and update the English for any Spanish that changes.
     - **Coffee, any origin** (9 missing): emissions and land per kg of coffee (likely Poore & Nemecek 2018, via Our World in Data); water per cup (likely the Water Footprint Network); the largest producing country and its share (ICO or FAOSTAT); a typical dose per cup (the SCA brewing guide). Once sourced, these fill the Tarrazú cup's placeholders, graded Estimate or Typical.
     - **AA battery, any brand** (9 missing): grams of manganese dioxide, zinc and steel in an alkaline AA (a maker's safety data sheet); emissions and energy per battery (a life-cycle study, such as Olivetti et al. 2011 for NEMA); the country that exports the most (HS 850610, from OEC or UN Comtrade).
@@ -86,7 +102,6 @@ Account `040211217890`, region `us-east-1`. Set `AWS_REGION=us-east-1` for any l
 - Branching for levels with more than six parts (the GPU trace).
 - Whether draft items appear in demo builds. Today the coffee draft is listed, marked "Borrador".
 - Totals: try calculating per-cup emissions from stage figures, and compare.
-- A custom domain. It brings an ACM certificate, Route 53, and the TLS 1.2 minimum.
 
 ## Known gaps
 
@@ -105,7 +120,7 @@ Account `040211217890`, region `us-east-1`. Set `AWS_REGION=us-east-1` for any l
 - **The "?" button only shows a "comes next" message**, and so does "Add your record".
 - **Permission text is English only.** `Info.plist` holds English purpose strings and there is no `es.lproj/InfoPlist.strings`, so a phone set to Spanish also sees English. Add it with Ask and Confirm, when the camera is first used.
 - **Organisation names stay as written** and aren't translated. No screen shows them today; the coffee's bracketed org names (`[Beneficio]`) are only markers for fields still to source.
-- **English data text was written in a Claude Code session** (`origin: claude` in `en.yaml`); a review by a fluent reader is welcome.
+- **English data text was written in a Claude Code session** (`origin: claude` in `en.yaml`); a review by a fluent reader is welcome. So was the site's Spanish (`site/i18n/es-CR.json`, in usted, as the app): a native review is welcome, especially the official Spanish text of target 12.8.
 - **Android has no camera permission** in its manifest yet. Also for Ask and Confirm.
 - **App icon and splash are Capacitor's defaults.**
 - **An origin given only as a country** (the beers' malt from Canada) is listed but not drawn on the Costa Rica map: a whole country isn't a point there, so no arrow comes in from the edge. The world map draws it as an area.

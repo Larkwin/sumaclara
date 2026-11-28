@@ -1,0 +1,1903 @@
+/*
+ * The one-page site. It borrows the app's Look F (Blueprint × Field journal)
+ * without being all blueprint: most of the page is paper with navy ink, and
+ * three navy bands (the hero, the journey, the close) carry the app's grid.
+ *
+ * Same rules as the app:
+ * - The accent (#FFC94D) means "you can tap this" and nothing else.
+ * - Grades are words and line styles (solid, dashed, a cut), never colours.
+ *   There is no red, amber or green anywhere.
+ * - Two typefaces: Fraunces for display, Source Serif 4 for everything else.
+ */
+:root {
+  --navy: #0e2a47;
+  --navy-deep: #0b2440;
+  --navy-card: #12345a;
+  --paper: #f5f1e8;
+  --paper-2: #efe9dd;
+  --sheet: #fbf9f4;
+  --accent: #ffc94d;
+  --on-accent: #0e2a47;
+
+  --font-display: 'Fraunces', serif;
+  --font-text: 'Source Serif 4', serif;
+
+  --wrap: 1140px;
+  --gutter: clamp(16px, 4vw, 40px);
+
+  color-scheme: light;
+}
+
+/* Inks per surface: components use --fg, --fg-2, --fg-3, --line, --surface. */
+:root,
+.band-paper,
+.band-graph,
+.masthead {
+  --fg: #0e2a47;
+  --fg-2: #2b4462;
+  --fg-3: #4b6380;
+  --line: #d5ccba;
+  --surface: var(--sheet);
+  --hatch: #d5ccba;
+  --focus: #0e2a47;
+}
+
+.band-navy,
+.foot {
+  --fg: #f2f5f8;
+  --fg-2: #c9d6e3;
+  --fg-3: #a9bcd0;
+  --line: #3a5b80;
+  --faint: #6f8dad;
+  --surface: var(--navy-card);
+  --hatch: #3a5b80;
+  --focus: var(--accent);
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--fg);
+  font-family: var(--font-text);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  margin: 0;
+  text-wrap: balance;
+}
+
+h1 em,
+h2 em {
+  font-style: italic;
+}
+
+p {
+  margin: 0 0 1em;
+  text-wrap: pretty;
+}
+
+ol,
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+main section[id] {
+  scroll-margin-top: 72px;
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+.wrap {
+  max-width: var(--wrap);
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+}
+
+.narrow {
+  max-width: 40rem;
+}
+
+h2.narrow {
+  max-width: 22em;
+}
+
+/* ---- Surfaces ---------------------------------------------------------- */
+
+.band {
+  padding: clamp(64px, 9vw, 120px) 0;
+  color: var(--fg);
+}
+
+.band-paper {
+  background: var(--paper);
+}
+
+/* Graph paper: the app's grid, drawn in ink on paper and much fainter. */
+.band-graph {
+  background-color: var(--paper-2);
+  background-image:
+    linear-gradient(rgb(14 42 71 / 0.055) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(14 42 71 / 0.055) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+.band-navy {
+  background-color: var(--navy);
+  background-image:
+    linear-gradient(rgb(255 255 255 / 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(255 255 255 / 0.05) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* ---- Tappable things: the accent, and only on these -------------------- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 22px;
+  border: 1.5px solid var(--navy);
+  border-radius: 2px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font: 600 1rem/1.2 var(--font-text);
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: 3px 3px 0 var(--navy);
+  transition:
+    transform 0.12s ease,
+    box-shadow 0.12s ease;
+}
+
+.btn:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 var(--navy);
+}
+
+.btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--navy);
+}
+
+/* A quieter button: ink outline with the accent as its shadow. */
+.btn-quiet {
+  background: transparent;
+  color: var(--fg);
+  border-color: var(--fg);
+  box-shadow: 3px 3px 0 var(--accent);
+}
+
+.btn-quiet:hover {
+  box-shadow: 4px 4px 0 var(--accent);
+}
+
+.btn-quiet:active {
+  box-shadow: 1px 1px 0 var(--accent);
+}
+
+.btn-small {
+  min-height: 44px;
+  padding: 0 14px;
+  font-size: 0.9375rem;
+}
+
+.btn-large {
+  min-height: 56px;
+  padding: 0 32px;
+  font-size: 1.125rem;
+}
+
+/* On navy, buttons sit on the grid without a cast shadow. */
+.band-navy .btn {
+  border-color: var(--accent);
+  box-shadow: 3px 3px 0 rgb(0 0 0 / 0.35);
+}
+
+.band-navy .btn-quiet {
+  background: transparent;
+  color: var(--accent);
+}
+
+/* Links in text: ink with a highlighter stroke of the accent beneath. */
+.band a:not(.btn),
+.foot a,
+.skip {
+  color: var(--fg);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  background-image: linear-gradient(var(--accent), var(--accent));
+  background-repeat: no-repeat;
+  background-position: 0 94%;
+  background-size: 100% 0.36em;
+  transition: background-size 0.15s ease;
+}
+
+.band a:not(.btn):hover,
+.foot a:hover {
+  background-size: 100% 100%;
+}
+
+.band-navy a:not(.btn),
+.foot a {
+  color: var(--accent);
+  background-image: none;
+  text-decoration-color: var(--accent);
+}
+
+.band-navy a:not(.btn):hover,
+.foot a:hover {
+  text-decoration-thickness: 2px;
+}
+
+.skip {
+  position: absolute;
+  left: 12px;
+  top: -60px;
+  z-index: 20;
+  padding: 10px 14px;
+  background-color: var(--sheet);
+  border: 1.5px solid var(--navy);
+}
+
+.skip:focus {
+  top: 12px;
+}
+
+/* ---- Masthead ----------------------------------------------------------- */
+
+.masthead {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: rgb(245 241 232 / 0.94);
+  backdrop-filter: blur(6px);
+  border-bottom: 1px solid var(--navy);
+  color: var(--fg);
+}
+
+.masthead-inner {
+  max-width: var(--wrap);
+  margin: 0 auto;
+  padding: 10px var(--gutter);
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--fg);
+  text-decoration: none;
+  flex: none;
+}
+
+.brand-mark {
+  width: 34px;
+  height: 34px;
+}
+
+.brand-mark .mark-centre {
+  stroke: var(--fg-3);
+  stroke-width: 1;
+  stroke-dasharray: 5 2 1 2;
+}
+
+.brand-mark .mark-part {
+  fill: var(--sheet);
+  stroke: var(--fg);
+  stroke-width: 1.5;
+}
+
+.brand-mark .mark-tap {
+  stroke: var(--accent);
+  stroke-width: 2.5;
+  filter: drop-shadow(0 0 0.5px var(--navy));
+}
+
+.brand-word {
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  line-height: 1;
+}
+
+.nav {
+  display: flex;
+  gap: 4px 18px;
+  flex-wrap: wrap;
+  margin-left: 12px;
+}
+
+.nav a {
+  color: var(--fg);
+  font-size: 0.9375rem;
+  text-decoration: none;
+  padding: 10px 0;
+  background-image: linear-gradient(var(--accent), var(--accent));
+  background-repeat: no-repeat;
+  background-position: 0 78%;
+  background-size: 0% 0.32em;
+  transition: background-size 0.15s ease;
+}
+
+.nav a:hover,
+.nav a:focus-visible {
+  background-size: 100% 0.32em;
+}
+
+.masthead-actions {
+  margin-left: auto;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+@media (max-width: 960px) {
+  .nav {
+    display: none;
+  }
+}
+
+/* On a phone the masthead keeps the name and two short buttons. */
+.narrow-only {
+  display: none;
+}
+
+@media (max-width: 560px) {
+  .wide-only {
+    display: none;
+  }
+
+  .narrow-only {
+    display: inline;
+  }
+
+  .brand-word {
+    font-size: 1.35rem;
+  }
+
+  .masthead-inner {
+    gap: 12px;
+  }
+
+  .masthead-actions {
+    gap: 10px;
+  }
+}
+
+@media (max-width: 340px) {
+  .brand-word {
+    display: none;
+  }
+}
+
+/* ---- Section heads: a numbered balloon and a leader, as on a drawing ---- */
+
+.kicker {
+  display: flex;
+  align-items: center;
+  margin: 0 0 18px;
+  color: var(--fg-2);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.balloon-tag {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 1.5px solid var(--fg);
+  border-radius: 50%;
+  color: var(--fg);
+  font-size: 0.8125rem;
+}
+
+.balloon-tag + span::before {
+  content: '';
+  display: inline-block;
+  width: 28px;
+  margin: 0 12px 0 0;
+  border-top: 1.5px solid var(--fg);
+  vertical-align: middle;
+}
+
+h2 {
+  font-size: clamp(2rem, 4.2vw, 3.2rem);
+  line-height: 1.08;
+  letter-spacing: -0.01em;
+  margin-bottom: 0.55em;
+}
+
+h3 {
+  font-size: 1.375rem;
+  line-height: 1.25;
+}
+
+h3.sub {
+  margin: 56px 0 20px;
+  font-size: 1.5rem;
+}
+
+.lede {
+  font-size: 1.25rem;
+  line-height: 1.5;
+  color: var(--fg-2);
+  max-width: 34em;
+}
+
+.lede-dark {
+  font-size: 1.25rem;
+  line-height: 1.5;
+}
+
+.small-note {
+  margin-top: 24px;
+  font-size: 0.9375rem;
+  color: var(--fg-3);
+}
+
+.two-col {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: clamp(32px, 6vw, 80px);
+  align-items: start;
+}
+
+@media (max-width: 860px) {
+  .two-col {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ---- Stamps and tags, as in the app ------------------------------------- */
+
+.stamp {
+  display: inline-block;
+  margin: 0;
+  padding: 6px 12px;
+  border: 1.5px solid var(--fg);
+  border-radius: 2px;
+  background: repeating-linear-gradient(135deg, var(--surface) 0 4px, var(--hatch) 4px 5px);
+  color: var(--fg);
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  transform: rotate(-1.5deg);
+}
+
+.tag {
+  display: inline-block;
+  margin: 0;
+  padding: 4px 9px;
+  border: 1.5px dashed var(--fg-2);
+  border-radius: 2px;
+  color: var(--fg-2);
+  font-size: 0.875rem;
+}
+
+/* ---- Hero --------------------------------------------------------------- */
+
+.hero {
+  padding: clamp(48px, 7vw, 96px) 0 clamp(56px, 8vw, 104px);
+}
+
+.hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+  gap: clamp(32px, 5vw, 72px);
+  align-items: center;
+}
+
+@media (max-width: 900px) {
+  .hero-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 20px;
+  color: var(--fg-2);
+  font-weight: 600;
+  font-size: 0.9375rem;
+  letter-spacing: 0.02em;
+}
+
+.eyebrow::before {
+  content: '';
+  width: 40px;
+  height: 1px;
+  flex: none;
+  background: repeating-linear-gradient(90deg, var(--faint) 0 14px, transparent 14px 18px, var(--faint) 18px 20px, transparent 20px 24px);
+}
+
+.hero h1 {
+  font-size: clamp(2.6rem, 6.4vw, 5rem);
+  line-height: 1.02;
+  letter-spacing: -0.015em;
+  margin: 0 0 0.4em;
+}
+
+.hero .lede {
+  font-size: clamp(1.125rem, 1.8vw, 1.3rem);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin: 32px 0 20px;
+}
+
+.hero-note {
+  font-size: 0.9375rem;
+  color: var(--fg-3);
+  margin: 0;
+}
+
+.hero-figure {
+  position: relative;
+  margin: 0;
+  padding: 22px;
+  justify-self: center;
+  width: 100%;
+  max-width: 500px;
+}
+
+/* Crop marks at the corners of the sheet. */
+.hero-figure::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  --m: var(--faint);
+  background:
+    linear-gradient(var(--m), var(--m)) top left / 18px 1px no-repeat,
+    linear-gradient(var(--m), var(--m)) top left / 1px 18px no-repeat,
+    linear-gradient(var(--m), var(--m)) top right / 18px 1px no-repeat,
+    linear-gradient(var(--m), var(--m)) top right / 1px 18px no-repeat,
+    linear-gradient(var(--m), var(--m)) bottom left / 18px 1px no-repeat,
+    linear-gradient(var(--m), var(--m)) bottom left / 1px 18px no-repeat,
+    linear-gradient(var(--m), var(--m)) bottom right / 18px 1px no-repeat,
+    linear-gradient(var(--m), var(--m)) bottom right / 1px 18px no-repeat;
+}
+
+.exploded {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.exploded .f {
+  fill: var(--surface);
+  stroke: var(--fg);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+
+.exploded .l {
+  fill: none;
+  stroke: var(--fg);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+
+.exploded .d,
+.exploded .dot {
+  fill: var(--fg);
+}
+
+.exploded .centre {
+  stroke: var(--faint);
+  stroke-width: 1;
+  stroke-dasharray: 14 4 2 4;
+}
+
+.exploded .centre.faint {
+  stroke-dasharray: 4 5;
+}
+
+.exploded .leader {
+  fill: none;
+  stroke: var(--fg);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+
+.exploded .leader.dashed {
+  stroke-dasharray: 5 5;
+}
+
+.exploded .balloon {
+  fill: var(--navy);
+  stroke: var(--fg);
+  stroke-width: 1.5;
+}
+
+.exploded .balloon-n {
+  fill: var(--fg);
+  font: 600 13px var(--font-text);
+  text-anchor: middle;
+}
+
+.exploded .part-name {
+  fill: var(--fg);
+  font: 400 20px var(--font-display);
+}
+
+.exploded .part-grade {
+  fill: var(--fg-3);
+  font: 400 16px var(--font-text);
+}
+
+/* On a phone the drawing shrinks: its words grow to stay 14 px or more. */
+@media (max-width: 560px) {
+  .exploded .part-name {
+    font-size: 23px;
+  }
+
+  .exploded .part-grade {
+    font-size: 19px;
+  }
+}
+
+/* Parts float apart along the centre line, then the callouts arrive. */
+.motion .exploded .part {
+  animation: explode 1.2s cubic-bezier(0.2, 0.8, 0.2, 1) 0.15s both;
+}
+
+.motion .exploded .callout {
+  animation: callout 0.5s ease-out both;
+  animation-delay: calc(1.1s + var(--i) * 0.12s);
+}
+
+@keyframes explode {
+  from {
+    transform: translateY(var(--from));
+  }
+}
+
+@keyframes callout {
+  from {
+    opacity: 0;
+    transform: translateX(-8px);
+  }
+}
+
+/* A drafting title block. */
+.title-block {
+  display: grid;
+  margin: 6px 0 0 auto;
+  max-width: 300px;
+  border: 1.5px solid var(--fg);
+  font-size: 0.875rem;
+  color: var(--fg-2);
+}
+
+.title-block > span {
+  padding: 5px 10px;
+}
+
+.title-block > span + span {
+  border-top: 1px solid var(--line);
+}
+
+.title-block .tb-title {
+  font-family: var(--font-display);
+  font-size: 1.0625rem;
+  color: var(--fg);
+}
+
+/* ---- 01 The idea -------------------------------------------------------- */
+
+.idea-aside {
+  display: grid;
+  gap: 32px;
+}
+
+.pull {
+  margin: 0;
+  padding: 4px 0 4px 24px;
+  border-left: 1.5px solid var(--fg);
+}
+
+.pull p {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: clamp(1.4rem, 2.4vw, 1.75rem);
+  line-height: 1.3;
+  margin-bottom: 12px;
+}
+
+.pull footer {
+  font-size: 0.9375rem;
+  color: var(--fg-3);
+}
+
+.note-card {
+  padding: 24px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--fg);
+}
+
+.note-card h3 {
+  margin: 12px 0 8px;
+}
+
+.note-card p {
+  margin: 0;
+  color: var(--fg-2);
+}
+
+.roundtrip {
+  width: 100%;
+  max-width: 240px;
+  height: auto;
+}
+
+.roundtrip .rt-line {
+  fill: none;
+  stroke: var(--fg);
+  stroke-width: 1.5;
+}
+
+.roundtrip .rt-dot {
+  fill: var(--surface);
+  stroke: var(--fg);
+  stroke-width: 1.5;
+}
+
+.roundtrip .rt-arrow {
+  fill: var(--fg);
+}
+
+/* ---- 02 Why it matters -------------------------------------------------- */
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(24px, 4vw, 48px);
+  margin-top: 40px;
+}
+
+.stat {
+  padding-top: 20px;
+  border-top: 2px solid var(--fg);
+}
+
+.stat-figure {
+  margin: 0 0 12px;
+  font-family: var(--font-display);
+  font-size: clamp(2.3rem, 4.2vw, 3.25rem);
+  line-height: 1.02;
+  letter-spacing: -0.01em;
+}
+
+.stat-text {
+  color: var(--fg-2);
+}
+
+.stat-source {
+  font-size: 0.9375rem;
+}
+
+/* ---- 03 How it works ---------------------------------------------------- */
+
+.steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(24px, 4vw, 56px);
+  margin-top: 40px;
+  counter-reset: step;
+}
+
+.steps > li {
+  position: relative;
+  counter-increment: step;
+}
+
+.steps h3::before {
+  content: counter(step) '. ';
+  color: var(--fg-3);
+}
+
+.steps p {
+  color: var(--fg-2);
+}
+
+/* Steps are joined by a leader line on wide screens. */
+@media (min-width: 861px) {
+  .steps > li:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    top: 32px;
+    left: 84px;
+    right: calc(-1 * clamp(24px, 4vw, 56px) + 8px);
+    border-top: 1.5px solid var(--fg);
+  }
+}
+
+@media (max-width: 860px) {
+  .steps {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.step-icon {
+  width: 64px;
+  height: 64px;
+  margin-bottom: 12px;
+  fill: none;
+  stroke: var(--fg);
+  stroke-width: 1.5;
+  background: var(--paper);
+}
+
+.step-icon .open {
+  stroke-dasharray: 3 3;
+}
+
+.step-icon .dash {
+  stroke-dasharray: 3 3;
+}
+
+.steps h3 {
+  margin-bottom: 8px;
+}
+
+.lenses {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+@media (max-width: 860px) {
+  .lenses {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.lens {
+  padding: 22px 22px 8px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--fg);
+}
+
+.lens-name {
+  margin: 0 0 4px;
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+}
+
+.lens-q {
+  margin: 0 0 10px;
+  font-style: italic;
+  color: var(--fg-2);
+}
+
+.lens p:last-child {
+  color: var(--fg-2);
+}
+
+/* ---- 04 The journey ----------------------------------------------------- */
+
+.journey-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: clamp(28px, 4vw, 48px);
+  margin-top: 40px;
+  align-items: start;
+}
+
+.journey-map .stamp {
+  margin-bottom: 16px;
+}
+
+@media (max-width: 900px) {
+  .journey-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.route-map {
+  position: relative;
+  aspect-ratio: 390 / 300;
+  container-type: inline-size;
+  background: var(--navy-deep);
+  border: 1px solid var(--line);
+  overflow: hidden;
+}
+
+.route-status {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  padding: 24px;
+  text-align: center;
+  color: var(--fg-2);
+}
+
+.route-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.map-sea {
+  fill: var(--navy-deep);
+}
+
+.map-land {
+  fill: #0f2c4c;
+}
+
+.map-home {
+  fill: var(--navy-card);
+}
+
+.map-lines,
+.map-grat {
+  fill: none;
+  vector-effect: non-scaling-stroke;
+}
+
+.map-lines {
+  stroke: var(--faint);
+  stroke-width: 0.8;
+}
+
+.map-grat {
+  stroke: var(--line);
+  stroke-width: 0.6;
+  opacity: 0.6;
+}
+
+/* Route lines in ink: solid where both ends are proven, dashed otherwise. */
+.map-route {
+  fill: none;
+  stroke: var(--fg);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.map-route.dashed {
+  stroke-dasharray: 6 4;
+  stroke-linecap: butt;
+}
+
+/* Lines draw on in order through a mask, so dashes keep their pattern. */
+.route-svg .draw {
+  fill: none;
+  stroke: #fff;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+
+.motion #journey:not(.in-view) .route-svg .draw {
+  stroke-dashoffset: 1;
+}
+
+.motion #journey.in-view .route-svg .draw {
+  animation: draw-on 0.9s ease-in-out both;
+}
+
+@keyframes draw-on {
+  from {
+    stroke-dashoffset: 1;
+  }
+
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.map-exact,
+.map-here {
+  fill: var(--fg);
+}
+
+.map-approx {
+  fill: var(--navy-deep);
+  stroke: var(--fg);
+  stroke-width: 2;
+}
+
+.map-area {
+  fill: none;
+  stroke: var(--fg);
+  stroke-width: 1.4;
+  stroke-dasharray: 2 3;
+}
+
+.map-cut {
+  fill: none;
+  stroke: var(--fg);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.map-label {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--fg);
+  font-size: clamp(11px, calc(100cqw * 13 / 390), 15px);
+  line-height: 1.1;
+  white-space: nowrap;
+  text-shadow:
+    0 0 3px var(--navy-deep),
+    0 0 3px var(--navy-deep),
+    0 0 6px var(--navy-deep);
+  pointer-events: none;
+}
+
+.map-credit {
+  position: absolute;
+  right: 8px;
+  bottom: 4px;
+  margin: 0;
+  font-size: 0.75rem;
+  color: var(--fg-3);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+  margin-top: 14px;
+  font-size: 0.9375rem;
+  color: var(--fg-2);
+}
+
+.legend li,
+.lines li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.legend svg {
+  width: 48px;
+  height: 12px;
+  flex: none;
+}
+
+.lg {
+  fill: none;
+  stroke: var(--fg);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.lg.dashed {
+  stroke-dasharray: 6 4;
+}
+
+.figures {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0;
+  margin: 0;
+  border-top: 1.5px solid var(--fg);
+}
+
+.figures > div {
+  padding: 14px 12px 14px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.figures dt {
+  font-size: 0.875rem;
+  color: var(--fg-3);
+}
+
+.figures dd {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.fig-value {
+  font-family: var(--font-display);
+  font-size: 1.375rem;
+  line-height: 1.2;
+}
+
+.fig-grade {
+  font-size: 0.875rem;
+  color: var(--fg-2);
+}
+
+.fig-note {
+  font-size: 0.8125rem;
+  color: var(--fg-3);
+  line-height: 1.35;
+}
+
+.roundtrip-line {
+  margin: 16px 0 0;
+  font-style: italic;
+  color: var(--fg-2);
+}
+
+/* The stops in order, read left to right like the route. */
+.stops {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 0 28px;
+}
+
+.stops li {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr);
+  gap: 12px;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+}
+
+.stops svg {
+  width: 36px;
+  height: 12px;
+  margin-top: 8px;
+}
+
+.stops p {
+  margin: 0;
+}
+
+.stop-name {
+  font-weight: 600;
+}
+
+.stop-detail,
+.stop-grade {
+  font-size: 0.875rem;
+  color: var(--fg-3);
+}
+
+.stop-grade {
+  color: var(--fg-2);
+}
+
+.journey-note {
+  margin-top: 20px;
+  color: var(--fg-3);
+  font-size: 0.9375rem;
+}
+
+/* ---- 05 Grades ---------------------------------------------------------- */
+
+.grades-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: clamp(32px, 5vw, 64px);
+  margin-top: 40px;
+  align-items: start;
+}
+
+@media (max-width: 860px) {
+  .grades-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.grade-list {
+  margin: 0;
+  border-top: 1.5px solid var(--fg);
+}
+
+.grade-list > div {
+  display: grid;
+  grid-template-columns: minmax(8.5rem, 11.5rem) minmax(0, 1fr);
+  gap: 16px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.grade-list dt {
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  line-height: 1.25;
+}
+
+.grade-list dd {
+  margin: 0;
+  color: var(--fg-2);
+}
+
+@media (max-width: 520px) {
+  .grade-list > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+}
+
+.grades-side h3.sub {
+  margin-top: 0;
+  font-size: 1.25rem;
+}
+
+.lines {
+  display: grid;
+  gap: 14px;
+  margin-bottom: 32px;
+}
+
+.lines svg {
+  width: 96px;
+  height: 16px;
+  flex: none;
+}
+
+.ln {
+  fill: none;
+  stroke: var(--fg);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+
+.ln.dashed {
+  stroke-dasharray: 8 6;
+}
+
+.unknown-card {
+  position: relative;
+  padding: 26px 24px 18px;
+  background: var(--surface);
+  border: 1.5px solid var(--fg);
+}
+
+.unknown-card .stamp {
+  position: absolute;
+  top: -16px;
+  right: 16px;
+  font-size: 0.8125rem;
+}
+
+.uk-measure {
+  margin: 0 0 4px;
+  color: var(--fg-2);
+}
+
+/* Unknown is written out at full size, where the number would be. */
+.uk-value {
+  margin: 0 0 10px;
+  font-family: var(--font-display);
+  font-size: 2.6rem;
+  line-height: 1.05;
+}
+
+.uk-need {
+  margin: 0;
+  font-style: italic;
+  color: var(--fg-2);
+}
+
+.unknown-row {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: clamp(32px, 5vw, 64px);
+  margin-top: 72px;
+  padding-top: 40px;
+  border-top: 1px solid var(--fg);
+}
+
+.unknown-row > div h3 {
+  font-size: clamp(1.75rem, 3vw, 2.25rem);
+  margin-bottom: 14px;
+}
+
+@media (max-width: 860px) {
+  .unknown-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.counts {
+  margin: 0;
+}
+
+.counts h3.sub {
+  margin: 0 0 6px;
+  font-size: 1.25rem;
+}
+
+.counts figcaption p {
+  color: var(--fg-2);
+  margin-bottom: 16px;
+}
+
+.count-bars {
+  display: grid;
+  gap: 10px;
+}
+
+.count-bars li {
+  display: grid;
+  grid-template-columns: minmax(7rem, 9.5rem) minmax(0, 1fr) 2.75rem;
+  gap: 12px;
+  align-items: center;
+}
+
+.cb-word {
+  font-size: 0.9375rem;
+}
+
+.cb-track {
+  height: 10px;
+}
+
+/* One ink for every bar. Thin, anchored to the baseline, a rounded data end. */
+.cb-bar {
+  display: block;
+  height: 100%;
+  width: var(--w);
+  min-width: 2px;
+  background: var(--fg);
+  border-radius: 0 2px 2px 0;
+}
+
+.motion .counts .cb-bar {
+  transition: width 0.8s ease-out;
+}
+
+.motion #grades:not(.in-view) .cb-bar {
+  width: 0;
+}
+
+.cb-n {
+  text-align: right;
+  font-size: 0.9375rem;
+  color: var(--fg-2);
+}
+
+/* ---- 06 The goal -------------------------------------------------------- */
+
+.goal-cols {
+  margin-top: 16px;
+  align-items: center;
+}
+
+.target {
+  position: relative;
+  margin: 0;
+  padding: 32px 32px 24px;
+  background: var(--surface);
+  border: 1.5px solid var(--fg);
+}
+
+.target-number {
+  position: absolute;
+  top: -30px;
+  left: 24px;
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  margin: 0;
+  border: 1.5px solid var(--fg);
+  border-radius: 50%;
+  background: var(--paper-2);
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+}
+
+.target-text {
+  margin: 12px 0 16px;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: clamp(1.35rem, 2.4vw, 1.7rem);
+  line-height: 1.35;
+}
+
+.target footer {
+  font-size: 0.9375rem;
+}
+
+.goal-indicator {
+  font-size: 1.125rem;
+  color: var(--fg-2);
+}
+
+.unep {
+  width: 100%;
+  margin-top: 24px;
+  border-collapse: collapse;
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+
+.unep th,
+.unep td {
+  padding: 14px 18px;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--line);
+}
+
+.unep thead th {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--fg-3);
+  border-bottom: 1.5px solid var(--fg);
+}
+
+.unep tbody th {
+  width: 12rem;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 1.2rem;
+}
+
+.unep td {
+  color: var(--fg-2);
+}
+
+@media (max-width: 640px) {
+  .unep thead {
+    display: none;
+  }
+
+  .unep tr,
+  .unep th,
+  .unep td {
+    display: block;
+    width: auto;
+  }
+
+  .unep tbody th {
+    padding-bottom: 2px;
+    border-bottom: 0;
+  }
+}
+
+/* ---- 07 Principles ------------------------------------------------------ */
+
+.principles {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 40px 28px;
+  margin-top: 40px;
+  counter-reset: pr;
+}
+
+@media (max-width: 1000px) {
+  .principles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .principles {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.principles > li {
+  counter-increment: pr;
+  padding-top: 18px;
+  border-top: 1.5px solid var(--fg);
+}
+
+.principles > li::before {
+  content: counter(pr);
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin-bottom: 14px;
+  border: 1.5px solid var(--fg);
+  border-radius: 50%;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.principles h3 {
+  font-size: 1.25rem;
+  margin-bottom: 8px;
+}
+
+.principles p {
+  color: var(--fg-2);
+  margin: 0;
+}
+
+/* ---- 08 Try it ---------------------------------------------------------- */
+
+/* The real records on one row, the stamped samples on the next. */
+.records {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 20px;
+  margin: 36px 0 32px;
+}
+
+.records > .record {
+  grid-column: span 2;
+}
+
+.records > .record-real {
+  grid-column: span 3;
+}
+
+@media (max-width: 1000px) {
+  .records {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .records > .record,
+  .records > .record-real {
+    grid-column: span 1;
+  }
+}
+
+@media (max-width: 560px) {
+  .records {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.record {
+  padding: 22px 20px 10px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.record h3 {
+  font-size: 1.3rem;
+}
+
+.record p:last-child {
+  color: var(--fg-2);
+}
+
+.who {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(24px, 4vw, 56px);
+}
+
+@media (max-width: 760px) {
+  .who {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.who article {
+  padding-top: 18px;
+  border-top: 1.5px solid var(--fg);
+}
+
+.who h4 {
+  font-size: 1.3rem;
+  margin-bottom: 8px;
+}
+
+.who p {
+  color: var(--fg-2);
+}
+
+/* ---- 09 How it stays free ----------------------------------------------- */
+
+.plans {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  margin: 36px 0 28px;
+  counter-reset: plan;
+}
+
+@media (max-width: 760px) {
+  .plans {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.plans > li {
+  counter-increment: plan;
+  position: relative;
+  padding: 22px 22px 6px 66px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+
+.plans > li::before {
+  content: counter(plan);
+  position: absolute;
+  left: 20px;
+  top: 20px;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 1.5px solid var(--fg);
+  border-radius: 50%;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.plan-test {
+  font-size: 0.9375rem;
+  color: var(--fg-3);
+  font-style: italic;
+}
+
+.plan-test strong {
+  font-style: normal;
+  color: var(--fg-2);
+}
+
+.never {
+  display: inline-block;
+  margin: 0;
+  padding: 14px 18px;
+  border: 1.5px solid var(--fg);
+  font-weight: 600;
+}
+
+/* ---- Close and footer --------------------------------------------------- */
+
+.cta {
+  text-align: center;
+}
+
+.cta-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.cta h2 {
+  font-size: clamp(2.2rem, 5vw, 3.8rem);
+  max-width: 16em;
+}
+
+.cta .lede {
+  margin-bottom: 28px;
+}
+
+.foot {
+  background: var(--navy-deep);
+  color: var(--fg-2);
+  padding: 48px 0 56px;
+  border-top: 1px solid var(--line);
+  font-size: 0.9375rem;
+}
+
+.foot-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: 40px;
+  align-items: start;
+}
+
+@media (max-width: 760px) {
+  .foot-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.foot-copy p {
+  margin: 0 0 8px;
+  max-width: 40rem;
+}
+
+.foot-block {
+  margin: 0;
+  max-width: none;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-color: var(--fg-2);
+}
+
+.foot-block > div {
+  padding: 8px 12px;
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+.foot-block > div:nth-child(3n) {
+  border-right: 0;
+}
+
+.foot-block > div:nth-last-child(-n + 3) {
+  border-bottom: 0;
+}
+
+.foot-block dt {
+  font-size: 0.75rem;
+  color: var(--fg-3);
+}
+
+.foot-block dd {
+  margin: 0;
+  color: var(--fg);
+}
+
+/* ---- Motion ------------------------------------------------------------- */
+
+.motion .rv {
+  opacity: 0;
+  transform: translateY(14px);
+  transition:
+    opacity 0.6s ease-out,
+    transform 0.6s ease-out;
+  transition-delay: calc(var(--k, 0) * 70ms);
+}
+
+.motion .in-view .rv {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* ---- Additions: Costa Rica figures, indicator status, sources ----------- */
+
+.stats {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(24px, 3vw, 36px);
+}
+
+.stats .stat-figure {
+  font-size: clamp(2rem, 3.3vw, 2.75rem);
+}
+
+.stats-cr {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: 0;
+}
+
+@media (max-width: 1000px) {
+  .stats,
+  .stats-cr {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .stats,
+  .stats-cr {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.stat-source a + a {
+  margin-left: 0;
+}
+
+.goal-status {
+  margin-top: 8px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  color: var(--fg-2);
+}
+
+.record-fact {
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px dashed var(--line);
+  font-size: 0.875rem;
+  color: var(--fg-3);
+}
+
+.record p.record-fact:last-child {
+  color: var(--fg-3);
+}
+
+.rules {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 20px;
+  margin: 8px 0 32px;
+}
+
+.rules > li {
+  padding: 20px 20px 4px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--fg);
+}
+
+.rule-date {
+  margin: 0 0 8px;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+}
+
+.rules p:not(.rule-date):not(.stat-source) {
+  color: var(--fg-2);
+}
+
+/* Sources: a numbered parts list, as under a drawing. */
+.sources {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  gap: 0 40px;
+  margin-top: 28px;
+  counter-reset: source;
+}
+
+/* Links stay inline, so the highlighter sits under the words only. */
+.sources > li {
+  counter-increment: source;
+  position: relative;
+  padding: 12px 0 12px 2.6rem;
+  border-top: 1px solid var(--line);
+  font-size: 0.9375rem;
+}
+
+.sources > li::before {
+  content: counter(source);
+  position: absolute;
+  left: 0;
+  top: 10px;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border: 1.5px solid var(--fg);
+  border-radius: 50%;
+  font-size: 0.75rem;
+  font-weight: 600;
+}

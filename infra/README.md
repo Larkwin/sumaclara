@@ -1,12 +1,16 @@
 # infra
 
-The AWS set-up for Trace, as code (AWS CDK, TypeScript). One domain serves everything:
+The AWS set-up for Sumaclara (working title Trace), as code (AWS CDK, TypeScript). One CloudFront distribution serves everything:
 
-| Path | What | AWS |
+| Address | What | AWS |
 | --- | --- | --- |
-| `/` | The web build | Private S3 bucket behind CloudFront (origin access control, security headers) |
-| `/t/<id>` | Share links | A CloudFront function serves the app for any path without a file extension |
-| `/api/saves` | The sync API | API Gateway (HTTP API, throttled) → Lambda (Node 22, arm64) → DynamoDB |
+| `sumaclara.org/` | The one-page site | Private S3 bucket behind CloudFront (origin access control, security headers) |
+| `www.sumaclara.org/…` | Redirects to `sumaclara.org/…` | The CloudFront function |
+| `app.sumaclara.org/` | The web app | Same bucket and distribution |
+| `app.sumaclara.org/t/<id>` | Share links | The CloudFront function serves the app for any path without a file extension. On the root host, `/t/<id>` redirects here. |
+| `…/api/saves` | The sync API, on every host | API Gateway (HTTP API, throttled) → Lambda (Node 22, arm64) → DynamoDB |
+
+The CloudFront address (`*.cloudfront.net`) keeps serving the app at `/` and the site at `/about`, so builds that point at it keep working. `lib/routing.ts` holds the routing rules, and `test/routing.test.ts` checks them for every host.
 
 - **Saves table.** On-demand, with point-in-time recovery. It is kept if the stack is deleted. Rows hold an anonymous device ID, which trace and where in it, and nothing personal.
 - **Sync function.** It can read and write single saves and nothing else. It validates every field, refuses to overwrite another device's save, and never returns device IDs.
@@ -44,13 +48,25 @@ Copy the `DeployRoleArn` output, then in GitHub go to the repository's **Setting
 
 The next push to `main` deploys, after the app and infrastructure checks pass. The run's summary shows the site address and the sync URL.
 
+### The domain
+
+`sumaclara.org` is registered in Route 53 in this account, which made its hosted zone. The stack attaches the domain once it knows the zone's ID:
+
+1. In the AWS console, open **Route 53 → Hosted zones → sumaclara.org** and copy the **Hosted zone ID** (it starts with `Z`). Or: `aws route53 list-hosted-zones-by-name --dns-name sumaclara.org --query 'HostedZones[0].Id'`.
+2. In GitHub, add it as a repository variable named `HOSTED_ZONE_ID`, next to `AWS_DEPLOY_ROLE_ARN`.
+3. Push to `main`. The deploy adds a certificate for `sumaclara.org`, `www.sumaclara.org` and `app.sumaclara.org`, validated through DNS records it writes in the zone. It also adds those three names to the distribution with a TLS 1.2 minimum, and creates A and AAAA alias records for each. The first deploy with the domain takes longer: about 5 minutes for the certificate, then the distribution update.
+
+Without the variable, the stack deploys as before, with the CloudFront address only. To synthesise locally with the domain, pass `-c hostedZoneId=Z…`.
+
 ## Native builds
 
-The phone apps call the API by its full address. Build them with the deploy's outputs:
+The phone apps call the API by its full address. Build them with the app's host, once the domain is live:
 
 ```bash
-VITE_SYNC_URL=https://<site>/api VITE_SHARE_URL=https://<site> npm run sync
+VITE_SYNC_URL=https://app.sumaclara.org/api VITE_SHARE_URL=https://app.sumaclara.org npm run sync
 ```
+
+Builds made earlier against the CloudFront address (`https://<distribution>.cloudfront.net`) keep working.
 
 ## Day to day
 

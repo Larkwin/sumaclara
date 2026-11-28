@@ -19,7 +19,7 @@ Working title: Trace. App ID: `co.larkwin.trace`. Where the build stands and wha
 | `ios/`, `android/` | Capacitor native projects. Generated; edit only for native settings such as permissions and icons. |
 | `data/` | Traces and shared records as YAML: the source of truth. |
 | `tools/` | Scripts that check and compile `data/` into the bundles the app reads. |
-| `site/` | The one-page public website. |
+| `site/` | The one-page public website, served at `/about`. See `site/README.md`. |
 | `infra/` | The AWS set-up as code (CDK): hosting, the sync API, the saves table, the GitHub deploy role. See `infra/README.md`. |
 
 ## Run it

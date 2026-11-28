@@ -11,11 +11,18 @@ const env = {
   region: process.env.CDK_DEFAULT_REGION ?? 'us-east-1',
 }
 
+// The product's domain, registered in Route 53 in this account. Its hosted zone
+// ID comes from the HOSTED_ZONE_ID variable in GitHub (or -c hostedZoneId=...);
+// without it the stack serves the CloudFront address only, as before.
+const DOMAIN = 'sumaclara.org'
+const hostedZoneId = process.env.HOSTED_ZONE_ID || (app.node.tryGetContext('hostedZoneId') as string | undefined)
+
 new TraceStack(app, 'TraceStack', {
   env,
-  description: 'Trace (sdg-trace): web app, sync API and saves',
+  description: 'Sumaclara (sdg-trace): site, web app, sync API and saves',
   siteDir: fileURLToPath(new URL('../../dist', import.meta.url)),
   extraOrigins: (app.node.tryGetContext('extraOrigins') as string | undefined)?.split(',').filter(Boolean),
+  domain: hostedZoneId ? { name: DOMAIN, hostedZoneId } : undefined,
 })
 
 new GithubDeployStack(app, 'GithubDeployStack', {

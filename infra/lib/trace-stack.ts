@@ -1,9 +1,14 @@
-// Everything the live app needs, on one domain:
+// Everything the live app needs, behind one CloudFront distribution:
 //
 //   https://<site>/            the web build, from a private S3 bucket through CloudFront
 //   https://<site>/t/<id>      share links: any path without a file extension serves the app
+//   https://<site>/about       the one-page site (site/index.html in the build)
 //   https://<site>/api/*       the API: saves (API Gateway → Lambda → DynamoDB), and
 //                              photo matching (API Gateway → Lambda → Claude)
+//
+// With a domain (sumaclara.org), the same distribution also answers the domain:
+// the site at its root, the app at app.<domain>, www redirected to the root.
+// lib/routing.ts has the rules; the CloudFront address keeps working as above.
 //
 // The web build calls /api on its own origin, so it needs no CORS. The native
 // apps call the full URL and are allowed by origin (capacitor://localhost,
@@ -13,6 +18,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { Annotations, CfnOutput, Duration, RemovalPolicy, Stack, type StackProps } from 'aws-cdk-lib'
+import { Certificate, CertificateValidation } from 'aws-cdk-lib/aws-certificatemanager'
 import { CfnStage, HttpApi, HttpMethod, HttpStage } from 'aws-cdk-lib/aws-apigatewayv2'
 import { HttpLambdaIntegration } from 'aws-cdk-lib/aws-apigatewayv2-integrations'
 import * as cloudfront from 'aws-cdk-lib/aws-cloudfront'
@@ -21,21 +27,33 @@ import { AttributeType, Billing, TableV2 } from 'aws-cdk-lib/aws-dynamodb'
 import { PolicyStatement } from 'aws-cdk-lib/aws-iam'
 import { Architecture, Runtime } from 'aws-cdk-lib/aws-lambda'
 import { NodejsFunction, OutputFormat } from 'aws-cdk-lib/aws-lambda-nodejs'
+import { AaaaRecord, ARecord, HostedZone, RecordTarget } from 'aws-cdk-lib/aws-route53'
+import { CloudFrontTarget } from 'aws-cdk-lib/aws-route53-targets'
 import { LogGroup, RetentionDays } from 'aws-cdk-lib/aws-logs'
 import { BlockPublicAccess, Bucket, BucketEncryption } from 'aws-cdk-lib/aws-s3'
 import { BucketDeployment, CacheControl, Source } from 'aws-cdk-lib/aws-s3-deployment'
 import { Secret } from 'aws-cdk-lib/aws-secretsmanager'
 import type { Construct } from 'constructs'
+import { routingCode } from './routing.ts'
 
 export interface TraceStackProps extends StackProps {
   /** The built web app (npm run build). Skipped with a warning if missing. */
   siteDir?: string
   /** Extra origins allowed to call the API directly, such as a dev server. */
   extraOrigins?: string[]
+  /**
+   * The product's domain, in a Route 53 hosted zone of this account. Adds a
+   * certificate (validated through the zone), the domain, www and app host names
+   * on the distribution, and their alias records. Without it, only the
+   * CloudFront address serves.
+   */
+  domain?: { name: string; hostedZoneId: string }
 }
 
-// Files that change in place with every build: uploaded uncached, after the rest.
-const ENTRY_POINTS = ['index.html', 'bundles/index.json', 'bundles/match.json']
+// Files that change in place with every build: uploaded uncached, after the rest,
+// and invalidated on each deploy. The app, the one-page site, the catalogue of
+// traces, and the product list photos are matched against.
+const ENTRY_POINTS = ['index.html', 'site/index.html', 'bundles/index.json', 'bundles/match.json']
 
 // The origins Capacitor serves the native apps from.
 const NATIVE_ORIGINS = ['capacitor://localhost', 'https://localhost']
@@ -178,26 +196,37 @@ export class TraceStack extends Stack {
     cfnStage.routeSettings = { 'POST /api/match': { ThrottlingRateLimit: 2, ThrottlingBurstLimit: 5 } }
     for (const route of matchRoutes) cfnStage.node.addDependency(route)
 
-    // Paths without a file extension (/, /t/<id>) are app routes: serve index.html.
+    // Which page each address serves, by host and path: lib/routing.ts.
     const spaRoutes = new cloudfront.Function(this, 'SpaRoutes', {
       runtime: cloudfront.FunctionRuntime.JS_2_0,
-      code: cloudfront.FunctionCode.fromInline(`
-function handler(event) {
-  var request = event.request;
-  var last = request.uri.split('/').pop();
-  if (last.indexOf('.') === -1) request.uri = '/index.html';
-  return request;
-}`),
+      code: cloudfront.FunctionCode.fromInline(routingCode(props.domain?.name)),
     })
+
+    // The domain: the root for the site, www (redirected to the root) and app.
+    const domain = props.domain
+    const zone = domain && HostedZone.fromHostedZoneAttributes(this, 'Zone', { hostedZoneId: domain.hostedZoneId, zoneName: domain.name })
+    const hostNames = domain ? [domain.name, `www.${domain.name}`, `app.${domain.name}`] : []
+    const certificate =
+      domain &&
+      new Certificate(this, 'Certificate', {
+        domainName: domain.name,
+        subjectAlternativeNames: hostNames.slice(1),
+        validation: CertificateValidation.fromDns(zone),
+      })
 
     const apiDomain = `${api.apiId}.execute-api.${this.region}.${this.urlSuffix}`
     const distribution = new cloudfront.Distribution(this, 'Cdn', {
-      comment: 'Trace: web app and sync API',
+      comment: 'Sumaclara: site, web app and sync API',
       defaultRootObject: 'index.html',
       priceClass: cloudfront.PriceClass.PRICE_CLASS_100,
       httpVersion: cloudfront.HttpVersion.HTTP2_AND_3,
-      // A TLS minimum only applies with a custom domain's certificate; the
-      // default *.cloudfront.net certificate ignores it. Set it with the domain.
+      // The TLS minimum applies to the domain's certificate; the default
+      // *.cloudfront.net certificate ignores it.
+      ...(certificate && {
+        domainNames: hostNames,
+        certificate,
+        minimumProtocolVersion: cloudfront.SecurityPolicyProtocol.TLS_V1_2_2021,
+      }),
       defaultBehavior: {
         origin: S3BucketOrigin.withOriginAccessControl(bucket),
         viewerProtocolPolicy: cloudfront.ViewerProtocolPolicy.REDIRECT_TO_HTTPS,
@@ -244,6 +273,20 @@ function handler(event) {
       entryPoints.node.addDependency(longLived)
     } else {
       Annotations.of(this).addWarningV2('trace:no-site', 'No web build found: run npm run build first. The site will not be updated.')
+    }
+
+    // Each host name points at the distribution, for IPv4 and IPv6.
+    if (zone) {
+      const target = RecordTarget.fromAlias(new CloudFrontTarget(distribution))
+      hostNames.forEach((name, i) => {
+        new ARecord(this, `Alias${i}`, { zone, recordName: name, target })
+        new AaaaRecord(this, `AliasV6${i}`, { zone, recordName: name, target })
+      })
+      new CfnOutput(this, 'DomainUrl', { value: `https://${domain!.name}`, description: 'The site' })
+      new CfnOutput(this, 'AppUrl', {
+        value: `https://app.${domain!.name}`,
+        description: 'The web app; VITE_SHARE_URL for the native builds, and VITE_SYNC_URL with /api',
+      })
     }
 
     new CfnOutput(this, 'SiteUrl', { value: `https://${distribution.distributionDomainName}` })
