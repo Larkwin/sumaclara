@@ -29,7 +29,7 @@ import es from './i18n/es-CR.json'
 
 type Strings = Record<string, string>
 const STRINGS: Record<Locale, Strings> = { 'es-CR': es, en }
-const ATTRIBUTES = ['aria-label', 'content'] as const
+const ATTRIBUTES = ['aria-label', 'content', 'href'] as const
 const STORE_KEY = 'trace-site-locale'
 
 /** The trace and part the journey section shows. Its copy is written about this route. */

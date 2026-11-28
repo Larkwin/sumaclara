@@ -43,6 +43,9 @@ test('the site switches to Spanish and back, and remembers it', async ({ page })
   await expect(page.locator('#route-figures')).toContainText('Estimación')
   await expect(page.locator('#count-text')).toHaveText(/datos en \d+ registros/)
 
+  // A source with a Spanish edition links to it in Spanish.
+  await expect(page.locator('#goal .small-note a')).toHaveAttribute('href', /mma\.gob\.cl/)
+
   await page.reload()
   await expect(page.locator('h1')).toHaveText('Vea lo que hay detrás de lo que tiene en la mano.')
 
@@ -63,4 +66,17 @@ test('Open Sumaclara goes to the app', async ({ page }) => {
   await page.locator('.hero').getByRole('link', { name: 'Open Sumaclara' }).click()
   await expect(page).toHaveURL(/\/$/)
   await expect(page.getByRole('button', { name: /BRAND1/ })).toBeVisible()
+})
+
+test('every outside figure links to a source, listed again under Sources', async ({ page }) => {
+  await page.goto('/about')
+  const sources = page.locator('#sources ol li a')
+  expect(await sources.count()).toBeGreaterThanOrEqual(18)
+  for (const href of await sources.evaluateAll((links) => links.map((a) => a.getAttribute('href')))) {
+    expect(href).toMatch(/^https:\/\//)
+  }
+  for (const stat of await page.locator('#why .stat').all()) {
+    await expect(stat.locator('.stat-source a').first()).toHaveAttribute('href', /^https:\/\//)
+  }
+  await expect(page.locator('#goal .small-note a')).toHaveAttribute('href', /wedocs\.unep\.org/)
 })

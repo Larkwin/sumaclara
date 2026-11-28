@@ -5,7 +5,8 @@
 // switches languages from the same files.
 //
 // Attributes work the same way: data-t-aria-label="key" writes aria-label,
-// data-t-content="key" writes content (for <meta>).
+// data-t-content="key" writes content (for <meta>), data-t-href="key" writes a
+// link that differs by language (a source's Spanish edition).
 //
 // It also answers /about with the site in dev and preview, as CloudFront does
 // in production (infra/lib/trace-stack.ts).

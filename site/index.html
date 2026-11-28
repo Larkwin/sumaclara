@@ -41,8 +41,10 @@
           <a href="#try" data-t="nav.try"></a>
         </nav>
         <div class="masthead-actions">
-          <button type="button" class="btn btn-quiet btn-small" id="lang" lang="es" data-t="lang.button"></button>
-          <a class="btn btn-small" href="/app" data-t="nav.open"></a>
+          <button type="button" class="btn btn-quiet btn-small" id="lang" lang="es" data-t-aria-label="lang.button">
+            <span class="wide-only" data-t="lang.button"></span><span class="narrow-only" aria-hidden="true" data-t="lang.short"></span>
+          </button>
+          <a class="btn btn-small" href="/app"><span class="wide-only" data-t="nav.open"></span><span class="narrow-only" data-t="nav.openShort"></span></a>
         </div>
       </div>
     </header>
@@ -176,7 +178,7 @@
         </div>
       </section>
 
-      <!-- 02 Why it matters -->
+      <!-- 02 Why it matters. Every figure links to a page that was opened and checked. -->
       <section class="band band-graph" id="why" aria-labelledby="why-title">
         <div class="wrap">
           <p class="kicker"><span class="balloon-tag">02</span><span data-t="why.kicker"></span></p>
@@ -184,22 +186,52 @@
           <p class="narrow" data-t="why.lede"></p>
           <ul class="stats">
             <li class="stat">
-              <p class="stat-figure" data-t="why.s1.figure"></p>
-              <p class="stat-text" data-t="why.s1.text"></p>
-              <a class="stat-source" href="https://ec.europa.eu/commission/presscorner/detail/en/ip_23_1692" data-t="why.s1.source"></a>
+              <p class="stat-figure" data-t="why.materials.figure"></p>
+              <p class="stat-text" data-t="why.materials.text"></p>
+              <p class="stat-source"><a href="https://unstats.un.org/sdgs/report/2026/Goal-12/" data-t="src.sdgReport"></a></p>
             </li>
             <li class="stat">
-              <p class="stat-figure" data-t="why.s2.figure"></p>
-              <p class="stat-text" data-t="why.s2.text"></p>
-              <a class="stat-source" href="https://www.itu.int/en/mediacentre/Pages/PR-2024-03-20-e-waste-recycling.aspx" data-t="why.s2.source"></a>
+              <p class="stat-figure" data-t="why.claims.figure"></p>
+              <p class="stat-text" data-t="why.claims.text"></p>
+              <p class="stat-source"><a href="https://op.europa.eu/en/publication-detail/-/publication/f7c4cb8b-f877-11ee-a251-01aa75ed71a1/language-en" data-t="src.euClaims"></a></p>
             </li>
             <li class="stat">
-              <p class="stat-figure" data-t="why.s3.figure"></p>
-              <p class="stat-text" data-t="why.s3.text"></p>
-              <a class="stat-source" href="https://www.itu.int/en/mediacentre/Pages/PR-2024-03-20-e-waste-recycling.aspx" data-t="why.s3.source"></a>
+              <p class="stat-figure" data-t="why.labels.figure"></p>
+              <p class="stat-text" data-t="why.labels.text"></p>
+              <p class="stat-source"><a href="https://www.ecolabelindex.com/" data-t="src.ecolabels"></a></p>
+            </li>
+            <li class="stat">
+              <p class="stat-figure" data-t="why.ewaste.figure"></p>
+              <p class="stat-text" data-t="why.ewaste.text"></p>
+              <p class="stat-source"><a href="https://ewastemonitor.info/the-global-e-waste-monitor-2024/" data-t="src.ewaste"></a></p>
             </li>
           </ul>
-          <p class="small-note" data-t="why.note"></p>
+
+          <h3 class="sub" data-t="cr.title"></h3>
+          <ul class="stats stats-cr">
+            <li class="stat">
+              <p class="stat-figure" data-t="cr.phone.figure"></p>
+              <p class="stat-text" data-t="cr.phone.text"></p>
+              <p class="stat-source">
+                <a href="https://sistemas.inec.cr/nada5.4/index.php/catalog/373/related-materials" data-t="src.inec"></a> ·
+                <a href="https://www.sutel.go.cr/sites/default/files/informeestadisticas2026julio2026.pdf" data-t="src.sutel"></a>
+              </p>
+            </li>
+            <li class="stat">
+              <p class="stat-figure" data-t="cr.grid.figure"></p>
+              <p class="stat-text" data-t="cr.grid.text"></p>
+              <p class="stat-source">
+                <a href="https://apps.grupoice.com/CenceWeb/documentos/3/3008/23/INFORME%20GENERACION%20RENOVABLE%202024.pdf" data-t="src.ice2024"></a> ·
+                <a href="https://apps.grupoice.com/CenceWeb/documentos/3/3008/27/R01-PDOCSE-07%20Informe_Atenci%C3%B3n%20demanda%20y%20producci%C3%B3n_2025_v2_firmado.pdf" data-t="src.ice2025"></a>
+              </p>
+            </li>
+            <li class="stat">
+              <p class="stat-figure" data-t="cr.label.figure"></p>
+              <p class="stat-text" data-t="cr.label.text"></p>
+              <p class="stat-source"><a href="https://delfino.cr/2025/09/minae-presenta-etiqueta-que-informa-sobre-el-impacto-ambiental-de-los-productos" data-t="src.etiqueta"></a></p>
+            </li>
+          </ul>
+          <p class="small-note"><span data-t="why.note"></span> <a href="#sources" data-t="why.noteLink"></a></p>
         </div>
       </section>
 
@@ -351,9 +383,12 @@
             <blockquote class="target">
               <p class="target-number">12.8</p>
               <p class="target-text" data-t="goal.quote"></p>
-              <footer><a href="https://sdgs.un.org/goals/goal12" data-t="goal.cite"></a></footer>
+              <footer><a href="https://sdgs.un.org/goals/goal12" data-t-href="href.goal" data-t="goal.cite"></a></footer>
             </blockquote>
-            <p class="goal-indicator" data-t="goal.indicator"></p>
+            <div>
+              <p class="goal-indicator" data-t="goal.indicator"></p>
+              <p class="goal-status"><span data-t="goal.status"></span> <a href="https://unstats.un.org/sdgs/files/report/2026/E_2026_73_Statistical_Annex_I_and_II.pdf" data-t="src.annex"></a></p>
+            </div>
           </div>
 
           <h3 class="sub" data-t="unep.title"></h3>
@@ -370,7 +405,7 @@
               <tr><th scope="row" data-t="unep.accessibility.name"></th><td data-t="unep.accessibility.text"></td></tr>
             </tbody>
           </table>
-          <p class="small-note"><a href="https://wedocs.unep.org/20.500.11822/22180" data-t="unep.cite"></a></p>
+          <p class="small-note"><a href="https://wedocs.unep.org/20.500.11822/22180" data-t-href="href.unep" data-t="unep.cite"></a></p>
         </div>
       </section>
 
@@ -403,16 +438,19 @@
               <p class="tag" data-t="try.real"></p>
               <h3 data-t="try.coffee.title"></h3>
               <p data-t="try.coffee.text"></p>
+              <p class="record-fact"><span data-t="try.coffee.fact"></span> <a href="https://www.icafe.cr/wp-content/uploads/informacion_mercado/informes_actividad/actual/Informe%20Actividad%20Cafetalera.pdf" data-t="src.icafe"></a></p>
             </li>
             <li class="record">
               <p class="stamp stamp-paper" data-t="sample.stamp"></p>
               <h3 data-t="try.battery.title"></h3>
               <p data-t="try.battery.text"></p>
+              <p class="record-fact"><span data-t="try.battery.fact"></span> <a href="https://iea.blob.core.windows.net/assets/ef5e9b70-3374-4caa-ba9d-19c72253bfc4/GlobalCriticalMineralsOutlook2025.pdf" data-t="src.iea"></a></p>
             </li>
             <li class="record">
               <p class="stamp stamp-paper" data-t="sample.stamp"></p>
               <h3 data-t="try.pineapple.title"></h3>
               <p data-t="try.pineapple.text"></p>
+              <p class="record-fact"><span data-t="try.pineapple.fact"></span> <a href="https://www.fao.org/3/ce1971en/ce1971en.pdf" data-t="src.fao"></a></p>
             </li>
             <li class="record">
               <p class="stamp stamp-paper" data-t="sample.stamp"></p>
@@ -448,6 +486,26 @@
             <li><p data-t="free.3.text"></p><p class="plan-test"><strong data-t="free.wrong"></strong> <span data-t="free.3.test"></span></p></li>
             <li><p data-t="free.4.text"></p><p class="plan-test"><strong data-t="free.wrong"></strong> <span data-t="free.4.test"></span></p></li>
           </ol>
+          <h3 class="sub" data-t="rules.title"></h3>
+          <p class="narrow" data-t="rules.lede"></p>
+          <ul class="rules">
+            <li>
+              <p class="rule-date" data-t="rule.eudr.date"></p>
+              <p data-t="rule.eudr.text"></p>
+              <p class="stat-source"><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:02023R1115-20260918" data-t-href="href.eudr" data-t="src.eudr"></a></p>
+            </li>
+            <li>
+              <p class="rule-date" data-t="rule.batteries.date"></p>
+              <p data-t="rule.batteries.text"></p>
+              <p class="stat-source"><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:02023R1542-20260813" data-t-href="href.batteries" data-t="src.batteries"></a></p>
+            </li>
+            <li>
+              <p class="rule-date" data-t="rule.claims.date"></p>
+              <p data-t="rule.claims.text"></p>
+              <p class="stat-source"><a href="https://eur-lex.europa.eu/eli/dir/2024/825/oj/eng" data-t-href="href.claimsDirective" data-t="src.claimsDirective"></a></p>
+            </li>
+          </ul>
+
           <p class="never" data-t="free.never"></p>
         </div>
       </section>
@@ -459,6 +517,36 @@
           <p><a class="btn btn-large" href="/app" data-t="cta.open"></a></p>
         </div>
       </section>
+
+      <!-- 10 Sources: every outside page the site cites, opened and checked. -->
+      <section class="band band-paper" id="sources" aria-labelledby="sources-title">
+        <div class="wrap">
+          <p class="kicker"><span class="balloon-tag">10</span><span data-t="sources.kicker"></span></p>
+          <h2 id="sources-title" data-t="sources.title"></h2>
+          <p class="narrow" data-t="sources.lede"></p>
+          <ol class="sources">
+            <li><a href="https://sdgs.un.org/goals/goal12" data-t-href="href.goal" data-t="goal.cite"></a></li>
+            <li><a href="https://unstats.un.org/sdgs/report/2026/Goal-12/" data-t="src.sdgReport"></a></li>
+            <li><a href="https://unstats.un.org/sdgs/files/report/2026/E_2026_73_Statistical_Annex_I_and_II.pdf" data-t="src.annex"></a></li>
+            <li><a href="https://wedocs.unep.org/20.500.11822/22180" data-t-href="href.unep" data-t="unep.cite"></a></li>
+            <li><a href="https://op.europa.eu/en/publication-detail/-/publication/f7c4cb8b-f877-11ee-a251-01aa75ed71a1/language-en" data-t="src.euClaims"></a></li>
+            <li><a href="https://www.ecolabelindex.com/" data-t="src.ecolabels"></a></li>
+            <li><a href="https://ewastemonitor.info/the-global-e-waste-monitor-2024/" data-t="src.ewaste"></a></li>
+            <li><a href="https://sistemas.inec.cr/nada5.4/index.php/catalog/373/related-materials" data-t="src.inec"></a></li>
+            <li><a href="https://www.sutel.go.cr/sites/default/files/informeestadisticas2026julio2026.pdf" data-t="src.sutel"></a></li>
+            <li><a href="https://apps.grupoice.com/CenceWeb/documentos/3/3008/23/INFORME%20GENERACION%20RENOVABLE%202024.pdf" data-t="src.ice2024"></a></li>
+            <li><a href="https://apps.grupoice.com/CenceWeb/documentos/3/3008/27/R01-PDOCSE-07%20Informe_Atenci%C3%B3n%20demanda%20y%20producci%C3%B3n_2025_v2_firmado.pdf" data-t="src.ice2025"></a></li>
+            <li><a href="https://delfino.cr/2025/09/minae-presenta-etiqueta-que-informa-sobre-el-impacto-ambiental-de-los-productos" data-t="src.etiqueta"></a></li>
+            <li><a href="https://www.icafe.cr/wp-content/uploads/informacion_mercado/informes_actividad/actual/Informe%20Actividad%20Cafetalera.pdf" data-t="src.icafe"></a></li>
+            <li><a href="https://www.fao.org/3/ce1971en/ce1971en.pdf" data-t="src.fao"></a></li>
+            <li><a href="https://iea.blob.core.windows.net/assets/ef5e9b70-3374-4caa-ba9d-19c72253bfc4/GlobalCriticalMineralsOutlook2025.pdf" data-t="src.iea"></a></li>
+            <li><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:02023R1115-20260918" data-t-href="href.eudr" data-t="src.eudr"></a></li>
+            <li><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:02023R1542-20260813" data-t-href="href.batteries" data-t="src.batteries"></a></li>
+            <li><a href="https://eur-lex.europa.eu/eli/dir/2024/825/oj/eng" data-t-href="href.claimsDirective" data-t="src.claimsDirective"></a></li>
+          </ol>
+          <p class="small-note" data-t="sources.note"></p>
+        </div>
+      </section>
     </main>
 
     <footer class="foot">
@@ -468,7 +556,7 @@
           <p data-t="foot.un"></p>
           <p data-t="foot.samples"></p>
           <p data-t="foot.credits"></p>
-          <p><a href="#top" data-t="foot.top"></a></p>
+          <p><a href="#sources" data-t="foot.sources"></a> · <a href="#top" data-t="foot.top"></a></p>
         </div>
         <dl class="title-block foot-block">
           <div><dt data-t="tb.project"></dt><dd>Sumaclara</dd></div>
