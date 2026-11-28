@@ -1,0 +1,94 @@
+# Every push and pull request: the app's checks and browser tests, and the
+# infrastructure's tests and synth. Pushes to main then deploy to AWS, once
+# both have passed and the deploy role is configured (see infra/README.md).
+name: CI and deploy
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  app:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Lint, unit tests, build
+        run: npm run check
+      - run: npx playwright install --with-deps chromium
+      - name: Browser tests of the judge's path
+        run: npm run e2e
+
+  infra:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            infra/package-lock.json
+      - run: npm ci
+      - name: Build the web app as deployed
+        run: npm run build
+        env:
+          VITE_SYNC_URL: /api
+      - run: npm ci
+        working-directory: infra
+      - run: npx tsc -p .
+        working-directory: infra
+      - run: npm test
+        working-directory: infra
+      - run: npx cdk synth --quiet
+        working-directory: infra
+
+  deploy:
+    needs: [app, infra]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.AWS_DEPLOY_ROLE_ARN != ''
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    concurrency:
+      group: deploy
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            infra/package-lock.json
+      - run: npm ci
+      - name: Build the web app
+        run: npm run build
+        env:
+          VITE_SYNC_URL: /api
+      - run: npm ci
+        working-directory: infra
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION || 'us-east-1' }}
+      - name: Deploy
+        run: npx cdk deploy TraceStack --require-approval never --outputs-file cdk-outputs.json
+        working-directory: infra
+      - name: Site address
+        run: node -e "const o=require('./cdk-outputs.json').TraceStack; console.log('Site:', o.SiteUrl); console.log('Sync:', o.SyncUrl)" >> "$GITHUB_STEP_SUMMARY"
+        working-directory: infra

@@ -27,4 +27,4 @@ Read the technical design doc before changing data shapes or drawings: https://c
 
 ## Stack
 
-React, TypeScript and Vite, wrapped by Capacitor for iOS and Android. Supabase for the backend: Postgres, storage, one server function for photo matching, anonymous sign-in. Data is authored as YAML in `data/`, checked and compiled by `tools/`.
+React, TypeScript and Vite, wrapped by Capacitor for iOS and Android. AWS for the backend, as CDK code in `infra/`: S3 and CloudFront for the web build, API Gateway, Lambda and DynamoDB for saves, deployed by GitHub Actions through OIDC. Data is authored as YAML in `data/`, checked and compiled by `tools/`. The app talks to the backend only through `src/saves/sync.ts` (two calls).

@@ -20,6 +20,7 @@ Working title: Trace. App ID: `co.larkwin.trace`.
 | `data/` | Traces and shared records as YAML: the source of truth. |
 | `tools/` | Scripts that check and compile `data/` into the bundles the app reads. |
 | `site/` | The one-page public website. |
+| `infra/` | The AWS set-up as code (CDK): hosting, the sync API, the saves table, the GitHub deploy role. See `infra/README.md`. |
 
 ## Run it
 
@@ -79,6 +80,10 @@ npm run e2e
 ```
 
 On a new machine, run `npx playwright install chromium` once first.
+
+## Deploying
+
+Pushes to `main` deploy to AWS from GitHub Actions once the checks pass. The one-time set-up (CDK bootstrap, the GitHub deploy role, two repository variables) is in `infra/README.md`. Pull requests run the same checks without deploying.
 
 ## Native builds
 
