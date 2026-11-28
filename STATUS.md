@@ -1,6 +1,6 @@
 # Status
 
-Where the build stands, for whoever picks it up next. Updated 28 November 2026: the app renamed Sumaclara, the Android app's first run (from `android-first-run`), photo matching end to end (from the `match-api` branch), and the one-page site with its sourced figures and the domain sumaclara.org (from the `claude/quirky-turing-i1dpdq` branch).
+Where the build stands, for whoever picks it up next. Updated 28 November 2026: the domain and the phone builds checked live, the app renamed Sumaclara, the Android app's first run (from `android-first-run`), photo matching end to end (from the `match-api` branch), and the one-page site with its sourced figures and the domain sumaclara.org (from the `claude/quirky-turing-i1dpdq` branch).
 
 **The product is named Sumaclara** (one word; decided 28 November 2026), at sumaclara.org. The site and the app both use the name: on screen, in the page title, on the phones' home screens and in the camera permission text. The app ID stays `co.larkwin.trace` (changing it would make a new app on the phones), and "trace" as an ordinary word is unchanged.
 
@@ -59,6 +59,11 @@ Xcode 27 has no Simulator.app (DeviceHub replaces it) and `simctl` cannot tap. T
   - Drive it the way the iOS runs were: `adb forward tcp:9333 localabstract:webview_devtools_remote_<pid>`, then Playwright's `connectOverCDP`; screenshots with `adb exec-out screencap -p`; offline with `adb shell cmd connectivity airplane-mode enable`.
   - Build with JDK 21: Android Studio's own Java (25) is too new for the project's Gradle (8.14). `brew install openjdk@21`, then `JAVA_HOME=/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home ./gradlew assembleDebug` in `android/`.
 
+- **The domain, live** (28 November, after the deploy of `548331d`): `sumaclara.org` serves the site and `www.sumaclara.org` redirects to it (301); `sumaclara.org/app` sends to `https://app.sumaclara.org/` (302) and `sumaclara.org/t/<id>` to the same path on the app (301); `app.sumaclara.org` and `app.sumaclara.org/t/<id>` serve the app ("Sumaclara"); the CloudFront address still serves the app at `/`. `/api/match` answers through `app.sumaclara.org`, with the CORS header for `capacitor://localhost`.
+- **Phone builds against the domain** (built with `VITE_SYNC_URL=https://app.sumaclara.org/api VITE_SHARE_URL=https://app.sumaclara.org`):
+  - iOS Simulator (iPhone 18 Pro): opens as "Sumaclara" with search and Take a photo. Not driven further this time (the inspector scripts from the first run were cleared with the temp folder).
+  - Android emulator: the launcher label is "Sumaclara"; opening the BRAND2 pineapple and saving synced in about 3 s; a match through `app.sumaclara.org` answered ("nothing clear" for a blank test image, the deployed fix).
+
 ## Not yet verified
 
 - **The site's figures: what's left to check by hand.** Every figure on the site was checked on 28 November 2026 against the source page itself, by research agents and spot-checks (the UN Goal 12 text, the 2026 statistical annex, and INEC's table 34, where the phone share was recomputed from the counts: 97.5%, not 97.4%). Five things a script couldn't settle:
@@ -70,8 +75,6 @@ Xcode 27 has no Simulator.app (DeviceHub replaces it) and `simctl` cannot tap. T
 - **The brief's evidence figures, corrected.** The design brief lists two under "verify before submission":
     - "53.4% of connected households go online mainly by mobile" is not what INEC measured: ENAHO asks about each connection type separately, so the shares add to 125%. The site uses 97.5% of homes with a mobile phone (ENAHO July 2025, table 34) and SUTEL's 106 mobile internet subscriptions per 100 people instead.
     - The Etiqueta Ambiental market study (65% distrust unverified labels, 36% knew the label, 70% named price) exists on One Planet Network (fieldwork August 2024 to August 2025; the 36% is an average), but its page blocks scripts, so it is not on the site. Open it in a browser and confirm before using it.
-- **The site and the domain on the live deploy.** Set `HOSTED_ZONE_ID` (see `infra/README.md`, "The domain"), push to `main`, then check: `sumaclara.org` shows the site, `www.sumaclara.org` redirects to it, `app.sumaclara.org` opens the app, a share link `app.sumaclara.org/t/<id>` opens its trace, the site's Open buttons reach the app, and the CloudFront address still opens the app at `/`.
-- **Phone builds against the domain.** Rebuild with `VITE_SYNC_URL=https://app.sumaclara.org/api VITE_SHARE_URL=https://app.sumaclara.org` so share links use the new address. The current iOS build keeps working against the CloudFront address.
 
 - **The camera on Android.** The photo button opens the system camera or picker; the camera permission is now in the manifest, but taking a photo on the emulator wasn't tried.
 - **A real phone.** Only the simulator so far. The cloud environment's AWS keys were rejected by AWS; deploys don't need them, so remove them from that environment's settings.
