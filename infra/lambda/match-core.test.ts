@@ -37,5 +37,6 @@ describe('photo match', () => {
     const p = matchPrompt(products, ['coffee'])
     expect(p).toContain('id: bateria-marca-aa · class: AA battery')
     expect(p).toContain('Known classes: AA battery, cup of coffee, coffee.')
+    expect(p).toContain('"nothing clear"')
   })
 })

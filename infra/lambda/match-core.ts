@@ -47,7 +47,7 @@ export function matchPrompt(products: MatchProduct[], extraClasses: string[] = [
     `Known classes: ${classes.join(', ')}.`,
     '',
     'Rules:',
-    '1. object_type: the main object in the photo. Use one of the known classes if it fits; otherwise a short English name.',
+    '1. object_type: the main object in the photo. Use one of the known classes if it fits; otherwise a short English name. If no object can be made out (a blank, dark or blurred photo), use "nothing clear" and do not guess.',
     '2. product_id: choose a product only if the photo clearly shows that product\'s brand name on a label or sticker. A different brand, or no readable brand, is not a match: use null. Never choose a product only because it is the same kind of object.',
     '3. label_text: the main words you can read on labels or stickers, exactly as written in any language, or null.',
     '4. confidence: from 0 to 1, how sure you are of product_id, or that nothing matches.',

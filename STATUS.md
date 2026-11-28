@@ -1,6 +1,6 @@
 # Status
 
-Where the build stands, for whoever picks it up next. Updated 28 November 2026: photo matching end to end (from the `match-api` branch), and the one-page site with its sourced figures and the domain sumaclara.org (from the `claude/quirky-turing-i1dpdq` branch).
+Where the build stands, for whoever picks it up next. Updated 28 November 2026: the Android app's first run (from `android-first-run`), photo matching end to end (from the `match-api` branch), and the one-page site with its sourced figures and the domain sumaclara.org (from the `claude/quirky-turing-i1dpdq` branch).
 
 **The product is named Sumaclara** (one word; decided 28 November 2026), at sumaclara.org. The site uses the name; the app, its screens and the repository's docs still say Trace until a separate change renames them.
 
@@ -49,6 +49,16 @@ The design is in the [technical design doc](https://claude.ai/artifact/LLh1YE4CK
 
 Xcode 27 has no Simulator.app (DeviceHub replaces it) and `simctl` cannot tap. The runs were driven through the simulator's web inspector socket, the channel Safari's Develop menu uses, with `simctl io screenshot` for the pictures. WebKit's inspector ignores `awaitPromise` on `Runtime.evaluate`; use `Runtime.awaitPromise` for async steps. To test offline, the Mac's own network has to be cut: the simulator has no network switch of its own.
 
+- **Photo matching on the live site** (28 November, before the Anthropic key was stored): the drawn BRAND3 "Hecha en México" label matched the beer in 2.5 s, and a real Duracell photo matched nothing and was offered "AA battery, any brand" in 1.0 s. Both were answered by Haiku 4.5 on Bedrock, which is the fallback working as built. A blank photo was first taken for an AA battery, so the prompt now says "nothing clear" rather than guess (13/13 on Bedrock with a blank photo added).
+- **Android** (emulator: Android 17, API 37, "Medium Phone"; debug APK built against the live site):
+  - The home list, search and Take a photo show; the status bar and gesture bar leave the content clear.
+  - Walk: open the BRAND1 battery, look inside Cathode metals, Journey, save ("Saved", and Saved says "also online"), Back twice, Saved, Open. It reopens on Cathode with Journey selected.
+  - From the app's own origin (`https://localhost`), a call to `/api/match` passes CORS and is answered.
+  - In airplane mode: the saved trace opens with "Offline · showing the saved copy"; saving stays on the phone with Try again; after quitting and relaunching, still offline, the save is listed and reopens on Cathode.
+  - Back online, the waiting save was sent by itself within 10 seconds.
+  - Drive it the way the iOS runs were: `adb forward tcp:9333 localabstract:webview_devtools_remote_<pid>`, then Playwright's `connectOverCDP`; screenshots with `adb exec-out screencap -p`; offline with `adb shell cmd connectivity airplane-mode enable`.
+  - Build with JDK 21: Android Studio's own Java (25) is too new for the project's Gradle (8.14). `brew install openjdk@21`, then `JAVA_HOME=/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home ./gradlew assembleDebug` in `android/`.
+
 ## Not yet verified
 
 - **The site's figures: what's left to check by hand.** Every figure on the site was checked on 28 November 2026 against the source page itself, by research agents and spot-checks (the UN Goal 12 text, the 2026 statistical annex, and INEC's table 34, where the phone share was recomputed from the counts: 97.5%, not 97.4%). Five things a script couldn't settle:
@@ -63,7 +73,7 @@ Xcode 27 has no Simulator.app (DeviceHub replaces it) and `simctl` cannot tap. T
 - **The site and the domain on the live deploy.** Set `HOSTED_ZONE_ID` (see `infra/README.md`, "The domain"), push to `main`, then check: `sumaclara.org` shows the site, `www.sumaclara.org` redirects to it, `app.sumaclara.org` opens the app, a share link `app.sumaclara.org/t/<id>` opens its trace, the site's Open buttons reach the app, and the CloudFront address still opens the app at `/`.
 - **Phone builds against the domain.** Rebuild with `VITE_SYNC_URL=https://app.sumaclara.org/api VITE_SHARE_URL=https://app.sumaclara.org` so share links use the new address. The current iOS build keeps working against the CloudFront address.
 
-- **Android.** Never compiled: this Mac has no Android SDK, Android Studio or Java. Deferred by choice: iOS only for now, Android once it is installed.
+- **The camera on Android.** The photo button opens the system camera or picker; the camera permission is now in the manifest, but taking a photo on the emulator wasn't tried.
 - **A real phone.** Only the simulator so far. The cloud environment's AWS keys were rejected by AWS; deploys don't need them, so remove them from that environment's settings.
 
 ## AWS
@@ -92,7 +102,7 @@ Account `040211217890`, region `us-east-1`. Set `AWS_REGION=us-east-1` for any l
     - **AA battery, any brand** (9 missing): grams of manganese dioxide, zinc and steel in an alkaline AA (a maker's safety data sheet); emissions and energy per battery (a life-cycle study, such as Olivetti et al. 2011 for NEMA); the country that exports the most (HS 850610, from OEC or UN Comtrade).
     - **The Tarrazú cup** (45 missing), from the Coffee sourcing tab of the design doc.
     - Then decide whether the BRAND1 sample should point at the AA category. Its chemistry is lithium-like, so the alkaline figures may not fit it.
-4. **Android**, once Android Studio is installed on the Mac: an emulator image, `npm run sync`, and the same walk as on iOS.
+4. **A signed Android APK** for the demo (decided: Android ships as an APK, no Play Console): a release keystore kept out of the repo, a release build, and a link to it from the site.
 
 ## Open decisions
 
@@ -121,7 +131,6 @@ Account `040211217890`, region `us-east-1`. Set `AWS_REGION=us-east-1` for any l
 - **Permission text is English only.** `Info.plist` holds English purpose strings and there is no `es.lproj/InfoPlist.strings`, so a phone set to Spanish also sees English. Add it with Ask and Confirm, when the camera is first used.
 - **Organisation names stay as written** and aren't translated. No screen shows them today; the coffee's bracketed org names (`[Beneficio]`) are only markers for fields still to source.
 - **English data text was written in a Claude Code session** (`origin: claude` in `en.yaml`); a review by a fluent reader is welcome. So was the site's Spanish (`site/i18n/es-CR.json`, in usted, as the app): a native review is welcome, especially the official Spanish text of target 12.8.
-- **Android has no camera permission** in its manifest yet. Also for Ask and Confirm.
 - **App icon and splash are Capacitor's defaults.**
 - **An origin given only as a country** (the beers' malt from Canada) is listed but not drawn on the Costa Rica map: a whole country isn't a point there, so no arrow comes in from the edge. The world map draws it as an area.
 - **The category fallback covers measures, not parts.** An item with fewer parts than its category doesn't gain the category's parts.

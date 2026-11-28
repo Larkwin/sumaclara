@@ -130,8 +130,9 @@ async function callAnthropic(model: Model, c: Case): Promise<Row> {
     const reply = res.content.flatMap((b) => (b.type === 'text' ? [b.text] : [])).join('')
     return { model: model.name, file: c.file, ms, reply, match: parseMatch(reply, products), tokens: [res.usage.input_tokens, res.usage.output_tokens] }
   } catch (e) {
-    if (e instanceof Anthropic.APIError) return { model: model.name, file: c.file, error: `${e.status ?? ''} ${e.name}: ${e.message.slice(0, 160)}` }
-    throw e
+    const err = e as Error
+    const status = e instanceof Anthropic.APIError ? `${e.status ?? ''} ` : ''
+    return { model: model.name, file: c.file, error: `${status}${err.name}: ${err.message.slice(0, 160)}` }
   }
 }
 

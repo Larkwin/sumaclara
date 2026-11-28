@@ -94,6 +94,13 @@
         "label": "brand2"
       },
       "synthetic": true
+    },
+    {
+      "file": "13-blank.jpg",
+      "expect": {
+        "class": "other",
+        "product": null
+      }
     }
   ]
 }
