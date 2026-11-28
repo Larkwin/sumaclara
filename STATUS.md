@@ -87,8 +87,7 @@ Account `040211217890`, region `us-east-1`. Set `AWS_REGION=us-east-1` for any l
 - **The web build has no service worker.** Saved traces open offline in the native apps and within a loaded web session, but not after an offline reload of the website.
 - **The "?" button only shows a "comes next" message**, and so does "Add your record".
 - **Permission text is English only.** `Info.plist` holds English purpose strings and there is no `es.lproj/InfoPlist.strings`, so a phone set to Spanish also sees English. Add it with Ask and Confirm, when the camera is first used.
-- **Organisation names aren't translated.** Official names stay as written (Instituto Costarricense de Electricidad); the coffee draft's placeholder names (`[Beneficio]`) show in Spanish.
-- **The language choice isn't remembered.** The app opens in English each time.
+- **Organisation names stay as written** and aren't translated. No screen shows them today; the coffee's bracketed org names (`[Beneficio]`) are only markers for fields still to source.
 - **English data text was written in a Claude Code session** (`origin: claude` in `en.yaml`); a review by a fluent reader is welcome.
 - **Android has no camera permission** in its manifest yet. Also for Ask and Confirm.
 - **App icon and splash are Capacitor's defaults.**
