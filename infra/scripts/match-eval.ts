@@ -1,13 +1,16 @@
-// Compare vision models on Bedrock for photo matching: the same photos, the
-// same product list and prompt (lambda/match-core.ts), each model in turn.
-// Calls models in the AWS account, so it checks the account first.
+// Compare vision models for photo matching: the same photos, the same product
+// list and prompt (lambda/match-core.ts), each model in turn. Models on Bedrock
+// run in the AWS account, so it checks the account first; models on the
+// Anthropic API (provider 'anthropic') read ANTHROPIC_API_KEY.
 //
 //   node scripts/match-eval.ts <photo dir> [model names, comma-separated]
 //   node scripts/match-eval.ts <photo dir> --rescore    (re-read saved replies; no calls)
 //
 // The photo dir holds the JPEGs named in match-cases.json. Results go to
 // <photo dir>/results.json and a table on stdout.
+import Anthropic from '@anthropic-ai/sdk'
 import { BedrockRuntimeClient, ConverseCommand, type ConverseCommandInput } from '@aws-sdk/client-bedrock-runtime'
+import type { DocumentType } from '@smithy/types'
 import { GetCallerIdentityCommand, STSClient } from '@aws-sdk/client-sts'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -34,7 +37,10 @@ interface Model {
   /** USD per million tokens, input and output (standard tier, US routing). */
   price: [number, number]
   system?: string
-  extra?: Record<string, unknown>
+  extra?: DocumentType
+  /** Bedrock unless set. On the Anthropic API, `params` go into messages.create as they are. */
+  provider?: 'anthropic'
+  params?: Partial<Anthropic.MessageCreateParamsNonStreaming>
 }
 const MODELS: Model[] = [
   { name: 'Nemotron Nano 12B VL', id: 'nvidia.nemotron-nano-12b-v2', price: [0.2, 0.6], system: '/no_think' },
@@ -46,6 +52,11 @@ const MODELS: Model[] = [
   { name: 'Claude Sonnet 4.6', id: 'us.anthropic.claude-sonnet-4-6', price: [3.3, 16.5] },
   { name: 'Claude Haiku 5.5', id: 'us.anthropic.claude-haiku-5-5', price: [0.11, 0.55] },
   { name: 'Claude Sonnet 5.5', id: 'us.anthropic.claude-sonnet-5-5', price: [2.2, 11] },
+  // The same models on the Anthropic API, while Bedrock access is pending. Haiku 5.5
+  // thinks by default; one run with thinking off, one adaptive at low effort.
+  { name: 'Haiku 5.5 API, no thinking', id: 'claude-haiku-5-5', price: [0.1, 0.5], provider: 'anthropic', params: { thinking: { type: 'disabled' } } },
+  { name: 'Haiku 5.5 API, low effort', id: 'claude-haiku-5-5', price: [0.1, 0.5], provider: 'anthropic', params: { output_config: { effort: 'low' } } },
+  { name: 'Haiku 4.5 API', id: 'claude-haiku-4-5', price: [1, 5], provider: 'anthropic' },
 ]
 
 const dir = process.argv[2]
@@ -53,7 +64,12 @@ if (!dir) throw new Error('usage: node scripts/match-eval.ts <photo dir>')
 const rescore = process.argv[3] === '--rescore'
 const only = rescore ? undefined : process.argv[3]?.split(',')
 
-if (!rescore) {
+// By default, the Bedrock models only; name Anthropic API models to include them.
+const chosen = only
+  ? MODELS.filter((m) => only.some((o) => m.id.includes(o) || m.name.includes(o)))
+  : MODELS.filter((m) => !m.provider)
+
+if (!rescore && chosen.some((m) => !m.provider)) {
   const who = await new STSClient({ region: REGION }).send(new GetCallerIdentityCommand({}))
   if (who.Account !== ACCOUNT) throw new Error(`these credentials are for account ${who.Account}, not ${ACCOUNT}; stopping`)
   console.error(`account ${who.Account}, ${REGION}`)
@@ -85,7 +101,41 @@ function input(model: Model, image: Uint8Array, plain: boolean): ConverseCommand
   }
 }
 
+let anthropic: Anthropic | undefined
+
+async function callAnthropic(model: Model, c: Case): Promise<Row> {
+  anthropic ??= new Anthropic()
+  const data = readFileSync(join(dir, c.file)).toString('base64')
+  const t0 = performance.now()
+  try {
+    const res = await anthropic.messages.create({
+      model: model.id,
+      // Room for thinking, which counts toward max_tokens.
+      max_tokens: 2048,
+      system: SYSTEM_PROMPT,
+      messages: [
+        {
+          role: 'user',
+          content: [
+            { type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data } },
+            { type: 'text', text: prompt },
+          ],
+        },
+      ],
+      ...model.params,
+    })
+    const ms = Math.round(performance.now() - t0)
+    if (res.stop_reason === 'refusal') return { model: model.name, file: c.file, ms, error: `refusal: ${res.stop_details?.category ?? 'no category'}` }
+    const reply = res.content.flatMap((b) => (b.type === 'text' ? [b.text] : [])).join('')
+    return { model: model.name, file: c.file, ms, reply, match: parseMatch(reply, products), tokens: [res.usage.input_tokens, res.usage.output_tokens] }
+  } catch (e) {
+    if (e instanceof Anthropic.APIError) return { model: model.name, file: c.file, error: `${e.status ?? ''} ${e.name}: ${e.message.slice(0, 160)}` }
+    throw e
+  }
+}
+
 async function call(model: Model, c: Case): Promise<Row> {
+  if (model.provider === 'anthropic') return callAnthropic(model, c)
   const image = readFileSync(join(dir, c.file))
   for (const plain of [false, true]) {
     const t0 = performance.now()
@@ -135,7 +185,6 @@ async function runModel(model: Model): Promise<Row[]> {
   return rows
 }
 
-const chosen = only ? MODELS.filter((m) => only.some((o) => m.id.includes(o) || m.name.includes(o))) : MODELS
 let all: Row[]
 if (rescore) {
   all = (JSON.parse(readFileSync(join(dir, 'results.json'), 'utf8')) as Row[]).map((r) =>
