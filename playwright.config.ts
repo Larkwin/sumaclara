@@ -15,6 +15,8 @@ export default defineConfig({
     locale: 'en-US',
     // Steady screens for the tests; the map tour has its own test with motion on.
     reducedMotion: 'reduce',
+    // The first-run tips count as seen; e2e/guide.spec.ts starts without this.
+    storageState: 'e2e/tips-seen.json',
     trace: 'off',
     launchOptions: { executablePath },
   },

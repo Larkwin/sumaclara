@@ -12,6 +12,8 @@ import { depthFor, levelFor, routeSummary, tookSummary, type Lens } from './mode
 import { peekFor, type Selection } from './peek.ts'
 import { Took } from './Took.tsx'
 import { TrailEnd } from './TrailEnd.tsx'
+import { Tips } from './Tips.tsx'
+import { setTipsSeen, tipsSeen } from './tips.ts'
 import './trace.css'
 
 const LENS_ICONS: Record<Lens, string> = {
@@ -50,8 +52,10 @@ export function TraceScreen(props: {
   notice?: Notice
   /** Opens another record of the same product, when this build can. */
   openOther?: (item: string) => (() => void) | undefined
+  /** Opens How to read, remembering where this trace was. */
+  onGuide?: (path: string[], lens: Lens) => void
 }) {
-  const { bundle, locale, onExit, onSave, saved, savedCopy, offline, notice, openOther } = props
+  const { bundle, locale, onExit, onSave, saved, savedCopy, offline, notice, openOther, onGuide } = props
   const [path, setPath] = useState<string[]>(() => startPath(bundle, props.initialPath))
   const [lens, setLens] = useState<Lens>(props.initialLens ?? 'made')
   const [sel, setSel] = useState<Selection | null>(null)
@@ -61,6 +65,12 @@ export function TraceScreen(props: {
     bundle.steps[bundle.nodes[bundle.root].step ?? '']?.inputs.find((i) => i.principal)?.node ?? firstRoute
   const [route, setRoute] = useState<string>(principalRoute)
   const [toast, setToast] = useState<string | null>(null)
+  // The first-run tips: on the first trace opened, at its top level, in Made of.
+  const [tipsOn, setTipsOn] = useState(() => !tipsSeen() && !props.savedCopy)
+  const endTips = () => {
+    setTipsSeen(true)
+    setTipsOn(false)
+  }
 
   useEffect(() => {
     if (!toast) return
@@ -128,7 +138,7 @@ export function TraceScreen(props: {
           type="button"
           className="icon-btn tap"
           aria-label={t(locale, 'trace.howToRead')}
-          onClick={() => setToast(t(locale, 'trace.soonGuide'))}
+          onClick={() => onGuide?.(path, lens)}
         >
           <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true">
             <circle cx="11" cy="11" r="9" fill="none" stroke="currentColor" strokeWidth="1.6" />
@@ -308,6 +318,7 @@ export function TraceScreen(props: {
           {toast}
         </div>
       )}
+      {tipsOn && path.length === 1 && lens === 'made' && !sel && !level.isEnd && <Tips locale={locale} onDone={endTips} />}
     </div>
   )
 }

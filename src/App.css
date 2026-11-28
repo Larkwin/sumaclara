@@ -128,7 +128,7 @@
   height: calc(64px + env(safe-area-inset-bottom));
   padding-bottom: env(safe-area-inset-bottom);
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   border-top: 1px solid var(--ink);
   background: var(--card);
 }
@@ -397,4 +397,125 @@
   align-items: center;
   min-height: 44px;
   color: var(--accent);
+}
+
+/* How to read */
+.guide section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.guide-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.guide-line {
+  flex: none;
+  margin-top: 4px;
+  color: var(--ink);
+}
+
+.guide-row .stamp-sm {
+  flex: none;
+}
+
+.guide-def {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.guide-term {
+  font-weight: 600;
+}
+
+.guide-term:empty {
+  display: none;
+}
+
+.guide-text {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+.guide-closing {
+  margin: 4px 0 0;
+  font-family: var(--font-display);
+  font-size: 19px;
+  line-height: 1.35;
+}
+
+/* First-run tips: a dimmed screen, a ring round what the tip explains, and a card. */
+.tips {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: rgba(10, 12, 14, 0.55);
+}
+
+.tips-ring {
+  position: fixed;
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+  box-shadow: 0 0 0 4px rgba(242, 245, 248, 0.25);
+  pointer-events: none;
+}
+
+.tips-card {
+  position: fixed;
+  left: 16px;
+  right: 16px;
+  max-width: 448px;
+  margin: 0 auto;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: var(--card);
+  color: var(--ink);
+  border: 1.5px solid var(--ink);
+  border-radius: 2px;
+}
+
+.tips-card .kicker {
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+.tips-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 21px;
+  line-height: 1.25;
+}
+
+.tips-body {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+.tips-actions {
+  display: flex;
+  gap: 10px;
+  padding-top: 4px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tips {
+    animation: tips-in 200ms ease-out;
+  }
+  @keyframes tips-in {
+    from {
+      opacity: 0;
+    }
+  }
 }

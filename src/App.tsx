@@ -8,6 +8,7 @@ import { loadBundle, loadCatalogue, loadVersion } from './data/bundles.ts'
 import { preloadBaseMaps } from './maps/load.ts'
 import { Home } from './Home.tsx'
 import { DEFAULT_LOCALE, t, type Locale } from './i18n/index.ts'
+import { Guide } from './Guide.tsx'
 import { SavedScreen } from './SavedScreen.tsx'
 import { useOnline, useSaves } from './saves/hooks.ts'
 import { saves } from './saves/instance.ts'
@@ -16,13 +17,19 @@ import { linkedSaveId } from './saves/share.ts'
 import { newerVersion } from './saves/versions.ts'
 import type { Lens } from './trace/model.ts'
 import { TraceScreen, type Notice } from './trace/TraceScreen.tsx'
+import { setTipsSeen } from './trace/tips.ts'
 import './App.css'
 
 /** Where Back from a trace goes. */
 type Back = Tab | 'confirm'
 
+type TraceView = Extract<View, { kind: 'trace' }>
+
 type View =
-  | { kind: Tab }
+  | { kind: 'home' }
+  | { kind: 'saved' }
+  /** How to read; `from` is the trace it was opened from, to go back to. */
+  | { kind: 'guide'; from?: TraceView }
   | { kind: 'confirm'; query: string; photo?: { url: string; match: PhotoMatch } }
   | { kind: 'link'; failed: boolean }
   | {
@@ -167,6 +174,7 @@ export default function App() {
         savedCopy={view.savedCopy}
         offline={!online}
         notice={view.notice}
+        onGuide={(path, lens) => setView({ kind: 'guide', from: { ...view, path, lens } })}
         openOther={(item) => {
           const entry = catalogue?.find((e) => e.item === item)
           return entry ? () => void openEntry(entry, view.back) : undefined
@@ -194,6 +202,19 @@ export default function App() {
         onOpen={(entry) => void openEntry(entry, 'confirm')}
         onBack={() => go('home')}
         onGo={go}
+      />
+    )
+  } else if (view.kind === 'guide') {
+    const from = view.from
+    screen = (
+      <Guide
+        locale={locale}
+        onGo={go}
+        onBack={from ? () => setView(from) : undefined}
+        onTipsAgain={() => {
+          setTipsSeen(false)
+          setToast(t(locale, 'guide.tipsReset'))
+        }}
       />
     )
   } else if (view.kind === 'saved') {
