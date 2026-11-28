@@ -18,6 +18,7 @@ import { newerVersion } from './saves/versions.ts'
 import type { Lens } from './trace/model.ts'
 import { TraceScreen, type Notice } from './trace/TraceScreen.tsx'
 import { setTipsSeen } from './trace/tips.ts'
+import { Toast, TOAST_MS } from './Toast.tsx'
 import './App.css'
 
 /** Where Back from a trace goes. */
@@ -82,7 +83,7 @@ export default function App() {
   }, [online, ready])
   useEffect(() => {
     if (!toast) return
-    const id = setTimeout(() => setToast(null), 2600)
+    const id = setTimeout(() => setToast(null), TOAST_MS)
     return () => clearTimeout(id)
   }, [toast])
 
@@ -157,6 +158,19 @@ export default function App() {
     }
   }
 
+  // Screens slide in from the right going deeper, from the left coming back.
+  const viewKey =
+    view.kind === 'trace'
+      ? `trace:${view.bundle.hash}:${view.savedCopy}`
+      : view.kind === 'confirm'
+        ? `confirm:${view.photo ? view.photo.url.length : view.query}`
+        : view.kind === 'guide'
+          ? `guide:${view.from ? 'trace' : 'tab'}`
+          : view.kind
+  const depth = view.kind === 'trace' ? 2 : view.kind === 'confirm' ? 1 : view.kind === 'guide' && view.from ? 3 : 0
+  const [shown, setShown] = useState({ key: viewKey, depth, dir: 'f' as 'f' | 'b' })
+  if (shown.key !== viewKey) setShown({ key: viewKey, depth, dir: depth >= shown.depth ? 'f' : 'b' })
+
   let screen
   if (view.kind === 'trace') {
     const bundle = view.bundle
@@ -201,7 +215,6 @@ export default function App() {
         photo={view.photo}
         onOpen={(entry) => void openEntry(entry, 'confirm')}
         onBack={() => go('home')}
-        onGo={go}
       />
     )
   } else if (view.kind === 'guide') {
@@ -218,7 +231,17 @@ export default function App() {
       />
     )
   } else if (view.kind === 'saved') {
-    screen = <SavedScreen saves={saves} locale={locale} onOpen={openSaved} onGo={go} onToast={setToast} />
+    const sample = catalogue?.find((e) => e.sample && e.status === 'published' && e.kind !== 'category')
+    screen = (
+      <SavedScreen
+        saves={saves}
+        locale={locale}
+        onOpen={openSaved}
+        onGo={go}
+        onToast={setToast}
+        onOpenSample={sample ? () => void openEntry(sample, 'saved') : undefined}
+      />
+    )
   } else {
     screen = (
       <Home
@@ -232,7 +255,7 @@ export default function App() {
         }}
         onOpen={(entry) => void openEntry(entry)}
         onGo={go}
-        onSwitchLanguage={() => setLocale(locale === 'es-CR' ? 'en' : 'es-CR')}
+        onLanguage={setLocale}
         query={query}
         onQuery={setQuery}
         onSearch={(q) => confirm({ kind: 'confirm', query: q })}
@@ -244,12 +267,10 @@ export default function App() {
 
   return (
     <>
-      {screen}
-      {toast && (
-        <div className="toast app-toast" role="status">
-          {toast}
-        </div>
-      )}
+      <div key={shown.key} className={`scr scr-${shown.dir}`}>
+        {screen}
+      </div>
+      {toast && <Toast text={toast} />}
     </>
   )
 }

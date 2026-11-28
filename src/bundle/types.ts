@@ -226,6 +226,8 @@ export interface CatalogueEntry {
   kind: 'product' | 'service' | 'category'
   /** The category this item is a kind of, offered beside it on Confirm. */
   kindOf?: string
+  /** How many levels deep the trace goes. */
+  levels?: number
   variant?: Text
   sample: boolean
   status: 'draft' | 'published'

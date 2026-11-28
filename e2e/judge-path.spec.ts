@@ -125,8 +125,8 @@ test('possible duplicate: the two BRAND3 beer records point at each other', asyn
 
 test('category: "Coffee, any origin" is listed after the products and backs the Tarrazú cup', async ({ page }) => {
   await page.goto('/')
-  await expect(page.locator('.trace-card-title').first()).toBeVisible()
-  const titles = await page.locator('.trace-card-title').allTextContents()
+  await expect(page.locator('.trace-row-title').first()).toBeVisible()
+  const titles = await page.locator('.trace-row-title').allTextContents()
   expect(titles.slice(-2).sort()).toEqual(['AA battery, any brand', 'Coffee, any origin'])
   await page.getByRole('button', { name: /Coffee, any origin/ }).click()
   await expect(page.locator('.stage-made')).toBeVisible()
@@ -139,6 +139,7 @@ test('category: "Coffee, any origin" is listed after the products and backs the 
 
 test('ask: search finds both beer records, opens one, and Back returns to the results', async ({ page }) => {
   await page.goto('/')
+  await page.getByRole('tab', { name: 'Type' }).click()
   await page.getByRole('searchbox').fill('cerveza')
   await page.getByRole('button', { name: 'Search', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'Is this what you mean?' })).toBeVisible()
@@ -151,6 +152,7 @@ test('ask: search finds both beer records, opens one, and Back returns to the re
 
 test('ask: the Tarrazú cup comes with its category, marked Typical; an unknown word says so', async ({ page }) => {
   await page.goto('/')
+  await page.getByRole('tab', { name: 'Type' }).click()
   await page.getByRole('searchbox').fill('café tarrazú')
   await page.getByRole('searchbox').press('Enter')
   const category = page.locator('.trace-card.category')
@@ -178,7 +180,7 @@ test('photo: a BRAND3 label opens both records of the beer, and only the photo i
   const sent: unknown[] = []
   await stubMatch(page, { objectType: 'beer bottle', productId: 'cerveza-marca3', labelText: 'BRAND3 · Hecha en México' }, sent)
   await page.goto('/')
-  await page.locator('.ask-photo input').setInputFiles(await photo(page))
+  await page.locator('.ask-viewfinder input').setInputFiles(await photo(page))
   await expect(page.getByRole('heading', { name: 'Is this what you photographed?' })).toBeVisible()
   await expect(page.locator('main')).toContainText('We read: “BRAND3 · Hecha en México”.')
   await expect(page.locator('.confirm-group .trace-card')).toHaveCount(2)
@@ -189,7 +191,7 @@ test('photo: a BRAND3 label opens both records of the beer, and only the photo i
 test('photo: a brand we have no record for offers the category trace, marked Typical', async ({ page }) => {
   await stubMatch(page, { objectType: 'AA battery', productId: null, categoryId: 'bateria-aa-tipica', labelText: 'DURACELL' })
   await page.goto('/')
-  await page.locator('.ask-photo input').setInputFiles(await photo(page))
+  await page.locator('.ask-viewfinder input').setInputFiles(await photo(page))
   await expect(page.getByRole('heading', { name: 'We have no record for this brand.' })).toBeVisible()
   await expect(page.locator('.trace-card.category')).toContainText('AA battery, any brand')
   await expect(page.locator('.trace-card:not(.category)')).toHaveCount(0)
@@ -198,11 +200,11 @@ test('photo: a brand we have no record for offers the category trace, marked Typ
 test('photo: a failed check says so, and offline the app points to search', async ({ page, context }) => {
   await stubMatch(page, 502)
   await page.goto('/')
-  await page.locator('.ask-photo input').setInputFiles(await photo(page))
+  await page.locator('.ask-viewfinder input').setInputFiles(await photo(page))
   await expect(page.getByRole('status').filter({ hasText: 'The photo couldn' })).toBeVisible()
   await context.setOffline(true)
   await expect(page.getByText('Photos need a connection. Search by name.')).toBeVisible()
-  await expect(page.locator('.ask-photo')).toHaveCount(0)
+  await expect(page.locator('.ask-viewfinder input')).toHaveCount(0)
   await context.setOffline(false)
 })
 

@@ -2,7 +2,6 @@
 // product are listed together as possibly the same; the category traces that
 // fit come last, marked Typical. A search that finds nothing says so; the
 // category offer for an unlisted object comes with photo matching, which names it.
-import { BottomNav, type Tab } from '../BottomNav.tsx'
 import type { CatalogueEntry } from '../bundle/types.ts'
 import { t, tf, type Locale } from '../i18n/index.ts'
 import type { PhotoMatch } from './photo.ts'
@@ -16,9 +15,8 @@ export function Confirm(props: {
   photo?: { url: string; match: PhotoMatch }
   onOpen: (entry: CatalogueEntry) => void
   onBack: () => void
-  onGo: (tab: Tab) => void
 }) {
-  const { locale, results, photo, onOpen, onBack, onGo } = props
+  const { locale, results, photo, onOpen, onBack } = props
   const none = results.products.length === 0 && results.categories.length === 0
   const q = results.query.trim()
 
@@ -40,7 +38,7 @@ export function Confirm(props: {
   }
 
   return (
-    <div className="screen with-nav">
+    <div className="screen scrolls">
       <main className="home confirm">
         <header className="confirm-top">
           <button type="button" className="icon-btn" aria-label={t(locale, 'confirm.back')} onClick={onBack}>
@@ -49,9 +47,13 @@ export function Confirm(props: {
             </svg>
           </button>
         </header>
-        {photo && <img className="confirm-photo" src={photo.url} alt={t(locale, 'photo.alt')} />}
+        {/* What was asked, echoed back as in the prototype. */}
+        <div className="confirm-echo">
+          <span className="kicker">{t(locale, photo ? 'confirm.youPhotographed' : 'confirm.youAsked')}</span>
+          {photo ? <img className="confirm-photo" src={photo.url} alt={t(locale, 'photo.alt')} /> : <span className="echo-box">{q}</span>}
+        </div>
         <h1>{heading}</h1>
-        {tagline && <p className="tagline">{tagline}</p>}
+        {tagline && (photo || none) && <p className="tagline">{tagline}</p>}
 
         <ul className="trace-list" aria-label={t(locale, 'confirm.heading')}>
           {results.products.map((group) =>
@@ -86,7 +88,6 @@ export function Confirm(props: {
           <p className="muted">{t(locale, 'confirm.notHere')}</p>
         )}
       </main>
-      <BottomNav locale={locale} current="home" onGo={onGo} />
     </div>
   )
 }

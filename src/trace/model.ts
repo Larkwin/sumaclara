@@ -212,6 +212,18 @@ function labelled(bundle: Bundle, claimId: string, locale: Locale): string {
   return tf(locale, 'journey.labelled', { label: pick(bundle.measures[claim.m ?? '']?.label, locale), value: value.toLowerCase() })
 }
 
+/** The "All parts" chip on Journey: every top-level part's route at once. */
+export const ALL_PARTS = '*'
+
+/** Every top-level part's distance added up, "at least" when any of them is a minimum or not recorded. */
+export function allSummary(bundle: Bundle, locale: Locale): string {
+  const claims = Object.values(bundle.routes).map((r) => bundle.claims[r.distance])
+  const km = claims.reduce((sum, c) => sum + (c.value?.n ?? 0), 0)
+  const atLeast = claims.some((c) => c.calc?.atLeast || c.value?.n === undefined)
+  const value = `${new Intl.NumberFormat(locale).format(km)} km`
+  return tf(locale, 'journey.allSummary', { distance: atLeast ? tf(locale, 'value.atLeast', { value }) : value, n: claims.length })
+}
+
 export function routeSummary(bundle: Bundle, route: string, locale: Locale): string {
   const r = bundle.routes[route]
   return tf(locale, 'journey.summary', {

@@ -8,10 +8,12 @@ import type { SyncState } from '../saves/saves.ts'
 import { pick } from './format.ts'
 import { Journey } from './Journey.tsx'
 import { MadeOf } from './MadeOf.tsx'
-import { depthFor, levelFor, routeSummary, tookSummary, type Lens } from './model.ts'
+import { ALL_PARTS, allSummary, depthFor, levelFor, routeSummary, tookSummary, type Lens } from './model.ts'
 import { peekFor, type Selection } from './peek.ts'
 import { Took } from './Took.tsx'
 import { TrailEnd } from './TrailEnd.tsx'
+import { Toast, TOAST_MS } from '../Toast.tsx'
+import { Sheet } from '../Sheet.tsx'
 import { Tips } from './Tips.tsx'
 import { setTipsSeen, tipsSeen } from './tips.ts'
 import './trace.css'
@@ -65,6 +67,7 @@ export function TraceScreen(props: {
     bundle.steps[bundle.nodes[bundle.root].step ?? '']?.inputs.find((i) => i.principal)?.node ?? firstRoute
   const [route, setRoute] = useState<string>(principalRoute)
   const [toast, setToast] = useState<string | null>(null)
+  const [producer, setProducer] = useState(false)
   // The first-run tips: on the first trace opened, at its top level, in Made of.
   const [tipsOn, setTipsOn] = useState(() => !tipsSeen() && !props.savedCopy)
   const endTips = () => {
@@ -74,7 +77,7 @@ export function TraceScreen(props: {
 
   useEffect(() => {
     if (!toast) return
-    const id = setTimeout(() => setToast(null), 2600)
+    const id = setTimeout(() => setToast(null), TOAST_MS)
     return () => clearTimeout(id)
   }, [toast])
 
@@ -83,8 +86,10 @@ export function TraceScreen(props: {
   const depth = depthFor(bundle, path, locale)
   const peek = sel ? peekFor(bundle, level, sel, route, locale) : null
 
+  // Going deeper opens the next level on Made of, as in the prototype.
   const open = (target: string) => {
     setPath((p) => [...p, target])
+    setLens('made')
     setSel(null)
     setGroup(0)
   }
@@ -101,7 +106,9 @@ export function TraceScreen(props: {
 
   const info =
     lens === 'journey'
-      ? { line: routeSummary(bundle, route, locale), hint: t(locale, 'hint.journey') }
+      ? route === ALL_PARTS
+        ? { line: allSummary(bundle, locale), hint: t(locale, 'journey.allHint') }
+        : { line: routeSummary(bundle, route, locale), hint: t(locale, 'hint.journey') }
       : lens === 'took'
         ? { line: tookSummary(bundle, level.rows, locale), hint: t(locale, 'hint.took') }
         : { line: level.summary || level.title, hint: level.parts.length ? t(locale, 'hint.made') : '' }
@@ -212,7 +219,7 @@ export function TraceScreen(props: {
       )}
 
       <main className="stage">
-        <div className="stage-box">
+        <div className="stage-box lens-fade" key={lens}>
           {level.isEnd ? (
             <TrailEnd
               level={level}
@@ -260,7 +267,7 @@ export function TraceScreen(props: {
       <section className="info" aria-live="polite">
         {level.isEnd ? (
           <div className="end-actions">
-            <button type="button" className="btn-secondary" onClick={() => setToast(t(locale, 'trace.soonProducer'))}>
+            <button type="button" className="btn-secondary" onClick={() => setProducer(true)}>
               {t(locale, 'end.addRecord')}
             </button>
             <button type="button" className="btn-primary" onClick={save}>
@@ -268,7 +275,7 @@ export function TraceScreen(props: {
             </button>
           </div>
         ) : peek ? (
-          <div className="peek">
+          <div className="peek" key={`${sel?.kind}:${sel && 'n' in sel ? sel.n : sel && 'i' in sel ? sel.i : sel && 'id' in sel ? sel.id : ''}`}>
             <div className="peek-head">
               <span className="peek-title">{peek.title}</span>
               <span className="word">{gradeWord(locale, peek.grade)}</span>
@@ -287,7 +294,7 @@ export function TraceScreen(props: {
               </button>
               {peek.opens && (
                 <button type="button" className="btn-primary" onClick={() => open(peek.opens!)}>
-                  {t(locale, 'peek.lookInside')}
+                  {peek.action ?? t(locale, 'peek.lookInside')}
                 </button>
               )}
             </div>
@@ -313,10 +320,16 @@ export function TraceScreen(props: {
         </nav>
       )}
 
-      {toast && (
-        <div className="toast" role="status">
-          {toast}
-        </div>
+      {toast && <Toast text={toast} />}
+      {producer && (
+        <Sheet
+          kicker={t(locale, 'producer.kicker')}
+          title={t(locale, 'producer.title')}
+          body={t(locale, 'producer.body')}
+          closeLabel={t(locale, 'sheet.close')}
+          onClose={() => setProducer(false)}
+          actions={[{ label: t(locale, 'producer.notNow'), primary: true, run: () => setProducer(false) }]}
+        />
       )}
       {tipsOn && path.length === 1 && lens === 'made' && !sel && !level.isEnd && <Tips locale={locale} onDone={endTips} />}
     </div>

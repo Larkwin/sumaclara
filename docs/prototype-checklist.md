@@ -4,7 +4,15 @@ The clickable prototype (`Prototype.dc.html` in the [design canvas](https://clau
 
 Left out on purpose, by earlier decisions: barcode scanning (asking is photo and search only), the drawings (stand-in shapes), and the other five looks (Look F only).
 
-## Gaps, in the order a demo user would notice them
+## Polish pass, 28 November 2026 (branch `polish`)
+
+Done, as in the prototype: Ask's hero ("What's behind this?"), the Photo / Type switch with a large viewfinder, a suggested match as you type, the ES / EN switch, and "Or open a trace" as ruled rows marked Sample, Sourced, Draft or Category; screens sliding in from the right going deeper and from the left coming back; the dimmed "Reading photo" overlay; Confirm's "You asked" / "You photographed" echo, "Exact trace · N levels", and no bottom bar there; the "›" on parts that go deeper; the peek card and tiles rising in, a new lens fading in; going deeper opening on Made of; stop cards naming where they lead ("Open: Refinery, South Korea", "See where it stops"); the "All parts" chip (every part's route on one map, each part's distance, the total in all); toasts dropping in at the top with a check mark, one look everywhere, 2.2 s; the Saved card with a small drawing, parts and levels, where it stops, Sample or Sourced, rising in, earlier saves as rows under "Earlier", and "Open a sample trace" when nothing is saved; bottom sheets for Share (Copy link, Share to WhatsApp) and Add your record ("Free, always…", Not now); and the How to read tab.
+
+Kept different on purpose (decided 28 November): Confirm opens a trace on one tap (no radio and "Trace it" step), and saving stays on the trace and says whether the save reached the server.
+
+Still open: the producer sheet's "Leave my contact" needs a contact address to send to; until there is one the sheet offers Not now only. The bottom bar's first tab still says "Trace" (the prototype's "Ask").
+
+## Gaps found, in the order a demo user would notice them
 
 1. **Ask has lost its hero** (54–55, 66–85). The prototype asks "What's behind this?" with a one-line subtitle, a Photo / Type switch (`tablist` "How to ask", the current mode filled in accent), a large viewfinder for Photo, and a suggested match under the text field. The app opens on its name, a longer tagline, a search box and an outlined "Take a photo" button.
 2. **No screen transitions** (15–16, 25–26). Screens slide 28 px in from the right going forward and from the left going back, in 0.3 s. The app swaps screens instantly.

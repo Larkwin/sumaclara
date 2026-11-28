@@ -55,6 +55,11 @@ export function MadeOf(props: {
           onClick={() => onPick(p.n)}
         >
           {p.name}
+          {p.opens && (
+            <span className="part-more" aria-hidden="true">
+              ›
+            </span>
+          )}
         </button>
       ))}
       <p className="not-to-scale">{t(locale, 'drawing.notToScale')}</p>

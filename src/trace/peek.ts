@@ -3,7 +3,7 @@
 import type { Bundle, Claim, Grade } from '../bundle/types.ts'
 import { gradeWord, t, tf, type Locale } from '../i18n/index.ts'
 import { formatValue, pick, sourceLine } from './format.ts'
-import { stopsFor, type Level } from './model.ts'
+import { levelFor, stopsFor, type Level } from './model.ts'
 
 export type Selection = { kind: 'part'; n: number } | { kind: 'row'; id: string } | { kind: 'stop'; i: number }
 
@@ -14,6 +14,8 @@ export interface Peek {
   lines: string[]
   /** The node "Look inside" opens. */
   opens?: string
+  /** The words on that button when they say more than "Look inside": where a stop leads. */
+  action?: string
 }
 
 function claimLine(bundle: Bundle, label: string, claim: Claim, locale: Locale): string {
@@ -72,5 +74,8 @@ export function peekFor(bundle: Bundle, level: Level, sel: Selection, route: str
     .filter((r) => r.startsWith('step:'))
     .map((r) => Object.keys(bundle.nodes).find((n) => bundle.nodes[n].step === r.slice(5)))
     .find((n): n is string => n !== undefined && n !== level.node)
-  return { title: stop.name, grade: stop.grade, lines: stop.detail ? [stop.detail] : [], opens }
+  // Name where it leads, as the prototype did ("Open the wet mill", "See where it stops").
+  const target = opens ? levelFor(bundle, opens, locale) : undefined
+  const action = target ? (target.isEnd ? t(locale, 'peek.seeStops') : tf(locale, 'peek.openPlace', { name: target.title })) : undefined
+  return { title: stop.name, grade: stop.grade, lines: stop.detail ? [stop.detail] : [], opens, action }
 }

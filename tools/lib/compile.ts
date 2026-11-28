@@ -305,6 +305,22 @@ function othersOf(ds: Dataset, itemId: string, str: Strings): Bundle['others'] {
   return others.length ? others : undefined
 }
 
+/** How many levels deep the trace goes, as the depth strip counts them: the principal chain from the root. */
+function levelsOf(bundle: Bundle): number {
+  let levels = 1
+  let node = bundle.root
+  const seen = new Set([node])
+  for (;;) {
+    const stepId = bundle.nodes[node].step
+    const step = stepId ? bundle.steps[stepId] : undefined
+    const next = step?.known ? step.inputs.find((i) => i.principal) : undefined
+    if (!next || !bundle.nodes[next.node].step || seen.has(next.node)) return levels
+    node = next.node
+    seen.add(node)
+    levels++
+  }
+}
+
 /** What the photo-matching function matches against (infra/lambda/match.ts reads it from the site). */
 export function matchCatalogue(ds: Dataset): MatchCatalogue {
   const products = new Map<string, MatchCatalogue['products'][number]>()
@@ -333,6 +349,7 @@ export function catalogueEntry(ds: Dataset, bundle: Bundle, file: string): Catal
     product: ds.items[bundle.item].product,
     kind: ds.items[bundle.item].kind,
     kindOf: ds.items[bundle.item].kind_of,
+    levels: levelsOf(bundle),
     variant: bundle.variant,
     sample: bundle.sample,
     status: bundle.status,

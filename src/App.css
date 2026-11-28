@@ -116,7 +116,8 @@
 }
 
 /* Screens with the bottom navigation: the content scrolls, the bar stays. */
-.with-nav main {
+.with-nav main,
+.scrolls main {
   flex: 1;
   min-height: 0;
   width: 100%;
@@ -214,9 +215,8 @@
   width: 100%;
   padding: 14px 16px 10px;
   display: flex;
-  flex-direction: column;
   align-items: flex-start;
-  gap: 6px;
+  gap: 14px;
   text-align: left;
   background: none;
   border: 0;
@@ -269,13 +269,6 @@
 
 .saved-status.failed .tap-outline {
   background: var(--bg);
-}
-
-.app-toast {
-  position: fixed;
-  left: 50%;
-  transform: translateX(-50%);
-  width: min(398px, calc(100% - 32px));
 }
 
 .saved-stats dd.word {
@@ -518,4 +511,399 @@
       opacity: 0;
     }
   }
+}
+
+/* A small heading in capitals, as in the prototype's sheets, tips and overlay. */
+.kicker {
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+/* Bottom sheets (src/Sheet.tsx) */
+.sheet-wrap {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+
+.sheet-scrim {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  background: rgba(10, 12, 14, 0.55);
+  cursor: pointer;
+  animation: fade-in 0.35s ease both;
+}
+
+.sheet {
+  position: relative;
+  width: 100%;
+  max-width: 430px;
+  margin: 0 auto;
+  padding: 10px 20px calc(24px + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: var(--card);
+  border-top: 1.5px solid var(--ink);
+  animation: rise 0.3s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.sheet-handle {
+  align-self: center;
+  width: 40px;
+  height: 4px;
+  margin-bottom: 6px;
+  border-radius: 2px;
+  background: var(--rule);
+}
+
+.sheet-title {
+  margin: 0;
+  font-size: 22px;
+}
+
+.sheet-body {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.sheet-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 6px;
+}
+
+.sheet-actions button {
+  flex: none;
+  min-height: 48px;
+}
+
+/* Screens slide in: from the right going forward, from the left going back. */
+.scr {
+  height: 100dvh;
+}
+
+.scr-f {
+  animation: slide-f 0.3s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.scr-b {
+  animation: slide-b 0.3s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes slide-f {
+  from {
+    opacity: 0;
+    transform: translateX(28px);
+  }
+}
+
+@keyframes slide-b {
+  from {
+    opacity: 0;
+    transform: translateX(-28px);
+  }
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes up {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+/* The photo being read: the screen dims and a card pulses until the answer comes. */
+.scan-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(10, 12, 14, 0.55);
+  animation: fade-in 0.35s ease both;
+}
+
+.scan-card {
+  width: min(320px, 100%);
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: var(--card);
+  border: 1.5px solid var(--ink);
+  border-radius: 2px;
+}
+
+.scan-card .kicker {
+  animation: pulse 1s ease infinite;
+}
+
+/* Ask, as in the prototype. */
+.home-top .brand {
+  font-family: var(--font-display);
+  font-size: 22px;
+}
+
+.lang-switch {
+  display: flex;
+  border: 1px solid var(--accent);
+  border-radius: 2px;
+}
+
+.lang-switch button {
+  min-width: 44px;
+  min-height: 36px;
+  padding: 0 10px;
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  font: inherit;
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+}
+
+.lang-switch button[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--bg);
+}
+
+.ask-hero {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ask-hero h1 {
+  font-size: 36px;
+  line-height: 1.08;
+}
+
+.ask-viewfinder {
+  position: relative;
+  min-height: 196px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  border: 1px solid var(--accent);
+  border-radius: 2px;
+  background: var(--card);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.ask-viewfinder input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.ask-viewfinder:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.ask-corners {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+}
+
+.ask-shutter {
+  fill: var(--accent);
+}
+
+.ask-offline {
+  margin: 0;
+  padding: 24px;
+  text-align: center;
+  border-color: var(--rule);
+  cursor: default;
+  color: var(--ink-2);
+}
+
+.ask-modes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border: 1px solid var(--accent);
+  border-radius: 2px;
+}
+
+.ask-modes button {
+  min-height: 48px;
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  font: inherit;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.ask-modes button[aria-selected='true'] {
+  background: var(--accent);
+  color: var(--bg);
+  font-weight: 600;
+}
+
+.ask-suggestion,
+.trace-row {
+  width: 100%;
+  min-height: 52px;
+  padding: 10px 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border: 0;
+  border-bottom: 1px solid var(--rule);
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.ask-suggestion {
+  padding: 10px 12px;
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  background: var(--card);
+}
+
+.trace-row-text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ask-suggestion .trace-row-title {
+  flex: 1;
+}
+
+.trace-row-title {
+  font-size: 17px;
+}
+
+.trace-row-sub {
+  color: var(--ink-3);
+  font-size: 14px;
+}
+
+.trace-row-word {
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+.trace-rows h2 {
+  padding-bottom: 8px;
+  margin-bottom: 0;
+  border-bottom: 1px solid var(--ink);
+  font-family: var(--font-text);
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+.trace-rows ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.trace-row .chev,
+.ask-suggestion .chev {
+  color: var(--accent);
+  font-size: 20px;
+}
+
+/* Confirm: what was asked, echoed in a box. */
+.confirm-echo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.echo-box {
+  align-self: flex-start;
+  max-width: 100%;
+  padding: 10px 14px;
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  background: var(--card);
+  font-size: 17px;
+  overflow-wrap: anywhere;
+}
+
+.trace-card-meta {
+  flex-basis: 100%;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+/* The Saved card, as in the prototype: a small drawing, how deep, where it stops. */
+
+.saved-thumb {
+  flex: none;
+  width: 64px;
+  height: 64px;
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+}
+
+.saved-open-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  min-width: 0;
+}
+
+.saved-card {
+  animation: up 0.4s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.saved-earlier {
+  margin-top: 8px;
+}
+
+.saved-row {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.saved-empty .tap-outline {
+  align-self: flex-start;
 }

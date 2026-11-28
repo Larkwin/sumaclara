@@ -14,7 +14,8 @@ import type { BaseMap } from '../maps/types.ts'
 import { pick } from './format.ts'
 import { groupStops, placeLabels } from './maplabels.ts'
 import { planTour, tourFrame, type View } from './maptour.ts'
-import type { StopView } from './model.ts'
+import { legStyle } from './mapstyle.ts'
+import { stopsFor, type StopView } from './model.ts'
 
 function regionName(iso2: string, locale: Locale): string {
   try {
@@ -24,11 +25,6 @@ function regionName(iso2: string, locale: Locale): string {
   }
 }
 
-/** A line between two drawn stops is solid only if every segment it covers is. */
-function legStyle(stops: StopView[], from: number, to: number): 'solid' | 'dashed' {
-  for (let i = from + 1; i <= to; i++) if (stops[i].arrive !== 'solid') return 'dashed'
-  return 'solid'
-}
 
 const reducedMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
 
@@ -36,7 +32,7 @@ const reducedMotion = () => typeof matchMedia === 'function' && matchMedia('(pre
 const toured = new Set<string>()
 
 /** The drawing itself: drawn once, not on every frame of a tour. */
-const BaseLayer = memo(function BaseLayer({ map }: { map: BaseMap }) {
+export const BaseLayer = memo(function BaseLayer({ map }: { map: BaseMap }) {
   return (
     <>
       <path className="map-sea" d={map.sea} />
@@ -267,6 +263,83 @@ export function RouteMap(props: {
             {t(locale, 'map.replay')}
           </button>
         ))}
+      <p className="map-credit">{tf(locale, 'map.credit', {})}</p>
+    </div>
+  )
+}
+
+/**
+ * "All parts": every top-level part's route on one map, as in the prototype.
+ * No tour; each part's origin is labelled with the part's name, and tapping it
+ * shows that part's journey.
+ */
+export function AllRoutesMap(props: { bundle: Bundle; locale: Locale; onRoute: (route: string) => void }) {
+  const { bundle, locale, onRoute } = props
+  const [map, setMap] = useState<BaseMap | null | 'failed'>(null)
+  useEffect(() => {
+    let live = true
+    loadBaseMap(bundle.map, bundle.mapVersion!)?.then(
+      (m) => live && setMap(m),
+      () => live && setMap('failed'),
+    )
+    return () => {
+      live = false
+    }
+  }, [bundle.map, bundle.mapVersion])
+  const full = bundle.view!
+  if (map === 'failed' || !hasBaseMap(bundle.map, bundle.mapVersion!)) return null
+  if (!map) return <div className="route-map" style={{ aspectRatio: `${full[2]} / ${full[3]}` }} />
+
+  const [vx, vy, vw, vh] = full
+  const [dw, dh] = map.display
+  const u = vw / dw
+  const parts = Object.keys(bundle.routes)
+  const lines = parts.flatMap((id) => {
+    const stops = stopsFor(bundle, id, locale)
+    return bundle.routes[id].geo!.legs.map((leg, k) => ({ key: `${id}-${k}`, d: leg.d, style: legStyle(stops, leg.from, leg.to) }))
+  })
+  // Each part from where it starts on the map; the trace's end once.
+  const origins = parts.flatMap((id, i) => {
+    const at = bundle.routes[id].geo!.at
+    const first = at.find((p) => p !== null)
+    return first ? [{ i, p: first, name: pick(bundle.nodes[id].name, locale) }] : []
+  })
+  const endAt = bundle.routes[parts[0]].geo!.at.filter((p) => p !== null).at(-1)
+  const labels = placeLabels(
+    groupStops(origins.map((o) => ({ i: o.i, x: (o.p[0] - vx) / u, y: (o.p[1] - vy) / u, name: o.name }))),
+    [dw, dh],
+    [{ left: dw - 170, top: dh - 20, width: 170, height: 20 }],
+  )
+  const alt = tf(locale, 'map.alt', { name: pick(bundle.nodes[bundle.root]?.name, locale), stops: origins.map((o) => o.name).join('; ') })
+
+  return (
+    <div className="route-map" style={{ aspectRatio: `${dw} / ${dh}` }}>
+      <svg className="drw map-svg" viewBox={`${vx} ${vy} ${vw} ${vh}`} role="img" aria-label={alt}>
+        <BaseLayer map={map} />
+        {lines.map((l) => (
+          <path key={l.key} className={`map-route ${l.style}`} d={l.d} />
+        ))}
+        {origins.map((o) => (
+          <circle key={o.i} className="map-approx" transform={`translate(${o.p[0]} ${o.p[1]}) scale(${u})`} r={5} />
+        ))}
+        {endAt && <circle className="map-here" transform={`translate(${endAt[0]} ${endAt[1]}) scale(${u})`} r={7} />}
+      </svg>
+      {labels.map((l) => (
+        <button
+          key={l.stops.join('-')}
+          type="button"
+          className="map-stop"
+          onClick={() => onRoute(parts[l.stops[0]])}
+          style={{
+            left: `${(l.left / dw) * 100}%`,
+            top: `${(l.top / dh) * 100}%`,
+            width: `${(l.width / dw) * 100}%`,
+            height: `${(l.height / dh) * 100}%`,
+          }}
+        >
+          {l.text}
+        </button>
+      ))}
       <p className="map-credit">{tf(locale, 'map.credit', {})}</p>
     </div>
   )
