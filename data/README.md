@@ -9,7 +9,10 @@ The source of truth for every trace in v1. YAML in git, checked and compiled by 
 | `i18n/` | Machine and human translations of data text, keyed by where each string sits, with a hash of the Spanish source. One file per model while we compare (`en.<model>.yaml`), then `en.yaml`. |
 | `drawings/` | Exported library SVGs for review, and `picks.yaml`, where curation is recorded. |
 
-Rules the checker enforces are in the design doc, under "The recommended model in detail". The ones to keep in mind while writing:
+Run `npm run data:check` after any edit. Rules the checker enforces are in the design doc, under "The recommended model in detail". The ones to keep in mind while writing:
+
+- Quote any value with a comma or a bracket inside `{ … }` on one line. Otherwise YAML splits it or reads it as a list.
+- Claims written in an item's file apply to that item only. Facts several traces share go in `items/shared/`.
 
 - Write text in Costa Rican Spanish. English comes from the translation job.
 - Every fact is a claim with one of five grades: `documented`, `disclosed`, `typical`, `modelled`, `unknown`.

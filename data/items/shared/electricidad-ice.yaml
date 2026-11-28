@@ -1,0 +1,30 @@
+# Costa Rica's national grid. Shared: any trace that uses grid electricity in
+# Costa Rica points at electricidad-ice, so these facts are written once.
+
+nodes:
+  electricidad-ice: { name: Electricidad de la red nacional, form: energy, made_by: red-ice }
+  hidroelectricas:  { name: Plantas hidroeléctricas, form: energy }
+  geotermicas:      { name: Plantas geotérmicas, form: energy }
+
+steps:
+  red-ice:
+    title: Red eléctrica nacional
+    summary: La red del ICE mezcla varias fuentes. Qué planta suministró en cada momento no se registra.
+    place: CR
+    location: { grade: documented, source: s-ice-generacion }
+    operator: org-ice
+    inputs:
+      - n: 1
+        node: hidroelectricas
+        principal: true
+        by: grid
+        contains: { grade: documented, source: s-ice-generacion }
+        origin:   { grade: typical, place: "[planta hidroeléctrica]", source: s-ice-generacion }
+      - n: 2
+        node: geotermicas
+        by: grid
+        contains: { grade: documented, source: s-ice-generacion }
+        origin:   { grade: typical, place: "[planta geotérmica]", source: s-ice-generacion }
+
+claims:
+  - { on: node/electricidad-ice, measure: grid_renewable_share, value: { n: "[##]" }, unit: "%", grade: documented, source: s-ice-generacion }

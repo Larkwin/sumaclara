@@ -1,0 +1,241 @@
+import { fileURLToPath } from 'node:url'
+import { describe, expect, it } from 'vitest'
+import type { Bundle, Claim } from '../../src/bundle/types.ts'
+import { check } from './check.ts'
+import { compileItem } from './compile.ts'
+import { loadDir, loadFromFiles } from './load.ts'
+
+const dataDir = fileURLToPath(new URL('../../data', import.meta.url))
+
+function build(ds: ReturnType<typeof loadDir>, id: string): Bundle {
+  return compileItem(ds, check(ds).items[id])
+}
+
+function calc(b: Bundle, id: string): Claim {
+  return b.claims[id]
+}
+
+// ---------------------------------------------------------------------------
+// Normal: the real coffee and battery files
+// ---------------------------------------------------------------------------
+
+describe('the real data', () => {
+  const ds = loadDir(dataDir)
+  const report = check(ds)
+
+  it('passes every check', () => {
+    expect(report.errors).toEqual([])
+  })
+
+  it('keeps the coffee as a draft with its gaps listed', () => {
+    const coffee = report.items['cafe-tarrazu-taza']
+    expect(coffee.reach.item.status).toBe('draft')
+    expect(coffee.missing.length).toBeGreaterThan(0)
+    expect(coffee.missing).toContainEqual(
+      expect.objectContaining({ at: 'beneficio-tarrazu.lat', field: 'coordinates' }),
+    )
+  })
+
+  it('walks the battery round trip through the ports', () => {
+    const b = build(ds, 'bateria-marca-aa')
+    const route = b.routes['metales-catodo']
+    expect(route.stops.map((s) => s.place ?? (s.unknownPlace ? 'unknown' : 'missing'))).toEqual([
+      'unknown',
+      'ontario',
+      'puerto-vancouver',
+      'refineria-kr',
+      'puerto-manzanillo',
+      'planta-mx',
+      'puerto-manzanillo',
+      'puerto-caldera',
+      'tienda-sj',
+    ])
+    expect(route.roundTrip).toBe(true)
+    expect(route.continents).toEqual(['north-america', 'asia', 'north-america'])
+
+    const borders = calc(b, route.borders)
+    expect(borders.value).toEqual({ n: 3 })
+    expect(borders.calc?.atLeast).toBe(true)
+    // Calculated from Ontario and Korea, which the company only discloses.
+    expect(borders.grade).toBe('disclosed')
+
+    expect(calc(b, route.known).value).toEqual({ n: 3, of: 4 })
+    expect(calc(b, route.handoffs).value).toEqual({ n: 3 })
+
+    const distance = calc(b, route.distance)
+    expect(distance.grade).toBe('modelled')
+    expect(distance.value?.n).toBeGreaterThan(20000)
+    expect(distance.value?.n).toBeLessThan(30000)
+  })
+
+  it('starts an unpublished origin with an unknown stop, so counts read "at least"', () => {
+    const b = build(ds, 'bateria-marca-aa')
+    const route = b.routes['anodo']
+    expect(route.stops[0].unknownPlace).toBe(true)
+    expect(calc(b, route.borders).calc?.atLeast).toBe(true)
+  })
+
+  it('counts no borders for the coffee itself, and leaves its distance unrecorded', () => {
+    const b = build(ds, 'cafe-tarrazu-taza')
+    const route = b.routes['cafe-molido']
+    expect(calc(b, route.borders).value).toEqual({ n: 0 })
+    expect(calc(b, route.known).value).toEqual({ n: 3, of: 4 })
+    expect(calc(b, route.distance).value).toEqual({ placeholder: '[not recorded]' })
+  })
+
+  it('shows the coffee labour list on the mill, not on the company', () => {
+    const b = build(ds, 'cafe-tarrazu-taza')
+    expect(b.steps['beneficiar'].rows).toContain('context/cr-cafe:labour_risk')
+    expect(b.steps['tostar'].rows).not.toContain('context/cr-cafe:labour_risk')
+  })
+
+  it('compiles to the same hash every time', () => {
+    expect(build(ds, 'cafe-tarrazu-taza').hash).toBe(build(ds, 'cafe-tarrazu-taza').hash)
+  })
+})
+
+// ---------------------------------------------------------------------------
+// A small fixture for the missing-data and failure cases
+// ---------------------------------------------------------------------------
+
+const registry: Record<string, string> = {
+  'registry/places.yaml': `
+CR:     { kind: country, iso2: CR, lat: 9.75, lon: -83.75 }
+site-a: { kind: site, iso2: CR, name: Sitio A, lat: 9.9, lon: -84.1 }
+site-b: { kind: site, iso2: CR, name: Sitio B, lat: 9.6, lon: -84.0 }
+`,
+  'registry/orgs.yaml': `
+org-a:    { name: Org A }
+org-fake: { name: BRAND9, fictional: true }
+`,
+  'registry/sources.yaml': `
+s-a:    { name: Fuente A, kind: study }
+s-fake: { name: Fuente (muestra), kind: study, fictional: true }
+`,
+  'registry/measures.yaml': `
+water:    { group: environment, value: quantity, unit: L, label: Agua }
+distance: { group: journey, value: quantity, unit: km, label: Distancia, computed: true }
+`,
+  'registry/contexts.yaml': '{}',
+}
+
+interface Fixture {
+  status?: 'draft' | 'published'
+  sample?: boolean
+  title?: string
+  operator?: string
+  madeBy?: string
+  originInputs?: string
+  claims?: string
+}
+
+function fixture(f: Fixture = {}) {
+  const item = `
+item: { id: prueba, product: prueba, kind: product, sample: ${f.sample ?? false}, status: ${f.status ?? 'published'}, map: cr, per: unidad, root: producto }
+nodes:
+  producto: { name: Producto, form: solid, made_by: ${f.madeBy ?? 'hacer'} }
+  materia:  { name: Materia, form: solid, made_by: origen }
+steps:
+  hacer:
+    title: "${f.title ?? 'Producto'}"
+    place: site-a
+    location: { grade: documented, source: s-a }
+    operator: ${f.operator ?? 'org-a'}
+    inputs:
+      - n: 1
+        node: materia
+        principal: true
+        contains: { grade: documented, source: s-a }
+        origin: { grade: documented, source: s-a }
+  origen:
+    place: site-b
+    location: { grade: documented, source: s-a }
+    operator: org-a
+${f.originInputs ?? ''}
+claims:
+${f.claims ?? '  - { on: item/prueba, measure: water, value: { n: 3 }, unit: L, grade: typical, source: s-a }'}
+`
+  return loadFromFiles({ ...registry, 'items/prueba.yaml': item })
+}
+
+const messages = (ds: ReturnType<typeof fixture>) => check(ds).errors.map((e) => `${e.file} ${e.path}: ${e.message}`)
+
+describe('a clean item', () => {
+  it('checks and compiles with nothing missing', () => {
+    const ds = fixture()
+    const report = check(ds)
+    expect(report.errors).toEqual([])
+    expect(report.items.prueba.missing).toEqual([])
+    const b = compileItem(ds, report.items.prueba)
+    expect(b.claims[b.routes.materia.distance].value?.n).toBeGreaterThan(0)
+    expect(b.claims[b.routes.materia.borders].value).toEqual({ n: 0 })
+  })
+})
+
+describe('missing data', () => {
+  it('fails a published real item that still has a placeholder', () => {
+    expect(messages(fixture({ title: '[Nombre]' }))).toContain(
+      'items/prueba.yaml item.status: published, but 1 field(s) are missing',
+    )
+  })
+
+  it('builds a draft with the gap listed in the bundle', () => {
+    const ds = fixture({ title: '[Nombre]', status: 'draft' })
+    const report = check(ds)
+    expect(report.errors).toEqual([])
+    const b = compileItem(ds, report.items.prueba)
+    expect(b.missing).toEqual([{ at: 'items/prueba.yaml steps.hacer.title', field: 'text' }])
+  })
+
+  it('lists a claim with no source as missing', () => {
+    const ds = fixture({
+      status: 'draft',
+      claims: '  - { on: item/prueba, measure: water, value: { n: 3 }, unit: L, grade: typical }',
+    })
+    expect(check(ds).items.prueba.missing).toContainEqual(expect.objectContaining({ field: 'source' }))
+  })
+})
+
+describe('failures', () => {
+  it('names the file and path of a reference that does not exist', () => {
+    expect(messages(fixture({ madeBy: 'no-existe' }))).toContain(
+      'items/prueba.yaml nodes.producto.made_by: unknown step "no-existe"',
+    )
+  })
+
+  it('stops a real item from reaching an invented company', () => {
+    expect(messages(fixture({ operator: 'org-fake' }))).toContain(
+      'items/prueba.yaml item.sample: a real item reaches the fictional organisation "org-fake"',
+    )
+  })
+
+  it('lets a sample use an invented company', () => {
+    expect(messages(fixture({ operator: 'org-fake', sample: true }))).toEqual([])
+  })
+
+  it('refuses a chain that loops back on itself', () => {
+    const loop = `    inputs:
+      - n: 1
+        node: producto
+        contains: { grade: documented, source: s-a }
+        origin: { grade: documented, source: s-a }`
+    expect(messages(fixture({ originInputs: loop })).some((m) => m.includes('loops back'))).toBe(true)
+  })
+
+  it('requires a reason on an unknown claim', () => {
+    const ds = fixture({ claims: '  - { on: item/prueba, measure: water, value: null, grade: unknown }' })
+    expect(messages(ds)).toContain('items/prueba.yaml claims[0]: an unknown claim needs a reason or would_need')
+  })
+
+  it('refuses a calculated measure written by hand', () => {
+    const ds = fixture({
+      claims: '  - { on: item/prueba, measure: distance, value: { n: 5 }, unit: km, grade: modelled, source: s-a }',
+    })
+    expect(messages(ds).some((m) => m.includes('calculated by the compiler'))).toBe(true)
+  })
+
+  it('reports a misspelt key instead of ignoring it', () => {
+    const ds = loadFromFiles({ ...registry, 'items/x.yaml': 'nodes:\n  a: { name: A, form: solid, mde_by: b }\n' })
+    expect(check(ds).errors.some((e) => e.file === 'items/x.yaml' && e.message.includes('mde_by'))).toBe(true)
+  })
+})

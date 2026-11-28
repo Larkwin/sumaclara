@@ -1,0 +1,215 @@
+// The shape of the YAML in data/. Strict objects, so a misspelt key is an
+// error rather than a silently ignored field.
+import { z } from 'zod'
+
+const id = z.string().regex(/^[A-Za-z0-9][A-Za-z0-9-]*$/, 'ids use letters, digits and hyphens')
+
+export const Grade = z.enum(['documented', 'disclosed', 'typical', 'modelled', 'unknown'])
+export const Mode = z.enum(['road', 'sea', 'air', 'rail', 'grid', 'pipe', 'unknown'])
+export const Form = z.enum([
+  'liquid',
+  'powder',
+  'grains',
+  'container',
+  'energy',
+  'sheet',
+  'solid',
+  'cell',
+  'fruit',
+  'gas',
+  'service',
+  'other',
+])
+
+// A coordinate may still be a bracketed placeholder such as "[##]".
+const coord = z.union([z.number(), z.string()])
+
+const claimShape = {
+  grade: Grade,
+  source: z.string().optional(),
+  note: z.string().optional(),
+  reason: z.string().optional(),
+  would_need: z.string().optional(),
+}
+
+export const ClaimIn = z.object(claimShape).strict()
+
+export const ValueIn = z
+  .union([
+    z.object({ n: z.union([z.number(), z.string()]) }).strict(),
+    z.object({ lo: z.number(), hi: z.number() }).strict(),
+    z.object({ text: z.string() }).strict(),
+    z.object({ list: z.array(z.string()) }).strict(),
+    z.object({ yes: z.boolean() }).strict(),
+  ])
+  .nullable()
+
+export const AmountIn = z.object({ ...claimShape, value: ValueIn, unit: z.string() }).strict()
+export const OriginIn = z.object({ ...claimShape, place: z.string().optional() }).strict()
+
+export const LegIn = z
+  .object({
+    place: z.string(),
+    activity: z.string().optional(),
+    mode: Mode.optional(),
+    org: z.string().optional(),
+    location: ClaimIn.optional(),
+  })
+  .strict()
+
+export const InputIn = z
+  .object({
+    n: z.number().int().positive(),
+    node: z.string(),
+    principal: z.boolean().optional(),
+    by: Mode.optional(),
+    contains: ClaimIn,
+    amount: AmountIn.optional(),
+    origin: OriginIn,
+    note: z.string().optional(),
+    legs: z.array(LegIn).optional(),
+  })
+  .strict()
+
+export const NodeIn = z
+  .object({
+    name: z.string(),
+    form: Form,
+    made_by: z.string().optional(),
+    commodity: z.string().optional(),
+  })
+  .strict()
+
+export const StepIn = z
+  .object({
+    title: z.string().optional(),
+    summary: z.string().optional(),
+    known: z.boolean().default(true),
+    place: z.string().optional(),
+    location: ClaimIn.optional(),
+    operator: z.string().optional(),
+    inputs: z.array(InputIn).default([]),
+    reason: z.string().optional(),
+    would_need: z.string().optional(),
+  })
+  .strict()
+
+export const HereIn = z
+  .object({
+    ...claimShape,
+    place: z.string(),
+    activity: z.string().optional(),
+    org: z.string().optional(),
+    by: Mode.optional(),
+    legs: z.array(LegIn).optional(),
+  })
+  .strict()
+
+export const ItemIn = z
+  .object({
+    id,
+    product: z.string(),
+    kind: z.enum(['product', 'service', 'category']),
+    sample: z.boolean(),
+    status: z.enum(['draft', 'published']),
+    map: z.enum(['cr', 'world']),
+    per: z.string(),
+    root: z.string(),
+    here: HereIn.optional(),
+    aliases: z.array(z.string()).default([]),
+    kind_of: z.string().optional(),
+  })
+  .strict()
+
+export const ClaimRowIn = z
+  .object({
+    ...claimShape,
+    on: z.string().regex(/^(item|node|step|org|context)\/.+$/, 'on: item/, node/, step/, org/ or context/'),
+    measure: z.string(),
+    value: ValueIn.optional(),
+    unit: z.string().optional(),
+    per: z.string().optional(),
+  })
+  .strict()
+
+export const ItemFile = z
+  .object({
+    item: ItemIn.optional(),
+    nodes: z.record(id, NodeIn).default({}),
+    steps: z.record(id, StepIn).default({}),
+    claims: z.array(ClaimRowIn).default([]),
+  })
+  .strict()
+
+export const PlaceIn = z
+  .object({
+    kind: z.enum(['country', 'region', 'zone', 'city', 'site', 'port']),
+    iso2: z.string().regex(/^[A-Z]{2}$/),
+    name: z.string().optional(),
+    lat: coord.optional(),
+    lon: coord.optional(),
+    precision: z.enum(['exact', 'approx', 'centroid']).optional(),
+    fictional: z.boolean().default(false),
+  })
+  .strict()
+
+export const OrgIn = z
+  .object({
+    name: z.string(),
+    kind: z.string().optional(),
+    iso2: z.string().regex(/^[A-Z]{2}$/).optional(),
+    fictional: z.boolean().default(false),
+  })
+  .strict()
+
+export const SourceIn = z
+  .object({
+    name: z.string(),
+    publisher: z.string().optional(),
+    kind: z.enum(['registry', 'company', 'statistics', 'study', 'press', 'records', 'observation', 'calculation']),
+    url: z.string().optional(),
+    published: z.string().optional(),
+    retrieved: z.string().optional(),
+    fictional: z.boolean().default(false),
+  })
+  .strict()
+
+export const MeasureIn = z
+  .object({
+    group: z.enum(['journey', 'environment', 'labour']),
+    value: z.enum(['quantity', 'count', 'share', 'text', 'list', 'yesno']),
+    unit: z.string().optional(),
+    label: z.string(),
+    headline: z.number().int().positive().optional(),
+    computed: z.boolean().default(false),
+  })
+  .strict()
+
+export const ContextIn = z.object({ place: z.string(), commodity: z.string() }).strict()
+
+export const TranslationIn = z
+  .object({ text: z.string(), hash: z.string(), origin: z.string().optional() })
+  .strict()
+
+export const registryFiles = {
+  'places.yaml': z.record(id, PlaceIn),
+  'orgs.yaml': z.record(id, OrgIn),
+  'sources.yaml': z.record(id, SourceIn),
+  'measures.yaml': z.record(z.string(), MeasureIn),
+  'contexts.yaml': z.record(id, ContextIn),
+} as const
+
+export type ClaimIn = z.infer<typeof ClaimIn>
+export type ValueIn = z.infer<typeof ValueIn>
+export type InputIn = z.infer<typeof InputIn>
+export type LegIn = z.infer<typeof LegIn>
+export type NodeIn = z.infer<typeof NodeIn>
+export type StepIn = z.infer<typeof StepIn>
+export type HereIn = z.infer<typeof HereIn>
+export type ItemIn = z.infer<typeof ItemIn>
+export type ClaimRowIn = z.infer<typeof ClaimRowIn>
+export type PlaceIn = z.infer<typeof PlaceIn>
+export type OrgIn = z.infer<typeof OrgIn>
+export type SourceIn = z.infer<typeof SourceIn>
+export type MeasureIn = z.infer<typeof MeasureIn>
+export type ContextIn = z.infer<typeof ContextIn>

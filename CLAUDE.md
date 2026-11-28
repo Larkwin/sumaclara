@@ -17,7 +17,9 @@ Read the technical design doc before changing data shapes or drawings: https://c
 
 ## Commands
 
-- `npm run dev`: web dev server
+- `npm run dev`: compile data, then the web dev server
+- `npm run data:check`: check `data/` and list missing fields per item
+- `npm run data`: check, then write bundles to `public/bundles/`
 - `npm run check`: lint, tests, build
 - `npm run sync`: build and copy into the native projects
 

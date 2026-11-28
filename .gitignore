@@ -32,3 +32,6 @@ keystore.properties
 .env
 .env.*
 !.env.example
+
+# Compiled from data/ by npm run data
+public/bundles/

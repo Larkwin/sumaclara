@@ -1,0 +1,6 @@
+# Data stays where its source puts it. A context is a country and a commodity.
+# It applies to any step in that country whose output is that commodity, so
+# claims about it attach to the place and the material, not to a company.
+
+cr-cafe:    { place: CR, commodity: coffee }
+kr-cobalto: { place: KR, commodity: cobalt }

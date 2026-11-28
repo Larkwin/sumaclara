@@ -1,0 +1,148 @@
+# A cup of Tarrazú coffee. Real trace, draft until every [placeholder] is
+# sourced (see the Coffee sourcing tab of the technical design doc).
+# kind_of: cafe-cualquier-origen comes back once the category trace exists.
+
+item:
+  id: cafe-tarrazu-taza
+  product: cafe-tarrazu
+  kind: product
+  sample: false
+  status: draft
+  map: cr
+  per: taza
+  root: taza-de-cafe
+  aliases: [café de Tarrazú, cafecito, taza de café, café]
+
+nodes:
+  taza-de-cafe:    { name: Taza de café de Tarrazú, form: liquid, made_by: preparar }
+  cafe-molido:     { name: "Café molido, [18] g", form: powder, made_by: moler }
+  granos-tostados: { name: Granos tostados, form: grains, made_by: tostar }
+  cafe-verde:      { name: Café verde lavado, form: grains, made_by: beneficiar, commodity: coffee }
+  cerezas:         { name: Cerezas de café, form: fruit, made_by: fincas-los-santos }
+  agua:            { name: Agua municipal, form: liquid }
+  taza:            { name: Taza de cerámica, form: container }
+  calor-tueste:    { name: Calor de tueste, form: energy }
+  bolsa:           { name: Bolsa con válvula, form: container }
+
+steps:
+  preparar:                        # level 1: the cup
+    title: Taza de café de Tarrazú
+    summary: Probado hasta el beneficio. Impactos sobre todo estimados. La finca es desconocida.
+    place: cafeteria-sj
+    location: { grade: documented, source: s-visita-cafeteria }
+    operator: org-cafeteria
+    inputs:
+      - n: 1
+        node: electricidad-ice
+        contains: { grade: documented, source: s-visita-cafeteria }
+        origin:   { grade: typical, source: s-ice-generacion }
+        note: De la red nacional. Qué plantas la generaron en ese momento no se registra.
+      - n: 2
+        node: agua
+        contains: { grade: documented, source: s-visita-cafeteria }
+        origin:   { grade: typical, source: s-aya }
+        note: Suministro municipal de San José. Típico de la ciudad, no medido en esta cafetería.
+        legs:
+          - { place: "[planta potabilizadora]", activity: Tratada, mode: pipe }
+      - n: 3
+        node: cafe-molido
+        principal: true
+        contains: { grade: documented, source: s-visita-cafeteria }
+        amount:   { value: { n: 18 }, unit: g, grade: typical, source: s-receta-tipica }
+        origin:   { grade: documented, source: s-etiqueta-tostador }
+        note: "[18] g de Tarrazú, rastreado cuatro niveles hasta el beneficio."
+      - n: 4
+        node: taza
+        contains: { grade: documented, source: s-visita-cafeteria }
+        origin:   { grade: modelled, place: "[país]", source: s-importaciones }
+        note: Cerámica, reutilizable. País de fabricación estimado con estadísticas de importación.
+        legs:
+          - { place: "[puerto de entrada]", activity: Llegó por mar, mode: sea }
+
+  moler:                           # level 2: ground coffee
+    title: "Café molido, [18] g"
+    summary: El tostador nombra la región y el beneficio.
+    place: cafeteria-sj
+    location: { grade: documented, source: s-visita-cafeteria }
+    operator: org-cafeteria
+    inputs:
+      - n: 1
+        node: granos-tostados
+        principal: true
+        by: road
+        contains: { grade: documented, source: s-etiqueta-tostador }
+        origin:   { grade: disclosed, source: s-etiqueta-tostador }
+      - n: 2
+        node: electricidad-ice
+        contains: { grade: typical, source: s-receta-tipica }
+        origin:   { grade: typical, source: s-ice-generacion }
+        note: Poca electricidad, ya contada con la de la cafetería.
+
+  tostar:                          # level 3: roasted beans
+    title: Granos tostados
+    summary: Café verde probado hasta un beneficio. Combustible y bolsa típicos o estimados.
+    place: tostador-sj
+    location: { grade: documented, source: s-etiqueta-tostador }
+    operator: org-tostador
+    inputs:
+      - n: 1
+        node: cafe-verde
+        principal: true
+        by: road
+        contains: { grade: documented, source: s-registro-icafe }
+        amount:   { value: { n: "[##]" }, unit: g, grade: typical, source: s-merma-tueste }
+        origin:   { grade: documented, source: s-registro-icafe }
+        legs:
+          - place: beneficio-seco
+            activity: Trillado y clasificado
+            mode: road
+            org: org-beneficio-seco
+            location: { grade: documented, source: s-registro-icafe }
+      - n: 2
+        node: calor-tueste
+        contains: { grade: typical, source: s-tostadores-cr }
+        origin:   { grade: typical, source: s-tostadores-cr }
+        note: "Los tostadores pequeños suelen usar [combustible]. No publicado para este."
+      - n: 3
+        node: bolsa
+        contains: { grade: documented, source: s-etiqueta-tostador }
+        origin:   { grade: modelled, source: s-empaques }
+
+  beneficiar:                      # level 4: the wet mill
+    title: "Beneficio húmedo, Tarrazú"
+    summary: "Despulpado, lavado y secado en [Beneficio]. Probado."
+    place: beneficio-tarrazu
+    location: { grade: documented, source: s-registro-icafe }
+    operator: org-beneficio
+    inputs:
+      - n: 1
+        node: cerezas
+        principal: true
+        by: road
+        contains: { grade: documented, source: s-sitio-beneficio }
+        origin:
+          grade: unknown
+          reason: Qué fincas cultivaron estas cerezas está en registros privados.
+          would_need: Que el beneficio o la cooperativa publique de qué fincas compra.
+
+  fincas-los-santos:               # level 5: the record stops here
+    known: false
+    place: zona-los-santos         # the zone is known; the farm is not
+    location: { grade: disclosed, source: s-sitio-beneficio }
+    reason: Qué finca cultivó estos granos está en registros privados, no publicados.
+    would_need: Que el beneficio publique sus fincas proveedoras.
+
+claims:                            # each on the record its source describes
+  - { on: step/beneficiar, measure: electricity_source, value: { text: Red nacional del ICE }, grade: documented, source: s-ice-generacion }
+  - { on: step/beneficiar, measure: water, per: kg de café verde, value: { n: "[##]" }, unit: L, grade: typical, source: s-estudio-agua }
+  - { on: step/beneficiar, measure: emissions, per: kg de café verde, value: { n: "[##]" }, unit: g CO2e, grade: modelled, source: s-acv }
+  - { on: step/beneficiar, measure: wastewater_treatment, value: null, grade: unknown, would_need: Que el beneficio o el regulador lo publique. }
+  - { on: org/org-beneficio, measure: certifications, value: { list: ["[Lista]"] }, grade: documented, source: s-registro-certificador }
+  - { on: context/cr-cafe, measure: labour_risk, value: { text: "[En lista / no en lista]" }, grade: typical, source: s-lista-laboral }
+  - { on: item/cafe-tarrazu-taza, measure: emissions, value: { n: "[##]" }, unit: g CO2e, grade: modelled, source: s-acv }
+  - { on: item/cafe-tarrazu-taza, measure: water, value: { n: "[##]" }, unit: L, grade: typical, source: s-estudio-agua }
+  - { on: item/cafe-tarrazu-taza, measure: energy, value: { n: "[##]" }, unit: Wh, grade: typical, source: s-acv }
+  - { on: item/cafe-tarrazu-taza, measure: land, value: { n: "[##]" }, unit: m², grade: modelled, source: s-rendimientos }
+  - { on: item/cafe-tarrazu-taza, measure: deforestation, value: null, grade: unknown, would_need: La ubicación de la finca. }
+  - { on: item/cafe-tarrazu-taza, measure: pollution, value: null, grade: unknown, would_need: Datos publicados de aguas residuales. }
+  - { on: item/cafe-tarrazu-taza, measure: producer_share, value: null, grade: unknown, would_need: "Precios pagados en finca, publicados." }

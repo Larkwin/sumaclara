@@ -1,0 +1,26 @@
+# Places, written once and shared by every trace.
+# Countries use their ISO code as the id; the app names them from the code.
+# Sites, ports, cities, regions and zones need coordinates. Bracketed values
+# are still to be sourced and count as missing fields.
+
+# Countries
+CR: { kind: country, iso2: CR, lat: 9.75, lon: -83.75, precision: centroid }
+CA: { kind: country, iso2: CA }
+KR: { kind: country, iso2: KR }
+MX: { kind: country, iso2: MX }
+
+# Costa Rica, coffee (real; see the Coffee sourcing tab)
+cafeteria-sj:      { kind: site, iso2: CR, name: Cafetería en San José, lat: 9.9333, lon: -84.0833, precision: approx }
+tostador-sj:       { kind: site, iso2: CR, name: Tostador en San José, lat: 9.9333, lon: -84.0833, precision: approx }
+beneficio-tarrazu: { kind: site, iso2: CR, name: "Beneficio húmedo, Tarrazú", lat: "[##]", lon: "[##]", precision: exact }
+beneficio-seco:    { kind: site, iso2: CR, name: "[Beneficio seco]", lat: "[##]", lon: "[##]", precision: exact }
+zona-los-santos:   { kind: zone, iso2: CR, name: Zona de Los Santos, lat: 9.66, lon: -84.02, precision: centroid }
+
+# Battery sample: real ports and regions, fictional sites
+ontario:           { kind: region, iso2: CA, name: Ontario, lat: 50.0, lon: -85.0, precision: centroid }
+puerto-vancouver:  { kind: port, iso2: CA, name: Puerto de Vancouver, lat: 49.29, lon: -123.11, precision: approx }
+refineria-kr:      { kind: site, iso2: KR, name: "Refinería, Ulsan", lat: 35.54, lon: 129.31, precision: approx, fictional: true }
+puerto-manzanillo: { kind: port, iso2: MX, name: Puerto de Manzanillo, lat: 19.05, lon: -104.31, precision: approx }
+planta-mx:         { kind: site, iso2: MX, name: "Planta de baterías, Monterrey", lat: 25.67, lon: -100.31, precision: approx, fictional: true }
+puerto-caldera:    { kind: port, iso2: CR, name: Puerto Caldera, lat: 9.91, lon: -84.72, precision: approx }
+tienda-sj:         { kind: site, iso2: CR, name: Tienda en San José, lat: 9.93, lon: -84.08, precision: approx, fictional: true }

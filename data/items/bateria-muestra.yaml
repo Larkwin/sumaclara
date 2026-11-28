@@ -1,0 +1,141 @@
+# A BRAND1 battery. Sample: fictional companies and sources, real countries
+# and ports. Shows the round trip: Canada, South Korea, Mexico, Costa Rica.
+
+item:
+  id: bateria-marca-aa
+  product: bateria-marca-aa
+  kind: product
+  sample: true
+  status: published
+  map: world
+  per: batería
+  root: bateria
+  aliases: [batería, pila, pila AA, batería AA]
+  here:
+    place: tienda-sj
+    activity: Vendida aquí
+    org: org-tienda
+    by: road
+    grade: documented
+    source: s-muestra-tienda
+    legs:
+      - { place: puerto-manzanillo, mode: road, location: { grade: typical, source: s-muestra-rutas } }
+      - { place: puerto-caldera, mode: sea, location: { grade: typical, source: s-muestra-rutas } }
+
+nodes:
+  bateria:         { name: Una batería BRAND1, form: cell, made_by: ensamblar }
+  metales-catodo:  { name: Metales del cátodo, form: sheet, made_by: recubrir }
+  anodo:           { name: Ánodo, form: powder }
+  electrolito:     { name: Electrolito, form: liquid }
+  carcasa:         { name: Carcasa de acero, form: container }
+  niquel-cobalto:  { name: Níquel y cobalto, form: grains, made_by: refinar, commodity: cobalt }
+  litio:           { name: Litio, form: powder }
+  lamina:          { name: Lámina de aluminio, form: sheet }
+  masa-negra:      { name: Masa negra, form: powder, made_by: procesar }
+  material-minado: { name: Material minado y reciclado, form: solid, made_by: minas }
+
+steps:
+  ensamblar:                       # level 1: the battery
+    title: Una batería BRAND1
+    summary: Carcasa probada. Metales del cátodo según la empresa. Litio desconocido.
+    place: planta-mx
+    location: { grade: documented, source: s-muestra-registros-planta }
+    operator: org-marca
+    inputs:
+      - n: 1
+        node: metales-catodo
+        principal: true
+        contains: { grade: disclosed, source: s-muestra-informe-marca }
+        origin:   { grade: disclosed, source: s-muestra-informe-marca }
+        note: Níquel, cobalto y litio sobre una lámina. La empresa nombra a su refinería.
+      - n: 2
+        node: anodo
+        contains: { grade: typical, source: s-muestra-celdas }
+        origin:   { grade: unknown, reason: El origen del grafito no se publica. }
+        note: Grafito, típico en este tipo de celda.
+      - n: 3
+        node: electrolito
+        contains: { grade: typical, source: s-muestra-celdas }
+        origin:   { grade: modelled, source: s-muestra-comercio }
+        note: Una sal de litio en solvente. Origen estimado con estadísticas de comercio.
+      - n: 4
+        node: carcasa
+        contains: { grade: documented, source: s-muestra-registros-planta }
+        origin:   { grade: documented, place: planta-mx, source: s-muestra-registros-planta }
+        note: Hecha en la planta de México, según sus registros.
+
+  recubrir:                        # level 2: the cathode, coated at the same plant
+    title: Cátodo
+    summary: Níquel y cobalto rastreados hasta una refinería. Litio desconocido.
+    place: planta-mx
+    location: { grade: documented, source: s-muestra-registros-planta }
+    operator: org-marca
+    inputs:
+      - n: 1
+        node: niquel-cobalto
+        principal: true
+        by: road
+        contains: { grade: disclosed, source: s-muestra-informe-marca }
+        origin:   { grade: disclosed, source: s-muestra-informe-marca }
+        legs:
+          - { place: puerto-manzanillo, mode: sea, location: { grade: typical, source: s-muestra-rutas } }
+      - n: 2
+        node: litio
+        contains: { grade: disclosed, source: s-muestra-informe-marca }
+        origin:   { grade: unknown, reason: No hay fuente pública sobre de dónde vino el litio. }
+      - n: 3
+        node: lamina
+        contains: { grade: typical, source: s-muestra-celdas }
+        origin:   { grade: typical, source: s-muestra-celdas }
+        note: La lámina fina sobre la que se aplican los metales.
+
+  refinar:                         # level 3: the refinery
+    title: "Refinería, Corea del Sur"
+    summary: La masa negra se refina en níquel y cobalto. Según la empresa.
+    place: refineria-kr
+    location: { grade: disclosed, source: s-muestra-informe-marca }
+    operator: org-refineria
+    inputs:
+      - n: 1
+        node: masa-negra
+        principal: true
+        by: sea
+        contains: { grade: disclosed, source: s-muestra-informe-marca }
+        origin:   { grade: disclosed, source: s-muestra-informe-marca }
+        note: Enviada desde Canadá.
+        legs:
+          - { place: puerto-vancouver, mode: rail, location: { grade: typical, source: s-muestra-rutas } }
+
+  procesar:                        # level 4: black mass, Ontario
+    title: "Masa negra, Ontario"
+    summary: Procesada a partir de material minado y reciclado. Según la empresa.
+    place: ontario
+    location: { grade: disclosed, source: s-muestra-informe-marca }
+    operator: org-procesador
+    inputs:
+      - n: 1
+        node: material-minado
+        principal: true
+        contains: { grade: disclosed, source: s-muestra-informe-marca }
+        origin:   { grade: unknown, reason: De qué minas vinieron primero los metales no se publica. }
+
+  minas:                           # level 5: the record stops here
+    known: false
+    reason: De qué minas vinieron primero los metales no se publica.
+    would_need: Que el procesador publique sus proveedores.
+
+claims:
+  - { on: step/refinar, measure: energy_source, value: { text: Red eléctrica de Corea del Sur }, grade: typical, source: s-muestra-red-kr }
+  - { on: step/refinar, measure: metal_recovered, value: { n: "[##]" }, unit: "%", grade: disclosed, source: s-muestra-informe-refineria }
+  - { on: step/refinar, measure: emissions, per: kg, value: { n: "[##]" }, unit: g CO2e, grade: modelled, source: s-muestra-acv }
+  - { on: step/refinar, measure: wastewater_treatment, value: null, grade: unknown, would_need: Que la refinería lo publique. }
+  - { on: org/org-refineria, measure: certifications, value: { list: ["[Lista]"] }, grade: disclosed, source: s-muestra-informe-refineria }
+  - { on: context/kr-cobalto, measure: labour_risk, value: { text: "[En lista / no en lista]" }, grade: typical, source: s-muestra-lista-laboral }
+  - { on: item/bateria-marca-aa, measure: emissions, value: { n: "[##]" }, unit: g CO2e, grade: modelled, source: s-muestra-acv }
+  - { on: item/bateria-marca-aa, measure: energy, value: { n: "[##]" }, unit: Wh, grade: modelled, source: s-muestra-acv }
+  - { on: item/bateria-marca-aa, measure: raw_material, value: { n: "[##]" }, unit: g, grade: modelled, source: s-muestra-acv }
+  - { on: item/bateria-marca-aa, measure: water, value: { n: "[##]" }, unit: L, grade: typical, source: s-muestra-acv }
+  - { on: item/bateria-marca-aa, measure: land, value: null, grade: unknown, would_need: La ubicación de las minas. }
+  - { on: item/bateria-marca-aa, measure: pollution, value: null, grade: unknown, would_need: Datos publicados de las minas y la refinería. }
+  - { on: org/org-marca, measure: certifications, value: { list: ["[Lista]"] }, grade: disclosed, source: s-muestra-informe-marca }
+  - { on: item/bateria-marca-aa, measure: producer_share, value: null, grade: unknown, would_need: "Precios pagados a las minas, publicados." }

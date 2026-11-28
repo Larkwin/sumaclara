@@ -1,0 +1,25 @@
+# Measure types. One unit per measure, everywhere.
+# headline: shown first on the overview, in this order (still an open decision).
+# computed: calculated by the compiler from routes; never written by hand.
+
+distance:             { group: journey, value: quantity, unit: km, label: Distancia recorrida, headline: 1, computed: true }
+borders:              { group: journey, value: count, label: Fronteras cruzadas, headline: 2, computed: true }
+handoffs:             { group: journey, value: count, label: Traspasos, computed: true }
+chain_known:          { group: journey, value: share, label: Parte de la cadena conocida, computed: true }
+
+emissions:            { group: environment, value: quantity, unit: g CO2e, label: Emisiones, headline: 3 }
+water:                { group: environment, value: quantity, unit: L, label: Agua, headline: 4 }
+energy:               { group: environment, value: quantity, unit: Wh, label: Energía }
+land:                 { group: environment, value: quantity, unit: m², label: Tierra }
+raw_material:         { group: environment, value: quantity, unit: g, label: Materia prima extraída }
+deforestation:        { group: environment, value: text, label: Deforestación }
+pollution:            { group: environment, value: text, label: Contaminación }
+wastewater_treatment: { group: environment, value: text, label: Tratamiento de aguas residuales }
+electricity_source:   { group: environment, value: text, label: Fuente de electricidad }
+energy_source:        { group: environment, value: text, label: Fuente de energía }
+grid_renewable_share: { group: environment, value: quantity, unit: "%", label: Electricidad de fuentes renovables }
+metal_recovered:      { group: environment, value: quantity, unit: "%", label: Metal recuperado }
+
+labour_risk:          { group: labour, value: text, label: Riesgo laboral }
+certifications:       { group: labour, value: list, label: Certificaciones }
+producer_share:       { group: labour, value: quantity, unit: "%", label: Parte del precio para quien produce }

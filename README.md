@@ -37,7 +37,13 @@ npm run dev
 npm run check
 ```
 
-`check` runs the linter, the tests and a production build.
+`check` runs the linter, the tests and a production build. `dev` and `build` first compile `data/` into bundles in `public/bundles/`.
+
+```bash
+npm run data:check
+```
+
+`data:check` checks the YAML in `data/` and lists, per item, anything still missing. See `tools/README.md`.
 
 ## Native builds
 

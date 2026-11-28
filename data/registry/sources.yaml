@@ -1,0 +1,33 @@
+# Sources. Names in brackets are still to be found (see the Coffee sourcing tab).
+# Sample sources are fictional and say so in their name.
+
+# Coffee (real trace, draft)
+s-visita-cafeteria:      { name: "[Visita a la cafetería, fecha]", kind: observation }
+s-etiqueta-tostador:     { name: "[Etiqueta del tostador]", publisher: org-tostador, kind: company }
+s-registro-icafe:        { name: "[Registro de beneficios, ICAFE]", publisher: org-icafe, kind: registry }
+s-sitio-beneficio:       { name: "[Sitio web del beneficio]", publisher: org-beneficio, kind: company }
+s-ice-generacion:        { name: "[Informe anual de generación, ICE]", publisher: org-ice, kind: statistics, published: "[2025]" }
+s-aya:                   { name: "[Suministro de agua de San José, AyA]", publisher: org-aya, kind: statistics }
+s-receta-tipica:         { name: "[Guía de preparación, SCA]", kind: study }
+s-merma-tueste:          { name: "[Referencia de pérdida de peso en el tueste]", kind: study }
+s-tostadores-cr:         { name: "[Tostadores pequeños en Costa Rica]", kind: study }
+s-empaques:              { name: "[Especificación de bolsa con válvula]", kind: company }
+s-importaciones:         { name: "[Importaciones de vajilla de cerámica por origen]", kind: statistics }
+s-estudio-agua:          { name: "[Estudio de beneficiado húmedo en Costa Rica]", kind: study }
+s-acv:                   { name: "[Estudio de ciclo de vida, café de Costa Rica]", kind: study }
+s-rendimientos:          { name: "[Estadísticas de cosecha, ICAFE]", publisher: org-icafe, kind: statistics }
+s-registro-certificador: { name: "[Registro del certificador]", kind: registry }
+s-lista-laboral:         { name: "List of Goods Produced by Child Labor or Forced Labor, US Department of Labor", kind: registry, published: "[2024]" }
+s-rutas-tipicas:         { name: "[Rutas de transporte habituales]", kind: study }
+
+# Battery sample (fictional)
+s-muestra-informe-marca:     { name: Informe de BRAND1 (muestra), publisher: org-marca, kind: company, fictional: true }
+s-muestra-registros-planta:  { name: Registros de la planta de BRAND1 (muestra), publisher: org-marca, kind: records, fictional: true }
+s-muestra-informe-refineria: { name: Informe de REFINERY1 (muestra), publisher: org-refineria, kind: company, fictional: true }
+s-muestra-tienda:            { name: Registro de venta de SHOP1 (muestra), publisher: org-tienda, kind: records, fictional: true }
+s-muestra-celdas:            { name: Composición típica de celdas AA (muestra), kind: study, fictional: true }
+s-muestra-comercio:          { name: Estadísticas de comercio (muestra), kind: statistics, fictional: true }
+s-muestra-red-kr:            { name: Red eléctrica de Corea del Sur (muestra), kind: statistics, fictional: true }
+s-muestra-acv:               { name: Estudio de ciclo de vida de baterías (muestra), kind: study, fictional: true }
+s-muestra-rutas:             { name: Rutas de transporte habituales (muestra), kind: study, fictional: true }
+s-muestra-lista-laboral:     { name: Lista de riesgo laboral por país y producto (muestra), kind: registry, fictional: true }

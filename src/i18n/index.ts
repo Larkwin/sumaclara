@@ -13,10 +13,11 @@ export function t(locale: Locale, key: MessageKey): string {
   return messages[locale][key] ?? messages[SOURCE_LOCALE][key]
 }
 
-// The five grades stored in data. Screens show their words, never a colour.
-export const GRADES = ['documented', 'disclosed', 'typical', 'modelled', 'unknown'] as const
-export type Grade = (typeof GRADES)[number]
+import { GRADES, type Grade } from '../bundle/grades.ts'
 
+export { GRADES, type Grade }
+
+// Screens show a grade's word, never a colour.
 export function gradeWord(locale: Locale, grade: Grade): string {
   return t(locale, `grade.${grade}`)
 }

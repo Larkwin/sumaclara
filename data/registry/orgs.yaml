@@ -1,0 +1,17 @@
+# Organisations. Invented ones are marked fictional and may appear in samples only.
+
+org-ice:            { name: Instituto Costarricense de Electricidad (ICE), kind: utility, iso2: CR }
+org-aya:            { name: Instituto Costarricense de Acueductos y Alcantarillados (AyA), kind: utility, iso2: CR }
+org-icafe:          { name: Instituto del Café de Costa Rica (ICAFE), kind: regulator, iso2: CR }
+
+# Coffee: to be named once the roaster is chosen (Coffee sourcing, row 1)
+org-beneficio:      { name: "[Beneficio]", kind: mill, iso2: CR }
+org-beneficio-seco: { name: "[Beneficio seco]", kind: mill, iso2: CR }
+org-tostador:       { name: "[Tostador]", kind: roaster, iso2: CR }
+org-cafeteria:      { name: "[Cafetería]", kind: cafe, iso2: CR }
+
+# Battery sample
+org-marca:          { name: BRAND1, kind: manufacturer, iso2: MX, fictional: true }
+org-refineria:      { name: REFINERY1, kind: refiner, iso2: KR, fictional: true }
+org-procesador:     { name: PROCESSOR1, kind: recycler, iso2: CA, fictional: true }
+org-tienda:         { name: SHOP1, kind: retailer, iso2: CR, fictional: true }
