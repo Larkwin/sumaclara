@@ -120,24 +120,19 @@ describe('web hosting', () => {
     })
   })
 
-  const routeOf = (uri: string) => {
+  // The rules themselves are tested in routing.test.ts; this checks the deployed code is them.
+  it('routes requests with the function in lib/routing.ts', () => {
     const fn = Object.values(template.findResources('AWS::CloudFront::Function'))[0]
     const code = fn.Properties.FunctionCode as string
     const handler = new Function(`${code}; return handler`)() as (e: { request: { uri: string } }) => { uri: string }
-    return handler({ request: { uri } }).uri
-  }
-
-  it('sends app routes such as /t/<id> to index.html, and leaves files alone', () => {
-    expect(routeOf('/t/5d2c1b0a-9f8e-4d7c-b6a5-443322110099')).toBe('/index.html')
-    expect(routeOf('/')).toBe('/index.html')
-    expect(routeOf('/bundles/index.json')).toBe('/bundles/index.json')
-    expect(routeOf('/site/index.html')).toBe('/site/index.html')
+    expect(handler({ request: { uri: '/t/5d2c1b0a-9f8e-4d7c-b6a5-443322110099' } }).uri).toBe('/index.html')
+    expect(handler({ request: { uri: '/about' } }).uri).toBe('/site/index.html')
+    expect(handler({ request: { uri: '/bundles/index.json' } }).uri).toBe('/bundles/index.json')
   })
 
-  it('sends /about to the one-page site', () => {
-    expect(routeOf('/about')).toBe('/site/index.html')
-    expect(routeOf('/about/')).toBe('/site/index.html')
-    expect(routeOf('/aboutx')).toBe('/index.html')
+  it('has no custom domain, certificate or records without a hosted zone', () => {
+    expect(Object.keys(template.findResources('AWS::CertificateManager::Certificate'))).toHaveLength(0)
+    expect(Object.keys(template.findResources('AWS::Route53::RecordSet'))).toHaveLength(0)
   })
 
   it('uploads hashed files for a year and entry points uncached, keeping old versions', () => {
@@ -150,6 +145,39 @@ describe('web hosting', () => {
     expect(deployments.every((d) => d.Prune === false)).toBe(true)
     const entry = deployments.find((d) => d.SystemMetadata['cache-control'] === 'no-cache')!
     expect(entry.DistributionPaths).toEqual(['/index.html', '/site/index.html', '/bundles/index.json'])
+  })
+
+  it('serves sumaclara.org, www and app with a DNS-validated certificate and TLS 1.2, given its zone', () => {
+    const withDomain = Template.fromStack(
+      new TraceStack(new App(), 'WithDomain', {
+        env,
+        siteDir: fakeSite(),
+        domain: { name: 'sumaclara.org', hostedZoneId: 'Z0123456789ABCDEFGHIJ' },
+      }),
+    )
+    withDomain.hasResourceProperties('AWS::CertificateManager::Certificate', {
+      DomainName: 'sumaclara.org',
+      SubjectAlternativeNames: ['www.sumaclara.org', 'app.sumaclara.org'],
+      ValidationMethod: 'DNS',
+      DomainValidationOptions: Match.arrayWith([Match.objectLike({ HostedZoneId: 'Z0123456789ABCDEFGHIJ' })]),
+    })
+    withDomain.hasResourceProperties('AWS::CloudFront::Distribution', {
+      DistributionConfig: Match.objectLike({
+        Aliases: ['sumaclara.org', 'www.sumaclara.org', 'app.sumaclara.org'],
+        ViewerCertificate: Match.objectLike({ MinimumProtocolVersion: 'TLSv1.2_2021', SslSupportMethod: 'sni-only' }),
+      }),
+    })
+    const records = Object.values(withDomain.findResources('AWS::Route53::RecordSet')).map((r) => `${r.Properties.Type} ${r.Properties.Name}`)
+    expect(records.sort()).toEqual([
+      'A app.sumaclara.org.',
+      'A sumaclara.org.',
+      'A www.sumaclara.org.',
+      'AAAA app.sumaclara.org.',
+      'AAAA sumaclara.org.',
+      'AAAA www.sumaclara.org.',
+    ])
+    const fn = Object.values(withDomain.findResources('AWS::CloudFront::Function'))[0]
+    expect(fn.Properties.FunctionCode).toContain('var APEX = "sumaclara.org";')
   })
 
   it('warns and skips the upload when there is no web build', () => {

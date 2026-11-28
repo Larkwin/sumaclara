@@ -5,7 +5,7 @@ import { expect, test } from '@playwright/test'
 
 test('the site reads in full in English, with the sample route drawn from its data', async ({ page }) => {
   await page.goto('/about')
-  await expect(page).toHaveTitle(/^Trace: see what’s behind the thing in your hand/)
+  await expect(page).toHaveTitle(/^Sumaclara: see what’s behind the thing in your hand/)
   await expect(page.locator('h1')).toHaveText('See what’s behind the thing in your hand.')
 
   // The journey comes from the bundle, with the app's words and grades.
@@ -58,9 +58,9 @@ test('the site fits an iPhone SE-sized screen without sideways scrolling', async
   expect(scroll).toBeLessThanOrEqual(width)
 })
 
-test('Open Trace goes to the app', async ({ page }) => {
+test('Open Sumaclara goes to the app', async ({ page }) => {
   await page.goto('/about')
-  await page.locator('.hero').getByRole('link', { name: 'Open Trace' }).click()
+  await page.locator('.hero').getByRole('link', { name: 'Open Sumaclara' }).click()
   await expect(page).toHaveURL(/\/$/)
   await expect(page.getByRole('button', { name: /BRAND1/ })).toBeVisible()
 })

@@ -46,8 +46,8 @@ describe('site text', () => {
   it('fills every element and attribute at build time, leaving none empty', () => {
     const filled = fillStrings(html, en)
     expect(filled).not.toMatch(/\sdata-t="[^"]+"[^>]*>\s*<\//)
-    expect(filled).toContain('<title data-t="meta.title">Trace: see what’s behind the thing in your hand</title>')
-    expect(filled).toMatch(/<meta name="description" data-t-content="meta.description" content="Trace shows /)
+    expect(filled).toContain('<title data-t="meta.title">Sumaclara: see what’s behind the thing in your hand</title>')
+    expect(filled).toMatch(/<meta name="description" data-t-content="meta.description" content="Sumaclara shows /)
   })
 
   it('refuses to build with a key that has no text', () => {

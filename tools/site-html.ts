@@ -47,10 +47,19 @@ export function keysIn(html: string): string[] {
 
 const SITE_PAGE = /[\\/]site[\\/]index\.html$/
 const ABOUT = /^\/about\/?(\?.*)?$/
+const APP = /^\/app\/?(\?.*)?$/
 
-const rewriteAbout: Connect.NextHandleFunction = (req, _res, next) => {
-  const m = req.url?.match(ABOUT)
-  if (m) req.url = `/site/index.html${m[1] ?? ''}`
+// /about serves the site; /app, where the site's buttons point, goes to the app.
+// In production the app has its own host (app.<domain>); locally it is /.
+const rewriteAbout: Connect.NextHandleFunction = (req, res, next) => {
+  const about = req.url?.match(ABOUT)
+  if (about) req.url = `/site/index.html${about[1] ?? ''}`
+  if (APP.test(req.url ?? '')) {
+    res.statusCode = 302
+    res.setHeader('Location', '/')
+    res.end()
+    return
+  }
   next()
 }
 
