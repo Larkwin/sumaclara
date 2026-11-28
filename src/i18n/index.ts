@@ -7,6 +7,10 @@ export const SOURCE_LOCALE = 'es-CR'
 export const messages = { 'es-CR': es, en } satisfies Record<string, typeof es>
 
 export type Locale = keyof typeof messages
+
+// The app opens in English: this weekend's audience reads English (decided 28 Nov 2026).
+// Spanish is one tap away, and stays the language data is written in.
+export const DEFAULT_LOCALE: Locale = 'en'
 export type MessageKey = keyof typeof es
 
 export function t(locale: Locale, key: MessageKey): string {

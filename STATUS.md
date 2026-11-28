@@ -1,6 +1,6 @@
 # Status
 
-Where the build stands, for whoever picks it up next. Updated 28 November 2026, after the first deploy and the iOS walk against it.
+Where the build stands, for whoever picks it up next. Updated 28 November 2026, on the `english-default` branch: the app now opens in English.
 
 The design is in the [technical design doc](https://claude.ai/artifact/LLh1YE4CKJUWApG6LhHoR5), with the coffee sourcing sheet in its second tab. The [brief](https://claude.ai/artifact/7UTyfrjpwgy9mLNu4ZUqwA), [design handoff](https://claude.ai/artifact/Lf3rn2XnsJKhY3GGSf939M) and [prototype canvas](https://claude.ai/code/artifact/701fc3e6-c205-4632-9227-3047c7cc26f4) are the source of truth for the why and the UX.
 
@@ -8,17 +8,17 @@ The design is in the [technical design doc](https://claude.ai/artifact/LLh1YE4CK
 
 | Area | What exists | Where |
 | --- | --- | --- |
-| App shell | React, TypeScript, Vite, wrapped by Capacitor 8. App ID `co.larkwin.trace`, name "Trace", portrait only. iOS uses Swift Package Manager. Look F colours, bundled fonts, Spanish-first strings. | `src/`, `ios/`, `android/` |
-| Data | Shared registries, the ICE grid as a shared node, the Tarrazú coffee (real, `draft`, 45 fields still to source) and the BRAND1 battery (sample, `published`, invented figures labelled "(muestra)", nothing missing). | `data/` |
-| Data tools | Checker and compiler. One bundle per item, named by content hash, plus a catalogue. Journey measures (distance, borders, hand-offs, share known, round trips) graded by their weakest input. | `tools/` |
+| App shell | React, TypeScript, Vite, wrapped by Capacitor 8. App ID `co.larkwin.trace`, name "Trace", portrait only. iOS uses Swift Package Manager. Look F colours, bundled fonts. Opens in English; Spanish is one tap away (Español). | `src/`, `ios/`, `android/` |
+| Data | Shared registries, the ICE grid as a shared node, the Tarrazú coffee (real, `draft`, 45 fields still to source) and the BRAND1 battery (sample, `published`, invented figures labelled "(muestra)", "(sample)" in English, nothing missing). English for every data string of both items, in `data/i18n/en.yaml`. | `data/` |
+| Data tools | Checker and compiler; `npm run data:strings` lists data text with no English, and a published item without full English fails the build. One bundle per item, named by content hash, plus a catalogue. Journey measures (distance, borders, hand-offs, share known, round trips) graded by their weakest input. | `tools/` |
 | Trace screen | One screen for every item: depth strip, Made of (stand-in shapes per form), Journey (as a stop list), What it took, peek card, where the record stops. | `src/trace/` |
 | Saving | On the phone first with a frozen copy, then sent to the server. Retry, resend when back online, Saved screen, share links `/t/<id>`, newer-version notice, offline bar. | `src/saves/`, `src/SavedScreen.tsx` |
 | Backend | AWS as CDK code: S3 and CloudFront for the site, `/api` through API Gateway and Lambda to DynamoDB, and a GitHub OIDC deploy role. Live at https://d1ygma80xyigxw.cloudfront.net. | `infra/` |
 | CI | Every push and pull request: lint, unit tests, build, browser tests, infra tests and synth. Pushes to `main` deploy once these pass and `AWS_DEPLOY_ROLE_ARN` is set. | `.github/workflows/ci.yml` |
 
 **Tests, all passing locally (macOS, Node 26) and in GitHub Actions:**
-- 44 unit tests (`npm test`).
-- 6 browser tests (`npm run e2e`): the judge's path, plus the peek card on an iPhone SE-sized screen.
+- 48 unit tests (`npm test`).
+- 7 browser tests (`npm run e2e`): the judge's path in English, the switch to Spanish, and the peek card on an iPhone SE-sized screen.
 - 32 infra tests (`npm test` in `infra/`).
 - A real `cdk synth` against the production build.
 
@@ -60,22 +60,20 @@ Account `040211217890`, region `us-east-1`. Set `AWS_REGION=us-east-1` for any l
 
 ## Next, in order
 
-1. **Drawings.** The generation job and `data/drawings/picks.yaml`, replacing the stand-in shapes in `src/trace/glyphs.tsx`. Needs the SPUR models chosen (still to test).
-2. **Maps.** The two base maps (`cr`, `world`) and projected routes, as specified in the design doc's Maps sections. Journey keeps its stop list as the words.
-3. **The rest of the demo set:**
+1. **Maps.** The two base maps (`cr`, `world`) and projected routes, as specified in the design doc's Maps sections. Journey keeps its stop list as the words.
+2. **The rest of the demo set:**
     - The pineapple (BRAND2) shows a missing field.
     - The beer (BRAND3) shows a possible duplicate: the same beer brewed in two places.
     - Two category traces, "Coffee, any origin" and "AA battery, any brand", with the `kind_of` fallback graded Typical. `kind_of` is in the schema and checked, but inheritance isn't implemented yet.
-4. **Ask and Confirm.** On-device search over the catalogue's aliases. Photo matching through a second Lambda at `/api/match`, which holds the model key. Confirm with its no-match and possible-duplicate states. The current home list is a stand-in for both.
-5. **English data text.** The translation job into `data/i18n/en.yaml`. Bundles already use any translation whose hash matches the current Spanish.
-6. **How to read, and the one-page site.** The site carries the map data credits.
-7. **Coffee sourcing**, from the sourcing tab. Anything not found becomes an explicit Unknown. Change `status` to `published` only once `npm run data:check` shows 0 missing.
-
-8. **Android**, once Android Studio is installed on the Mac: an emulator image, `npm run sync`, and the same walk as on iOS.
+    - Each new item needs its English in `data/i18n/en.yaml` before it can be published.
+3. **Ask and Confirm.** On-device search over the catalogue's aliases. Photo matching through a second Lambda at `/api/match`, which holds the model key; this is the only place a model is used. Confirm with its no-match and possible-duplicate states. The current home list is a stand-in for both.
+4. **How to read, and the one-page site.** The site carries the map data credits.
+5. **Coffee sourcing**, from the sourcing tab. Anything not found becomes an explicit Unknown. Change `status` to `published` only once `npm run data:check` shows 0 missing. Update the English for any Spanish that changes.
+6. **Android**, once Android Studio is installed on the Mac: an emulator image, `npm run sync`, and the same walk as on iOS.
 
 ## Open decisions
 
-- Which SPUR models to use for drawings and translation (to test).
+- Which model to use for photo matching (SPUR credits). Decided 28 November: models are used for photo matching only; the stand-in drawings stay and data text is translated by hand.
 - Spanish grade words, for native review: Probado, La empresa dice, Típico, Estimación, Desconocido.
 - Headline measures (currently distance, borders, emissions, water).
 - Branching for levels with more than six parts (the GPU trace).
@@ -85,10 +83,12 @@ Account `040211217890`, region `us-east-1`. Set `AWS_REGION=us-east-1` for any l
 
 ## Known gaps
 
-- **Drawings and maps are stand-ins.** Each part is a simple shape for its form, and the Journey lens is a list.
+- **Drawings are the stand-in shapes, by choice**, one simple shape per form. Maps are still to come; the Journey lens is a list.
 - **The web build has no service worker.** Saved traces open offline in the native apps and within a loaded web session, but not after an offline reload of the website.
-- **Data text has no English yet.** Only screen text is translated.
 - **The "?" button only shows a "comes next" message**, and so does "Add your record".
-- **Permission text has no English.** `Info.plist` holds the Spanish purpose strings and there is no `en.lproj/InfoPlist.strings`, so a phone set to English also sees Spanish. Add it with Ask and Confirm, when the camera is first used.
+- **Permission text is English only.** `Info.plist` holds English purpose strings and there is no `es.lproj/InfoPlist.strings`, so a phone set to Spanish also sees English. Add it with Ask and Confirm, when the camera is first used.
+- **Organisation names aren't translated.** Official names stay as written (Instituto Costarricense de Electricidad); the coffee draft's placeholder names (`[Beneficio]`) show in Spanish.
+- **The language choice isn't remembered.** The app opens in English each time.
+- **English data text was written in a Claude Code session** (`origin: claude` in `en.yaml`); a review by a fluent reader is welcome.
 - **Android has no camera permission** in its manifest yet. Also for Ask and Confirm.
 - **App icon and splash are Capacitor's defaults.**

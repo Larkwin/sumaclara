@@ -26,7 +26,5 @@ npm run data
 
 ## Still to build
 
-1. **translate**: machine-translate new or changed Spanish strings into `data/i18n/en.yaml`. Bundles already pick up any translation whose hash matches the current Spanish.
-2. **maps**: project and simplify the two base maps, and project each route.
-3. **draw**: resolve each part's drawing, list gaps, generate candidates, write the contact sheet.
-4. **import**: load a database copy of the data, once editing screens need one. Not needed while the YAML in git is the source of truth.
+1. **maps**: project and simplify the two base maps, and project each route.
+2. **import**: load a database copy of the data, once editing screens need one. Not needed while the YAML in git is the source of truth.

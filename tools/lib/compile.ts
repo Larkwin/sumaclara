@@ -27,13 +27,22 @@ export function hash12(text: string): string {
   return createHash('sha256').update(text).digest('hex').slice(0, 12)
 }
 
+/** A data string with no English yet, or whose Spanish changed since it was translated (stale). */
+export interface Untranslated {
+  key: string
+  es: string
+  stale: boolean
+}
+
 /** Text in Spanish, plus English where a translation matches the current Spanish. */
 class Strings {
   total = 0
   done = 0
   private readonly translations: Dataset['translations']
-  constructor(translations: Dataset['translations']) {
+  private readonly untranslated: Untranslated[] | undefined
+  constructor(translations: Dataset['translations'], untranslated?: Untranslated[]) {
     this.translations = translations
+    this.untranslated = untranslated
   }
   t(key: string, es: string): Text {
     this.total++
@@ -42,6 +51,7 @@ class Strings {
       this.done++
       return { es, en: tr.text }
     }
+    this.untranslated?.push({ key, es, stale: tr !== undefined })
     return { es }
   }
   maybe(key: string, es: string | undefined): Text | undefined {
@@ -56,10 +66,11 @@ type ClaimLike = S.ClaimIn & {
   measure?: string
 }
 
-export function compileItem(ds: Dataset, report: ItemReport): Bundle {
+/** Compile one item. Pass `untranslated` to collect the data strings that have no current English. */
+export function compileItem(ds: Dataset, report: ItemReport, untranslated?: Untranslated[]): Bundle {
   const r = report.reach
   const item = r.item
-  const str = new Strings(ds.translations)
+  const str = new Strings(ds.translations, untranslated)
   const claims: Record<string, Claim> = {}
   const usedMeasures = new Set<string>()
 
@@ -195,7 +206,7 @@ export function compileItem(ds: Dataset, report: ItemReport): Bundle {
   for (const sid of r.sources) {
     const s = ds.sources[sid]
     sources[sid] = {
-      name: s.name,
+      name: str.t(`source.${sid}.name`, s.name),
       kind: s.kind,
       publisher: s.publisher,
       url: s.url,

@@ -1,0 +1,149 @@
+# English for data text. Keys say where each string sits; hash is of the Spanish it translates,
+# so a translation drops out (and shows Spanish) when the Spanish changes. List gaps with
+# npm run data:strings. origin: claude = written in a Claude Code session on 28 Nov 2026; review welcome.
+
+# bateria-marca-aa
+"node.bateria.name": { text: "A BRAND1 battery", hash: "7957eb012b5f", origin: claude }  # Una batería BRAND1
+"node.metales-catodo.name": { text: "Cathode metals", hash: "1451a93fc6a2", origin: claude }  # Metales del cátodo
+"node.niquel-cobalto.name": { text: "Nickel and cobalt", hash: "1fed3c14aa12", origin: claude }  # Níquel y cobalto
+"node.masa-negra.name": { text: "Black mass", hash: "50c27e3b4763", origin: claude }  # Masa negra
+"node.material-minado.name": { text: "Mined and recycled material", hash: "9a36f55a7123", origin: claude }  # Material minado y reciclado
+"node.litio.name": { text: "Lithium", hash: "55251ec18b80", origin: claude }  # Litio
+"node.lamina.name": { text: "Aluminium foil", hash: "7f92f5f4c6e5", origin: claude }  # Lámina de aluminio
+"node.anodo.name": { text: "Anode", hash: "f76b5ffbd430", origin: claude }  # Ánodo
+"node.electrolito.name": { text: "Electrolyte", hash: "a5ee7cc175dc", origin: claude }  # Electrolito
+"node.carcasa.name": { text: "Steel case", hash: "7d93bbe89b53", origin: claude }  # Carcasa de acero
+"step.ensamblar.inputs.1.note": { text: "Nickel, cobalt and lithium on a foil. The company names its refinery.", hash: "0c4efe487fce", origin: claude }  # Níquel, cobalto y litio sobre una lámina. La empresa nombra a su refinería.
+"claim.ensamblar#2.origin.reason": { text: "Where the graphite comes from is not published.", hash: "a859fb611b07", origin: claude }  # El origen del grafito no se publica.
+"step.ensamblar.inputs.2.note": { text: "Graphite, typical for this kind of cell.", hash: "14416c56eb4c", origin: claude }  # Grafito, típico en este tipo de celda.
+"step.ensamblar.inputs.3.note": { text: "A lithium salt in a solvent. Origin estimated from trade statistics.", hash: "eb5d66eb0710", origin: claude }  # Una sal de litio en solvente. Origen estimado con estadísticas de comercio.
+"step.ensamblar.inputs.4.note": { text: "Made at the plant in Mexico, according to its records.", hash: "f95d60e25394", origin: claude }  # Hecha en la planta de México, según sus registros.
+"step.ensamblar.title": { text: "A BRAND1 battery", hash: "7957eb012b5f", origin: claude }  # Una batería BRAND1
+"step.ensamblar.summary": { text: "Case proven. Cathode metals as the company says. Lithium unknown.", hash: "3b3cced2ec16", origin: claude }  # Carcasa probada. Metales del cátodo según la empresa. Litio desconocido.
+"claim.org/org-marca:certifications.value.list.0": { text: "ISO 9001", hash: "3053c35b6d07", origin: claude }  # ISO 9001
+"claim.recubrir#2.origin.reason": { text: "No public source says where the lithium came from.", hash: "2be14a9c10e0", origin: claude }  # No hay fuente pública sobre de dónde vino el litio.
+"step.recubrir.inputs.3.note": { text: "The thin foil the metals are coated onto.", hash: "7cb58d06fd14", origin: claude }  # La lámina fina sobre la que se aplican los metales.
+"step.recubrir.title": { text: "Cathode", hash: "259e3e43d2e2", origin: claude }  # Cátodo
+"step.recubrir.summary": { text: "Nickel and cobalt traced to a refinery. Lithium unknown.", hash: "58a209dbb4fc", origin: claude }  # Níquel y cobalto rastreados hasta una refinería. Litio desconocido.
+"step.refinar.inputs.1.note": { text: "Shipped from Canada.", hash: "defc52c06d42", origin: claude }  # Enviada desde Canadá.
+"step.refinar.title": { text: "Refinery, South Korea", hash: "f4ae3535b94b", origin: claude }  # Refinería, Corea del Sur
+"step.refinar.summary": { text: "The black mass is refined into nickel and cobalt. As the company says.", hash: "682a6dcca3a1", origin: claude }  # La masa negra se refina en níquel y cobalto. Según la empresa.
+"claim.step/refinar:energy_source.value.text": { text: "South Korea's power grid", hash: "1606d4a8b215", origin: claude }  # Red eléctrica de Corea del Sur
+"claim.step/refinar:emissions.per": { text: "kg", hash: "131ed734290d", origin: claude }  # kg
+"claim.step/refinar:wastewater_treatment.would_need": { text: "The refinery publishing it.", hash: "65085e66e95b", origin: claude }  # Que la refinería lo publique.
+"claim.org/org-refineria:certifications.value.list.0": { text: "ISO 14001", hash: "6d5e4c01ab7b", origin: claude }  # ISO 14001
+"claim.context/kr-cobalto:labour_risk.value.text": { text: "Not on the list", hash: "e9ec58510630", origin: claude }  # No figura en la lista
+"claim.procesar#1.origin.reason": { text: "Which mines the metals first came from is not published.", hash: "ae8913440710", origin: claude }  # De qué minas vinieron primero los metales no se publica.
+"step.procesar.title": { text: "Black mass, Ontario", hash: "12c5000087b7", origin: claude }  # Masa negra, Ontario
+"step.procesar.summary": { text: "Processed from mined and recycled material. As the company says.", hash: "bdd0742c0c36", origin: claude }  # Procesada a partir de material minado y reciclado. Según la empresa.
+"step.minas.reason": { text: "Which mines the metals first came from is not published.", hash: "ae8913440710", origin: claude }  # De qué minas vinieron primero los metales no se publica.
+"step.minas.would_need": { text: "The processor publishing its suppliers.", hash: "f46c1d4b3c3e", origin: claude }  # Que el procesador publique sus proveedores.
+"stop.here.activity": { text: "Sold here", hash: "79017ccc2d1c", origin: claude }  # Vendida aquí
+"claim.item/bateria-marca-aa:land.would_need": { text: "Where the mines are.", hash: "39cea7ffd511", origin: claude }  # La ubicación de las minas.
+"claim.item/bateria-marca-aa:pollution.would_need": { text: "Published data from the mines and the refinery.", hash: "193873e106f7", origin: claude }  # Datos publicados de las minas y la refinería.
+"claim.item/bateria-marca-aa:producer_share.would_need": { text: "Published prices paid to the mines.", hash: "2af47cb1e54e", origin: claude }  # Precios pagados a las minas, publicados.
+"place.planta-mx.name": { text: "Battery plant, Monterrey", hash: "c338875cccde", origin: claude }  # Planta de baterías, Monterrey
+"place.puerto-manzanillo.name": { text: "Port of Manzanillo", hash: "ca333fdba7e7", origin: claude }  # Puerto de Manzanillo
+"place.refineria-kr.name": { text: "Refinery, Ulsan", hash: "93e57046db24", origin: claude }  # Refinería, Ulsan
+"place.puerto-vancouver.name": { text: "Port of Vancouver", hash: "a6019922e948", origin: claude }  # Puerto de Vancouver
+"place.ontario.name": { text: "Ontario", hash: "eedbe6d96c36", origin: claude }  # Ontario
+"place.tienda-sj.name": { text: "Shop in San José", hash: "e8751fd96967", origin: claude }  # Tienda en San José
+"place.puerto-caldera.name": { text: "Puerto Caldera", hash: "c328ce28a2d5", origin: claude }  # Puerto Caldera
+"source.s-muestra-registros-planta.name": { text: "BRAND1 plant records (sample)", hash: "aab75a3485a9", origin: claude }  # Registros de la planta de BRAND1 (muestra)
+"source.s-muestra-informe-marca.name": { text: "BRAND1 report (sample)", hash: "48e3e680d3e2", origin: claude }  # Informe de BRAND1 (muestra)
+"source.s-muestra-rutas.name": { text: "Usual transport routes (sample)", hash: "c63ff9257351", origin: claude }  # Rutas de transporte habituales (muestra)
+"source.s-muestra-celdas.name": { text: "Typical AA cell composition (sample)", hash: "e879d4aa42be", origin: claude }  # Composición típica de celdas AA (muestra)
+"source.s-muestra-comercio.name": { text: "Trade statistics (sample)", hash: "f30f65759d40", origin: claude }  # Estadísticas de comercio (muestra)
+"source.s-muestra-tienda.name": { text: "SHOP1 sales record (sample)", hash: "5d97aa77a974", origin: claude }  # Registro de venta de SHOP1 (muestra)
+"source.s-muestra-red-kr.name": { text: "South Korea power grid (sample)", hash: "64eb2328fc73", origin: claude }  # Red eléctrica de Corea del Sur (muestra)
+"source.s-muestra-informe-refineria.name": { text: "REFINERY1 report (sample)", hash: "eb5a22fce889", origin: claude }  # Informe de REFINERY1 (muestra)
+"source.s-muestra-acv.name": { text: "Battery life-cycle study (sample)", hash: "05c356e7f46a", origin: claude }  # Estudio de ciclo de vida de baterías (muestra)
+"source.s-muestra-lista-laboral.name": { text: "Labour risk list by country and product (sample)", hash: "dbfb2c87f768", origin: claude }  # Lista de riesgo laboral por país y producto (muestra)
+"measure.borders.label": { text: "Borders crossed", hash: "0b9196f5fcda", origin: claude }  # Fronteras cruzadas
+"measure.certifications.label": { text: "Certifications", hash: "f30b7b6d9bb9", origin: claude }  # Certificaciones
+"measure.chain_known.label": { text: "Share of the chain known", hash: "2f8afd5c44c8", origin: claude }  # Parte de la cadena conocida
+"measure.distance.label": { text: "Distance travelled", hash: "46196d9ab67a", origin: claude }  # Distancia recorrida
+"measure.emissions.label": { text: "Emissions", hash: "2e358ed0065d", origin: claude }  # Emisiones
+"measure.energy.label": { text: "Energy", hash: "34961a7f187b", origin: claude }  # Energía
+"measure.energy_source.label": { text: "Energy source", hash: "1e7292b4df8d", origin: claude }  # Fuente de energía
+"measure.handoffs.label": { text: "Hand-offs", hash: "d2ed6003ba0b", origin: claude }  # Traspasos
+"measure.labour_risk.label": { text: "Labour risk", hash: "e4274e881fd9", origin: claude }  # Riesgo laboral
+"measure.land.label": { text: "Land", hash: "962c1464c2e7", origin: claude }  # Tierra
+"measure.metal_recovered.label": { text: "Metal recovered", hash: "ae29c868dc48", origin: claude }  # Metal recuperado
+"measure.pollution.label": { text: "Pollution", hash: "e9f26060253a", origin: claude }  # Contaminación
+"measure.producer_share.label": { text: "Producer's share of the price", hash: "88655b13c91e", origin: claude }  # Parte del precio para quien produce
+"measure.raw_material.label": { text: "Raw material extracted", hash: "154524fb0b4e", origin: claude }  # Materia prima extraída
+"measure.wastewater_treatment.label": { text: "Wastewater treatment", hash: "e164a05fad1d", origin: claude }  # Tratamiento de aguas residuales
+"measure.water.label": { text: "Water", hash: "b86ac1730441", origin: claude }  # Agua
+"item.bateria-marca-aa.per": { text: "battery", hash: "8351291b00de", origin: claude }  # batería
+
+# cafe-tarrazu-taza
+"node.taza-de-cafe.name": { text: "A cup of Tarrazú coffee", hash: "d1e74b1397ee", origin: claude }  # Taza de café de Tarrazú
+"node.electricidad-ice.name": { text: "Electricity from the national grid", hash: "d3df1f31173f", origin: claude }  # Electricidad de la red nacional
+"node.hidroelectricas.name": { text: "Hydroelectric plants", hash: "b3368f3deeab", origin: claude }  # Plantas hidroeléctricas
+"node.geotermicas.name": { text: "Geothermal plants", hash: "eadb9a507772", origin: claude }  # Plantas geotérmicas
+"node.agua.name": { text: "Municipal water", hash: "a607ef95aa42", origin: claude }  # Agua municipal
+"node.cafe-molido.name": { text: "Ground coffee, [18] g", hash: "f886f9cb49b4", origin: claude }  # Café molido, [18] g
+"node.granos-tostados.name": { text: "Roasted beans", hash: "df3daaeb494e", origin: claude }  # Granos tostados
+"node.cafe-verde.name": { text: "Washed green coffee", hash: "3983ac970bc4", origin: claude }  # Café verde lavado
+"node.cerezas.name": { text: "Coffee cherries", hash: "d53659e8fa36", origin: claude }  # Cerezas de café
+"node.calor-tueste.name": { text: "Roasting heat", hash: "445d781d996d", origin: claude }  # Calor de tueste
+"node.bolsa.name": { text: "Valve bag", hash: "87a09f833fc0", origin: claude }  # Bolsa con válvula
+"node.taza.name": { text: "Ceramic cup", hash: "75d0dfdbbaa5", origin: claude }  # Taza de cerámica
+"step.preparar.inputs.1.note": { text: "From the national grid. Which plants generated it at the time is not recorded.", hash: "87b25e2d381e", origin: claude }  # De la red nacional. Qué plantas la generaron en ese momento no se registra.
+"step.preparar.inputs.2.note": { text: "San José municipal supply. Typical for the city, not measured at this café.", hash: "498814f97671", origin: claude }  # Suministro municipal de San José. Típico de la ciudad, no medido en esta cafetería.
+"step.preparar.inputs.3.note": { text: "[18] g of Tarrazú, traced four levels back to the mill.", hash: "685ff63e7285", origin: claude }  # [18] g de Tarrazú, rastreado cuatro niveles hasta el beneficio.
+"step.preparar.inputs.4.note": { text: "Ceramic, reusable. Country of manufacture estimated from import statistics.", hash: "69675096fd32", origin: claude }  # Cerámica, reutilizable. País de fabricación estimado con estadísticas de importación.
+"step.preparar.title": { text: "A cup of Tarrazú coffee", hash: "d1e74b1397ee", origin: claude }  # Taza de café de Tarrazú
+"step.preparar.summary": { text: "Proven back to the mill. Impacts mostly estimated. The farm is unknown.", hash: "1424f62bfdc7", origin: claude }  # Probado hasta el beneficio. Impactos sobre todo estimados. La finca es desconocida.
+"step.red-ice.title": { text: "National power grid", hash: "02b57d8e32bf", origin: claude }  # Red eléctrica nacional
+"step.red-ice.summary": { text: "The ICE grid mixes several sources. Which plant supplied it at any moment is not recorded.", hash: "da28af74efc0", origin: claude }  # La red del ICE mezcla varias fuentes. Qué planta suministró en cada momento no se registra.
+"step.moler.inputs.2.note": { text: "A little electricity, already counted with the café's.", hash: "08cc338e5da7", origin: claude }  # Poca electricidad, ya contada con la de la cafetería.
+"step.moler.title": { text: "Ground coffee, [18] g", hash: "f886f9cb49b4", origin: claude }  # Café molido, [18] g
+"step.moler.summary": { text: "The roaster names the region and the mill.", hash: "7c9d774e8bc2", origin: claude }  # El tostador nombra la región y el beneficio.
+"step.tostar.inputs.2.note": { text: "Small roasters usually use [fuel]. Not published for this one.", hash: "7756b3231b65", origin: claude }  # Los tostadores pequeños suelen usar [combustible]. No publicado para este.
+"step.tostar.title": { text: "Roasted beans", hash: "df3daaeb494e", origin: claude }  # Granos tostados
+"step.tostar.summary": { text: "Green coffee proven back to a mill. Fuel and bag typical or estimated.", hash: "0f186b74952e", origin: claude }  # Café verde probado hasta un beneficio. Combustible y bolsa típicos o estimados.
+"claim.beneficiar#1.origin.reason": { text: "Which farms grew these cherries is in private records.", hash: "96e00700d4aa", origin: claude }  # Qué fincas cultivaron estas cerezas está en registros privados.
+"claim.beneficiar#1.origin.would_need": { text: "The mill or the cooperative publishing which farms it buys from.", hash: "611fa18474e8", origin: claude }  # Que el beneficio o la cooperativa publique de qué fincas compra.
+"step.beneficiar.title": { text: "Wet mill, Tarrazú", hash: "c15079eb1650", origin: claude }  # Beneficio húmedo, Tarrazú
+"step.beneficiar.summary": { text: "Pulped, washed and dried at [Mill]. Proven.", hash: "1c3610bfab57", origin: claude }  # Despulpado, lavado y secado en [Beneficio]. Probado.
+"claim.step/beneficiar:electricity_source.value.text": { text: "ICE national grid", hash: "cbb8c58a8b7a", origin: claude }  # Red nacional del ICE
+"claim.step/beneficiar:water.per": { text: "kg of green coffee", hash: "b282b582b164", origin: claude }  # kg de café verde
+"claim.step/beneficiar:emissions.per": { text: "kg of green coffee", hash: "b282b582b164", origin: claude }  # kg de café verde
+"claim.step/beneficiar:wastewater_treatment.would_need": { text: "The mill or the regulator publishing it.", hash: "7e9c7efe91e4", origin: claude }  # Que el beneficio o el regulador lo publique.
+"claim.org/org-beneficio:certifications.value.list.0": { text: "[List]", hash: "b3462dbb1fda", origin: claude }  # [Lista]
+"claim.context/cr-cafe:labour_risk.value.text": { text: "[On the list / not on the list]", hash: "0bb88080db2b", origin: claude }  # [En lista / no en lista]
+"step.fincas-los-santos.reason": { text: "Which farm grew these beans is in private, unpublished records.", hash: "e576f43b5683", origin: claude }  # Qué finca cultivó estos granos está en registros privados, no publicados.
+"step.fincas-los-santos.would_need": { text: "The mill publishing its supplying farms.", hash: "91305c688932", origin: claude }  # Que el beneficio publique sus fincas proveedoras.
+"stop.leg:preparar#2/0.activity": { text: "Treated", hash: "22df8253e307", origin: claude }  # Tratada
+"stop.leg:tostar#1/0.activity": { text: "Hulled and graded", hash: "d0215f842503", origin: claude }  # Trillado y clasificado
+"stop.leg:preparar#4/0.activity": { text: "Arrived by sea", hash: "930325e43fe3", origin: claude }  # Llegó por mar
+"claim.item/cafe-tarrazu-taza:deforestation.would_need": { text: "Where the farm is.", hash: "f80af95ea29e", origin: claude }  # La ubicación de la finca.
+"claim.item/cafe-tarrazu-taza:pollution.would_need": { text: "Published wastewater data.", hash: "a2681f637260", origin: claude }  # Datos publicados de aguas residuales.
+"claim.item/cafe-tarrazu-taza:producer_share.would_need": { text: "Published farm-gate prices.", hash: "af70869bbcc8", origin: claude }  # Precios pagados en finca, publicados.
+"place.cafeteria-sj.name": { text: "Café in San José", hash: "8f01ee0f3307", origin: claude }  # Cafetería en San José
+"place.tostador-sj.name": { text: "Roaster in San José", hash: "ce7f9f9bebea", origin: claude }  # Tostador en San José
+"place.beneficio-seco.name": { text: "[Dry mill]", hash: "0b77145bc2f1", origin: claude }  # [Beneficio seco]
+"place.beneficio-tarrazu.name": { text: "Wet mill, Tarrazú", hash: "c15079eb1650", origin: claude }  # Beneficio húmedo, Tarrazú
+"place.zona-los-santos.name": { text: "Los Santos region", hash: "1490ae58ab5b", origin: claude }  # Zona de Los Santos
+"source.s-visita-cafeteria.name": { text: "[Visit to the café, date]", hash: "c4aa8a62a406", origin: claude }  # [Visita a la cafetería, fecha]
+"source.s-ice-generacion.name": { text: "[Annual generation report, ICE]", hash: "830d8f5ac95e", origin: claude }  # [Informe anual de generación, ICE]
+"source.s-aya.name": { text: "[San José water supply, AyA]", hash: "88ae1cf1776d", origin: claude }  # [Suministro de agua de San José, AyA]
+"source.s-receta-tipica.name": { text: "[Brewing guide, SCA]", hash: "5a4b7ec57560", origin: claude }  # [Guía de preparación, SCA]
+"source.s-etiqueta-tostador.name": { text: "[Roaster's label]", hash: "aeeb6457f843", origin: claude }  # [Etiqueta del tostador]
+"source.s-registro-icafe.name": { text: "[Register of mills, ICAFE]", hash: "084d5934b7f4", origin: claude }  # [Registro de beneficios, ICAFE]
+"source.s-merma-tueste.name": { text: "[Reference for weight loss in roasting]", hash: "0557eefc6769", origin: claude }  # [Referencia de pérdida de peso en el tueste]
+"source.s-sitio-beneficio.name": { text: "[Mill's website]", hash: "4654ef6f5955", origin: claude }  # [Sitio web del beneficio]
+"source.s-tostadores-cr.name": { text: "[Small roasters in Costa Rica]", hash: "8152b34d541c", origin: claude }  # [Tostadores pequeños en Costa Rica]
+"source.s-empaques.name": { text: "[Valve bag specification]", hash: "221e76fade61", origin: claude }  # [Especificación de bolsa con válvula]
+"source.s-importaciones.name": { text: "[Ceramic tableware imports by origin]", hash: "469b087e30bb", origin: claude }  # [Importaciones de vajilla de cerámica por origen]
+"source.s-estudio-agua.name": { text: "[Study of wet milling in Costa Rica]", hash: "7fe6895a631a", origin: claude }  # [Estudio de beneficiado húmedo en Costa Rica]
+"source.s-acv.name": { text: "[Life-cycle study, Costa Rican coffee]", hash: "73e3ea851c0b", origin: claude }  # [Estudio de ciclo de vida, café de Costa Rica]
+"source.s-registro-certificador.name": { text: "[Certifier's register]", hash: "9d0333878f34", origin: claude }  # [Registro del certificador]
+"source.s-lista-laboral.name": { text: "List of Goods Produced by Child Labor or Forced Labor, US Department of Labor", hash: "2188e2461ab7", origin: claude }  # List of Goods Produced by Child Labor or Forced Labor, US Department of Labor
+"source.s-rendimientos.name": { text: "[Harvest statistics, ICAFE]", hash: "e11d4ec4edc4", origin: claude }  # [Estadísticas de cosecha, ICAFE]
+"measure.deforestation.label": { text: "Deforestation", hash: "f94de3987780", origin: claude }  # Deforestación
+"measure.electricity_source.label": { text: "Electricity source", hash: "6395cd4b4235", origin: claude }  # Fuente de electricidad
+"measure.grid_renewable_share.label": { text: "Electricity from renewable sources", hash: "339031baf94c", origin: claude }  # Electricidad de fuentes renovables
+"item.cafe-tarrazu-taza.per": { text: "cup", hash: "a619c02c7f5c", origin: claude }  # taza

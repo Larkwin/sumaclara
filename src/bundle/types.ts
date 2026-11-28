@@ -111,7 +111,8 @@ export interface BOrg {
 }
 
 export interface BSource {
-  name: string
+  /** A plain string in bundles compiled before source names were translated. */
+  name: Text | string
   kind: string
   publisher?: string
   url?: string

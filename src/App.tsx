@@ -3,7 +3,7 @@ import type { Tab } from './BottomNav.tsx'
 import type { Bundle, CatalogueEntry } from './bundle/types.ts'
 import { loadBundle, loadCatalogue, loadVersion } from './data/bundles.ts'
 import { Home } from './Home.tsx'
-import { t, type Locale } from './i18n/index.ts'
+import { DEFAULT_LOCALE, t, type Locale } from './i18n/index.ts'
 import { SavedScreen } from './SavedScreen.tsx'
 import { useOnline, useSaves } from './saves/hooks.ts'
 import { saves } from './saves/instance.ts'
@@ -28,7 +28,7 @@ type View =
     }
 
 export default function App() {
-  const [locale, setLocale] = useState<Locale>('es-CR')
+  const [locale, setLocale] = useState<Locale>(DEFAULT_LOCALE)
   const [catalogue, setCatalogue] = useState<CatalogueEntry[] | null>(null)
   const [error, setError] = useState(false)
   const [ready, setReady] = useState(false)

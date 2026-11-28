@@ -2,7 +2,7 @@ import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import type { Bundle, Claim } from '../../src/bundle/types.ts'
 import { check } from './check.ts'
-import { compileItem } from './compile.ts'
+import { compileItem, hash12, type Untranslated } from './compile.ts'
 import { loadDir, loadFromFiles } from './load.ts'
 
 const dataDir = fileURLToPath(new URL('../../data', import.meta.url))
@@ -89,6 +89,16 @@ describe('the real data', () => {
     expect(b.steps['tostar'].rows).not.toContain('context/cr-cafe:labour_risk')
   })
 
+  // English is the default display language, so every item shown in the demo
+  // needs all of its data text in English, or screens mix the two languages.
+  it('has English for every string of every item', () => {
+    for (const id of Object.keys(report.items)) {
+      const missing: Untranslated[] = []
+      compileItem(ds, report.items[id], missing)
+      expect(missing.map((m) => m.key), id).toEqual([])
+    }
+  })
+
   it('compiles to the same hash every time', () => {
     expect(build(ds, 'cafe-tarrazu-taza').hash).toBe(build(ds, 'cafe-tarrazu-taza').hash)
   })
@@ -127,6 +137,8 @@ interface Fixture {
   madeBy?: string
   originInputs?: string
   claims?: string
+  /** data/i18n/en.yaml */
+  en?: string
 }
 
 function fixture(f: Fixture = {}) {
@@ -155,7 +167,7 @@ ${f.originInputs ?? ''}
 claims:
 ${f.claims ?? '  - { on: item/prueba, measure: water, value: { n: 3 }, unit: L, grade: typical, source: s-a }'}
 `
-  return loadFromFiles({ ...registry, 'items/prueba.yaml': item })
+  return loadFromFiles({ ...registry, 'items/prueba.yaml': item, ...(f.en ? { 'i18n/en.yaml': f.en } : {}) })
 }
 
 const messages = (ds: ReturnType<typeof fixture>) => check(ds).errors.map((e) => `${e.file} ${e.path}: ${e.message}`)
@@ -169,6 +181,25 @@ describe('a clean item', () => {
     const b = compileItem(ds, report.items.prueba)
     expect(b.claims[b.routes.materia.distance].value?.n).toBeGreaterThan(0)
     expect(b.claims[b.routes.materia.borders].value).toEqual({ n: 0 })
+  })
+})
+
+describe('English data text', () => {
+  it('uses a translation whose hash matches the Spanish, and lists the rest', () => {
+    const ds = fixture({
+      en: `
+node.producto.name: { text: Product, hash: ${hash12('Producto')} }
+node.materia.name: { text: Raw material, hash: ${hash12('Otra materia')} }
+`,
+    })
+    const missing: Untranslated[] = []
+    const b = compileItem(ds, check(ds).items.prueba, missing)
+    expect(b.title).toEqual({ es: 'Producto', en: 'Product' })
+    expect(b.nodes.materia.name).toEqual({ es: 'Materia' })
+    expect(missing).toContainEqual({ key: 'node.materia.name', es: 'Materia', stale: true })
+    expect(missing).toContainEqual({ key: 'measure.water.label', es: 'Agua', stale: false })
+    expect(missing.some((m) => m.key === 'node.producto.name')).toBe(false)
+    expect(b.translated.en.total - b.translated.en.done).toBe(missing.length)
   })
 })
 

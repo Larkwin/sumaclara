@@ -5,20 +5,20 @@
   <key>CAPACITOR_DEBUG</key>
 	<string>$(CAPACITOR_DEBUG)</string>
 	<key>CFBundleDevelopmentRegion</key>
-	<string>es</string>
+	<string>en</string>
 	<key>CFBundleLocalizations</key>
 	<array>
-		<string>es</string>
 		<string>en</string>
+		<string>es</string>
 	</array>
 	<key>CFBundleDisplayName</key>
         <string>Trace</string>
 	<key>NSCameraUsageDescription</key>
-	<string>Trace usa la cámara para reconocer el producto que usted fotografía.</string>
+	<string>Trace uses the camera to recognise the product you photograph.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Trace abre sus fotos para reconocer un producto a partir de una imagen.</string>
+	<string>Trace opens your photos to recognise a product from a picture.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
-	<string>Trace puede guardar en sus fotos la tarjeta de un rastreo.</string>
+	<string>Trace can save a trace's card to your photos.</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>

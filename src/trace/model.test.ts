@@ -6,7 +6,7 @@ import { check } from '../../tools/lib/check.ts'
 import { compileItem } from '../../tools/lib/compile.ts'
 import { loadDir } from '../../tools/lib/load.ts'
 import type { Bundle, Claim } from '../bundle/types.ts'
-import { formatValue } from './format.ts'
+import { formatValue, sourceLine } from './format.ts'
 import { depthFor, groupsFor, levelFor, stopsFor } from './model.ts'
 import { peekFor } from './peek.ts'
 
@@ -61,7 +61,7 @@ describe('one view model for every item', () => {
     expect(stops[1].name).toBe('Ontario')
     // The segment out of an unknown place is cut.
     expect(stops[1].arrive).toBe('cut')
-    expect(stops.at(-1)?.name).toBe('Tienda en San José')
+    expect(stops.at(-1)?.name).toBe('Shop in San José')
   })
 })
 
@@ -97,12 +97,26 @@ describe('the peek card', () => {
     const peek = peekFor(battery, level, { kind: 'part', n: 1 }, 'metales-catodo', 'en')
     expect(peek?.grade).toBe('disclosed')
     expect(peek?.opens).toBe('metales-catodo')
-    expect(peek?.lines.some((l) => l.startsWith('Origin: Company says · Informe de BRAND1 (muestra)'))).toBe(true)
+    expect(peek?.lines.some((l) => l.startsWith('Origin: Company says · BRAND1 report (sample)'))).toBe(true)
   })
 
   it('explains how a calculated figure was worked out', () => {
     const level = levelFor(battery, battery.root, 'en')
     const peek = peekFor(battery, level, { kind: 'row', id: 'route/metales-catodo:distance' }, 'metales-catodo', 'en')
     expect(peek?.lines.join(' ')).toContain('shortest distance between stops')
+  })
+})
+
+describe('source names', () => {
+  const claim = { grade: 'disclosed', src: 's-muestra-informe-marca' } as Claim
+
+  it('are shown in the screen language', () => {
+    expect(sourceLine(battery, claim, 'en')).toBe('BRAND1 report (sample)')
+    expect(sourceLine(battery, claim, 'es-CR')).toBe('Informe de BRAND1 (muestra)')
+  })
+
+  it('still read from a trace saved before they were translated', () => {
+    const old = { ...battery, sources: { 's-muestra-informe-marca': { ...battery.sources['s-muestra-informe-marca'], name: 'Informe de BRAND1 (muestra)' } } } as unknown as Bundle
+    expect(sourceLine(old, claim, 'en')).toBe('Informe de BRAND1 (muestra)')
   })
 })

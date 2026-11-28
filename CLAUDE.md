@@ -10,10 +10,11 @@ Read `STATUS.md` for where the build stands, what hasn't been verified, and what
 
 - **One trace screen renders any item from data.** No screens or components special-cased for a product.
 - **No scores, ratings or verdicts.** No red, amber or green. Grades are never shown by colour.
-- **Grades are stored as five values:** `documented`, `disclosed`, `typical`, `modelled`, `unknown`. Screens show words (Probado, La empresa dice, Típico, Estimación, Desconocido). Drawings and maps show three line styles: solid for documented, dashed for the middle three, a cut for unknown.
+- **Grades are stored as five values:** `documented`, `disclosed`, `typical`, `modelled`, `unknown`. Screens show words: Proven, Company says, Typical, Estimate, Unknown (in Spanish: Probado, La empresa dice, Típico, Estimación, Desconocido). Drawings and maps show three line styles: solid for documented, dashed for the middle three, a cut for unknown.
 - **Unknown is a result.** Write it out where the value would be; never blank, never zero.
 - **The accent colour (`--accent`, #FFC94D) means "tappable" and nothing else.**
-- **Spanish is the source language.** Every screen string goes in `src/i18n/es-CR.json` first, then `en.json`. Leave about 25% extra room for Spanish.
+- **English is the default display language; Spanish is the source language.** The app opens in English because the demo audience reads English (decided 28 November 2026); Spanish is one tap away. Every screen string goes in `src/i18n/es-CR.json` first, then `en.json`. Data is written in Spanish, and every data string needs English in `data/i18n/en.yaml` (`npm run data:strings` lists gaps; a published item without full English fails the build). Leave about 25% extra room for Spanish.
+- **Models are for photo matching only.** No generated drawings (the current drawings stay) and no machine translation job.
 - **Samples are always stamped** and use invented companies only (BRAND1, BRAND2, BRAND3, REFINERY1, PROCESSOR1).
 - **Saved traces open offline.** Fonts are bundled; nothing on the trace screen may need the network.
 
@@ -21,6 +22,7 @@ Read `STATUS.md` for where the build stands, what hasn't been verified, and what
 
 - `npm run dev`: compile data, then the web dev server
 - `npm run data:check`: check `data/` and list missing fields per item
+- `npm run data:strings`: list data text with no current English, as a stub for `data/i18n/en.yaml`
 - `npm run data`: check, then write bundles to `public/bundles/`
 - `npm run check`: lint, tests, build
 - `npm run e2e`: the judge's path in a browser (builds with the stand-in sync server)

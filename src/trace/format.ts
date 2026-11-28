@@ -52,7 +52,8 @@ export function sourceLine(bundle: Bundle, claim: Claim, locale: Locale): string
   if (!claim.src) return claim.grade === 'unknown' ? '' : t(locale, 'value.notRecorded')
   const s = bundle.sources[claim.src]
   if (!s) return ''
-  return s.published ? `${s.name} · ${s.published}` : s.name
+  const name = typeof s.name === 'string' ? s.name : pick(s.name, locale)
+  return s.published ? `${name} · ${s.published}` : name
 }
 
 export function placeName(bundle: Bundle, placeId: string | undefined, locale: Locale): string {
