@@ -3,6 +3,7 @@
 //   https://<site>/            the web build, from a private S3 bucket through CloudFront
 //   https://<site>/t/<id>      share links: any path without a file extension serves the app
 //   https://<site>/about       the one-page site (site/index.html in the build)
+//   https://<site>/privacy     its privacy policy (site/privacy.html)
 //   https://<site>/api/*       the API: saves (API Gateway → Lambda → DynamoDB), and
 //                              photo matching (API Gateway → Lambda → Claude)
 //
@@ -51,9 +52,9 @@ export interface TraceStackProps extends StackProps {
 }
 
 // Files that change in place with every build: uploaded uncached, after the rest,
-// and invalidated on each deploy. The app, the one-page site, the catalogue of
-// traces, and the product list photos are matched against.
-const ENTRY_POINTS = ['index.html', 'site/index.html', 'bundles/index.json', 'bundles/match.json']
+// and invalidated on each deploy. The app, the one-page site and its privacy
+// page, the catalogue of traces, and the product list photos are matched against.
+const ENTRY_POINTS = ['index.html', 'site/index.html', 'site/privacy.html', 'bundles/index.json', 'bundles/match.json']
 
 // The origins Capacitor serves the native apps from.
 const NATIVE_ORIGINS = ['capacitor://localhost', 'https://localhost']

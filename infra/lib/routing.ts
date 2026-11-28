@@ -9,6 +9,7 @@
 //
 // Every host, including the *.cloudfront.net address the first phone builds use:
 //   /about                    the one-page site
+//   /privacy                  its privacy policy (linked from the app and the stores)
 //   /app                      where the site's buttons point: app.<domain>/ from the
 //                             site's own host, / everywhere else
 //   a path with no extension  the app (/, /t/<id>)
@@ -52,6 +53,10 @@ function handler(event) {
   if (uri === '/app' || uri === '/app/') return redirect(site ? 'https://' + APP + '/' : '/', 302);
   if (uri === '/about' || uri === '/about/') {
     request.uri = '/site/index.html';
+    return request;
+  }
+  if (uri === '/privacy' || uri === '/privacy/') {
+    request.uri = '/site/privacy.html';
     return request;
   }
 

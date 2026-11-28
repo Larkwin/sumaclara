@@ -28,6 +28,28 @@ The same as the app's: the accent (`#FFC94D`) marks tappable things only; grades
 
 Every outside figure links to the page it came from, next to the figure, and again in the numbered Sources section. To add one: open the source itself (not a search result or a news story about it, unless that is the only source), copy the figure and its year exactly, link it beside the figure, and add it to Sources. Say when a figure is provisional or computed from a table. A figure that changes every year carries its year.
 
+## The privacy page
+
+`privacy.html` is the privacy policy, served at `/privacy` on every host. The App Store and Google Play link to it, and so do the app's home screen and the site's footer. It is in both languages, like the rest of the site (`pv.*` keys), and names Larkwin as the controller, with ian@larkwin.co as the contact.
+
+### What the policy rests on
+
+Each statement in it is true because of something in the code. Change the policy in the same commit as anything that changes one of these.
+
+| The policy says | Because of |
+| --- | --- |
+| Nothing is stored on the device until you save | `src/saves/saves.ts` makes the device ID at the first send, not at load (tested in `saves.test.ts` and `e2e/privacy.spec.ts`) |
+| A save sends a random code, which trace, where in it, and when | `src/saves/sync.ts` (`SavePayload`) and `infra/lambda/sync.ts` (`receivedAt`); share links never return the device ID |
+| Saves are kept while the service runs; backups for 35 days | The DynamoDB table keeps point-in-time recovery (35 days) and is retained (`infra/lib/trace-stack.ts`); there is no deletion route, so deletion is by email |
+| The photo is shrunk, its metadata removed, and only it is sent | `shrink()` in `src/ask/photo.ts` redraws it on a canvas (no EXIF) and `matchPhoto()` sends `{ image }` only |
+| We don't store or log the photo; logs keep the product, model and time for 30 days | `infra/lambda/match.ts` logs `{ model, ms, productId, categoryId, failures }`; both log groups keep one month |
+| Anthropic deletes within 30 days; not used for training; SCCs | Anthropic's Privacy Center, Commercial Terms and DPA, read on 28 November 2026 |
+| On Bedrock, AWS may keep it up to 30 days for abuse detection; not shared with Anthropic | Bedrock's data protection and retention pages and the AWS Service Terms, read on 28 November 2026 |
+| No access logs | No CloudFront standard logging and no API Gateway access logs in the stack |
+| No cookies; the site's only storage is `sumaclara-language`, when tapped | `site/lang.ts` (`STORE_KEY`; tested against the policy's text in `site.test.ts`); no analytics, embeds or third-party requests; fonts and maps are bundled |
+
+If analytics, an embed, a third-party font or anything else that stores or sends data is ever added, it needs consent first, and the policy has to change with it.
+
 ## Tests
 
 `site/site.test.ts` checks both languages have the same keys and no empty strings, every key the page uses exists, nothing is unused, and the grade words match the app. `e2e/site.spec.ts` loads `/about` in a browser: English with and without JavaScript, the route from the data, the switch to Spanish, a 320 px screen, Open reaching the app, and every figure linked to a source (with the Spanish edition in Spanish).

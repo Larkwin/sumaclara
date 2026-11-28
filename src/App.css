@@ -378,3 +378,23 @@
   border-radius: 2px;
   object-fit: cover;
 }
+
+/* Said where the photo is taken: what happens to it. */
+.ask-note {
+  margin: -8px 0 0;
+  font-size: 14px;
+  color: var(--ink-3);
+}
+
+/* The privacy policy, reachable from inside the app as the stores require. */
+.home-legal {
+  margin: 8px 0 0;
+  font-size: 14px;
+}
+
+.home-legal a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--accent);
+}
