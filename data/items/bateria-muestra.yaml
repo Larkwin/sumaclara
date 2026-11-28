@@ -56,7 +56,7 @@ steps:
       - n: 3
         node: electrolito
         contains: { grade: typical, source: s-muestra-celdas }
-        origin:   { grade: modelled, source: s-muestra-comercio }
+        origin:   { grade: modelled, place: CN, source: s-muestra-comercio }
         note: Una sal de litio en solvente. Origen estimado con estadísticas de comercio.
       - n: 4
         node: carcasa
@@ -86,7 +86,7 @@ steps:
       - n: 3
         node: lamina
         contains: { grade: typical, source: s-muestra-celdas }
-        origin:   { grade: typical, source: s-muestra-celdas }
+        origin:   { grade: typical, place: KR, source: s-muestra-celdas }
         note: La lámina fina sobre la que se aplican los metales.
 
   refinar:                         # level 3: the refinery
@@ -125,17 +125,18 @@ steps:
     would_need: Que el procesador publique sus proveedores.
 
 claims:
+  # Invented figures for the demo. The sample stamp and the "(muestra)" sources label them.
   - { on: step/refinar, measure: energy_source, value: { text: Red eléctrica de Corea del Sur }, grade: typical, source: s-muestra-red-kr }
-  - { on: step/refinar, measure: metal_recovered, value: { n: "[##]" }, unit: "%", grade: disclosed, source: s-muestra-informe-refineria }
-  - { on: step/refinar, measure: emissions, per: kg, value: { n: "[##]" }, unit: g CO2e, grade: modelled, source: s-muestra-acv }
+  - { on: step/refinar, measure: metal_recovered, value: { n: 92 }, unit: "%", grade: disclosed, source: s-muestra-informe-refineria }
+  - { on: step/refinar, measure: emissions, per: kg, value: { n: 8500 }, unit: g CO2e, grade: modelled, source: s-muestra-acv }
   - { on: step/refinar, measure: wastewater_treatment, value: null, grade: unknown, would_need: Que la refinería lo publique. }
-  - { on: org/org-refineria, measure: certifications, value: { list: ["[Lista]"] }, grade: disclosed, source: s-muestra-informe-refineria }
-  - { on: context/kr-cobalto, measure: labour_risk, value: { text: "[En lista / no en lista]" }, grade: typical, source: s-muestra-lista-laboral }
-  - { on: item/bateria-marca-aa, measure: emissions, value: { n: "[##]" }, unit: g CO2e, grade: modelled, source: s-muestra-acv }
-  - { on: item/bateria-marca-aa, measure: energy, value: { n: "[##]" }, unit: Wh, grade: modelled, source: s-muestra-acv }
-  - { on: item/bateria-marca-aa, measure: raw_material, value: { n: "[##]" }, unit: g, grade: modelled, source: s-muestra-acv }
-  - { on: item/bateria-marca-aa, measure: water, value: { n: "[##]" }, unit: L, grade: typical, source: s-muestra-acv }
+  - { on: org/org-refineria, measure: certifications, value: { list: [ISO 14001] }, grade: disclosed, source: s-muestra-informe-refineria }
+  - { on: context/kr-cobalto, measure: labour_risk, value: { text: No figura en la lista }, grade: typical, source: s-muestra-lista-laboral }
+  - { on: item/bateria-marca-aa, measure: emissions, value: { n: 310 }, unit: g CO2e, grade: modelled, source: s-muestra-acv }
+  - { on: item/bateria-marca-aa, measure: energy, value: { n: 1200 }, unit: Wh, grade: modelled, source: s-muestra-acv }
+  - { on: item/bateria-marca-aa, measure: raw_material, value: { n: 450 }, unit: g, grade: modelled, source: s-muestra-acv }
+  - { on: item/bateria-marca-aa, measure: water, value: { n: 12 }, unit: L, grade: typical, source: s-muestra-acv }
   - { on: item/bateria-marca-aa, measure: land, value: null, grade: unknown, would_need: La ubicación de las minas. }
   - { on: item/bateria-marca-aa, measure: pollution, value: null, grade: unknown, would_need: Datos publicados de las minas y la refinería. }
-  - { on: org/org-marca, measure: certifications, value: { list: ["[Lista]"] }, grade: disclosed, source: s-muestra-informe-marca }
+  - { on: org/org-marca, measure: certifications, value: { list: [ISO 9001] }, grade: disclosed, source: s-muestra-informe-marca }
   - { on: item/bateria-marca-aa, measure: producer_share, value: null, grade: unknown, would_need: "Precios pagados a las minas, publicados." }

@@ -1,0 +1,236 @@
+// One trace screen for every item. Three bands that don't scroll: the top
+// (back, title, sample stamp, how to read, save, depth), the stage (set by the
+// lens) and the bottom (summary or peek card, then the lens bar).
+import { useEffect, useState } from 'react'
+import type { Bundle } from '../bundle/types.ts'
+import { gradeWord, t, tf, type Locale } from '../i18n/index.ts'
+import { Journey } from './Journey.tsx'
+import { MadeOf } from './MadeOf.tsx'
+import { depthFor, levelFor, routeSummary, tookSummary, type Lens } from './model.ts'
+import { peekFor, type Selection } from './peek.ts'
+import { Took } from './Took.tsx'
+import { TrailEnd } from './TrailEnd.tsx'
+import './trace.css'
+
+const LENS_ICONS: Record<Lens, string> = {
+  made: 'M4 3h12M6 8h8M4 13h12M7 17h6',
+  journey: 'M3 17L8 9l4 4 5-9',
+  took: 'M4 17V9M10 17V4M16 17v-5',
+}
+
+export function TraceScreen({ bundle, locale, onExit }: { bundle: Bundle; locale: Locale; onExit: () => void }) {
+  const [path, setPath] = useState<string[]>([bundle.root])
+  const [lens, setLens] = useState<Lens>('made')
+  const [sel, setSel] = useState<Selection | null>(null)
+  const [group, setGroup] = useState(0)
+  const firstRoute = Object.keys(bundle.routes)[0]
+  const principalRoute =
+    bundle.steps[bundle.nodes[bundle.root].step ?? '']?.inputs.find((i) => i.principal)?.node ?? firstRoute
+  const [route, setRoute] = useState<string>(principalRoute)
+  const [toast, setToast] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (!toast) return
+    const id = setTimeout(() => setToast(null), 2600)
+    return () => clearTimeout(id)
+  }, [toast])
+
+  const node = path.at(-1)!
+  const level = levelFor(bundle, node, locale)
+  const depth = depthFor(bundle, path, locale)
+  const peek = sel ? peekFor(bundle, level, sel, route, locale) : null
+
+  const open = (target: string) => {
+    setPath((p) => [...p, target])
+    setSel(null)
+    setGroup(0)
+  }
+  const goTo = (i: number) => {
+    setPath((p) => p.slice(0, i + 1))
+    setSel(null)
+    setGroup(0)
+  }
+  const back = () => (path.length > 1 ? goTo(path.length - 2) : onExit())
+  const pickLens = (l: Lens) => {
+    setLens(l)
+    setSel(null)
+  }
+
+  const info =
+    lens === 'journey'
+      ? { line: routeSummary(bundle, route, locale), hint: t(locale, 'hint.journey') }
+      : lens === 'took'
+        ? { line: tookSummary(bundle, level.rows, locale), hint: t(locale, 'hint.took') }
+        : { line: level.summary || level.title, hint: level.parts.length ? t(locale, 'hint.made') : '' }
+
+  const visitedTo = depth.findIndex((d) => d.state === 'current')
+
+  return (
+    <div className="screen trace">
+      <header className="topbar">
+        <button type="button" className="icon-btn" aria-label={t(locale, 'trace.back')} onClick={back}>
+          <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
+            <path d="M13 3L6 10l7 7" fill="none" stroke="currentColor" strokeWidth="1.8" />
+          </svg>
+        </button>
+        <h1>{level.title}</h1>
+        {bundle.sample && (
+          <span className="stamp-sm" title={t(locale, 'sample.stamp')}>
+            {t(locale, 'sample.short')}
+          </span>
+        )}
+        <button
+          type="button"
+          className="icon-btn tap"
+          aria-label={t(locale, 'trace.howToRead')}
+          onClick={() => setToast(t(locale, 'trace.soonGuide'))}
+        >
+          <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true">
+            <circle cx="11" cy="11" r="9" fill="none" stroke="currentColor" strokeWidth="1.6" />
+            <path d="M8.6 8.6a2.5 2.5 0 1 1 3.4 2.3c-.7.3-1 .8-1 1.5v.6" fill="none" stroke="currentColor" strokeWidth="1.6" />
+            <circle cx="11" cy="15.6" r="1" fill="currentColor" />
+          </svg>
+        </button>
+        <button
+          type="button"
+          className="icon-btn tap"
+          aria-label={t(locale, 'trace.save')}
+          onClick={() => setToast(t(locale, 'trace.soonSave'))}
+        >
+          <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
+            <path d="M5 2h10v16l-5-4-5 4z" fill="none" stroke="currentColor" strokeWidth="1.6" />
+          </svg>
+        </button>
+      </header>
+
+      <nav className="depth" aria-label={t(locale, 'trace.depth')}>
+        <span className="depth-rule" style={{ width: `${(depth.length - 1) * 44}px` }} />
+        {depth.map((d, i) => (
+          <button
+            key={d.node}
+            type="button"
+            className={`depth-dot ${d.state}${d.last ? ' last' : ''}`}
+            aria-current={d.state === 'current' ? 'step' : undefined}
+            aria-label={
+              d.state === 'visited'
+                ? tf(locale, 'trace.goUp', { name: d.label })
+                : d.state === 'current'
+                  ? tf(locale, 'trace.current', { name: d.label })
+                  : d.label
+            }
+            disabled={d.state === 'ahead'}
+            onClick={() => i < visitedTo && goTo(i)}
+          >
+            <span />
+          </button>
+        ))}
+      </nav>
+
+      <main className="stage">
+        <div className="stage-box">
+          {level.isEnd ? (
+            <TrailEnd
+              level={level}
+              locale={locale}
+              from={path.length > 1 ? levelFor(bundle, path.at(-2)!, locale).title : ''}
+            />
+          ) : lens === 'made' ? (
+            <MadeOf
+              key={node}
+              bundle={bundle}
+              level={level}
+              locale={locale}
+              selected={sel?.kind === 'part' ? sel.n : undefined}
+              onPick={(n) => setSel(sel?.kind === 'part' && sel.n === n ? null : { kind: 'part', n })}
+            />
+          ) : lens === 'journey' ? (
+            <Journey
+              bundle={bundle}
+              locale={locale}
+              route={route}
+              onRoute={(r) => {
+                setRoute(r)
+                setSel(null)
+              }}
+              selected={sel?.kind === 'stop' ? sel.i : undefined}
+              onPick={(i) => setSel(sel?.kind === 'stop' && sel.i === i ? null : { kind: 'stop', i })}
+            />
+          ) : (
+            <Took
+              bundle={bundle}
+              locale={locale}
+              rows={level.rows}
+              group={group}
+              onGroup={(g) => {
+                setGroup(g)
+                setSel(null)
+              }}
+              selected={sel?.kind === 'row' ? sel.id : undefined}
+              onPick={(id) => setSel(sel?.kind === 'row' && sel.id === id ? null : { kind: 'row', id })}
+            />
+          )}
+        </div>
+      </main>
+
+      <section className="info" aria-live="polite">
+        {level.isEnd ? (
+          <div className="end-actions">
+            <button type="button" className="btn-secondary" onClick={() => setToast(t(locale, 'trace.soonProducer'))}>
+              {t(locale, 'end.addRecord')}
+            </button>
+            <button type="button" className="btn-primary" onClick={() => setToast(t(locale, 'trace.soonSave'))}>
+              {t(locale, 'trace.save')}
+            </button>
+          </div>
+        ) : peek ? (
+          <div className="peek">
+            <div className="peek-head">
+              <span className="peek-title">{peek.title}</span>
+              <span className="word">{gradeWord(locale, peek.grade)}</span>
+            </div>
+            {peek.value && <span className="peek-value">{peek.value}</span>}
+            {peek.lines.map((line, i) => (
+              <p key={i} className="peek-line">
+                {line}
+              </p>
+            ))}
+            <div className="peek-actions">
+              <button type="button" className="btn-ghost" onClick={() => setSel(null)}>
+                {t(locale, 'peek.close')}
+              </button>
+              {peek.opens && (
+                <button type="button" className="btn-primary" onClick={() => open(peek.opens!)}>
+                  {t(locale, 'peek.lookInside')}
+                </button>
+              )}
+            </div>
+          </div>
+        ) : (
+          <div className="summary">
+            <span className="info-line">{info.line}</span>
+            {info.hint && <span className="hint">{info.hint}</span>}
+          </div>
+        )}
+      </section>
+
+      {!level.isEnd && (
+        <nav className="lensbar" role="tablist" aria-label={t(locale, 'trace.lenses')}>
+          {(['made', 'journey', 'took'] as const).map((l) => (
+            <button key={l} type="button" role="tab" aria-selected={lens === l} onClick={() => pickLens(l)}>
+              <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
+                <path d={LENS_ICONS[l]} fill="none" stroke="currentColor" strokeWidth="1.6" />
+              </svg>
+              {t(locale, `lens.${l}`)}
+            </button>
+          ))}
+        </nav>
+      )}
+
+      {toast && (
+        <div className="toast" role="status">
+          {toast}
+        </div>
+      )}
+    </div>
+  )
+}

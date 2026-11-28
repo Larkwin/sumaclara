@@ -1,0 +1,626 @@
+/* The trace screen: three bands that don't scroll. Sizes follow the prototype. */
+
+.screen {
+  height: 100dvh;
+  max-width: 430px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: hidden;
+}
+
+.topbar {
+  padding: calc(env(safe-area-inset-top) + 8px) 8px 0;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex: none;
+}
+
+.topbar h1 {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 21px;
+  line-height: 1.2;
+  /* Two lines before cutting: Spanish names run long. */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+}
+
+.icon-btn {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.icon-btn.tap {
+  color: var(--accent);
+}
+
+.stamp-sm {
+  flex: none;
+  padding: 3px 7px;
+  border: 1.5px solid var(--ink);
+  border-radius: 2px;
+  background: repeating-linear-gradient(135deg, var(--card) 0 4px, var(--rule) 4px 5px);
+  font-size: 13px;
+}
+
+/* Depth: one dot per level; the last one ahead is dashed, where the record stops. */
+.depth {
+  height: 28px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  padding-left: 44px;
+  position: relative;
+}
+
+.depth-rule {
+  position: absolute;
+  left: 66px;
+  top: 13px;
+  border-top: 1.5px solid var(--rule);
+}
+
+.depth-dot {
+  position: relative;
+  width: 44px;
+  height: 28px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.depth-dot:disabled {
+  cursor: default;
+}
+
+.depth-dot span {
+  display: block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  box-sizing: border-box;
+  background: var(--bg);
+  border: 1.5px solid var(--ink-3);
+}
+
+.depth-dot.visited span {
+  background: var(--ink);
+  border: 0;
+}
+
+.depth-dot.current span {
+  width: 14px;
+  height: 14px;
+  background: var(--accent);
+  border: 0;
+  box-shadow: 0 0 0 3px var(--bg);
+}
+
+.depth-dot.last span {
+  border-style: dashed;
+}
+
+/* Stage: a 390 x 480 drawing area that scales down on short screens. */
+.stage {
+  flex: none;
+  display: flex;
+  justify-content: center;
+}
+
+.stage-box {
+  position: relative;
+  width: min(100%, calc(56dvh * 390 / 480));
+  aspect-ratio: 390 / 480;
+}
+
+.stage-made,
+.stage-end,
+.stage-journey,
+.stage-took,
+.stage-empty {
+  position: absolute;
+  inset: 0;
+}
+
+.stage-made svg,
+.stage-end svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* Line art, coloured only by the theme. */
+.drw .l {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.drw .f {
+  fill: var(--card);
+  stroke: var(--ink);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.drw .d {
+  fill: var(--ink);
+}
+
+.drw .c {
+  fill: none;
+  stroke: var(--faint);
+  stroke-width: 1;
+  stroke-dasharray: 14 4 2 4;
+}
+
+.drw .dashed {
+  stroke-dasharray: 4 3;
+}
+
+/* Grades in drawings: solid proven, dashed not proven, a cut for unknown. */
+.leader {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+
+.leader.dashed {
+  stroke-dasharray: 5 5;
+}
+
+.leader.break {
+  stroke-width: 3;
+}
+
+.drw .faint path {
+  fill: none;
+  stroke: var(--faint);
+  stroke-width: 1.4;
+  stroke-dasharray: 4 5;
+}
+
+.svg-label {
+  fill: var(--ink-2);
+  font-family: var(--font-text);
+  font-size: 14px;
+}
+
+.part-label {
+  position: absolute;
+  min-height: 40px;
+  max-width: calc(49.7% - 8px);
+  padding: 4px 12px;
+  display: flex;
+  align-items: center;
+  font-size: 15px;
+  line-height: 1.15;
+  text-align: left;
+  background: var(--card);
+  color: var(--ink);
+  border: 1px solid var(--ink);
+  border-radius: 20px;
+  cursor: pointer;
+  transform: translateY(calc(20px - 50%));
+}
+
+.part-label[aria-pressed='true'],
+.chip[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--on-accent);
+  border-color: var(--accent);
+}
+
+.not-to-scale {
+  position: absolute;
+  left: 12px;
+  bottom: 4px;
+  margin: 0;
+  font-size: 13px;
+  color: var(--ink-3);
+}
+
+/* Journey */
+.stage-journey {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 4px 12px 0;
+  overflow: hidden;
+}
+
+.chips {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  flex: none;
+  padding-bottom: 4px;
+}
+
+.chip {
+  height: 40px;
+  padding: 0 14px;
+  flex: none;
+  border: 1px solid var(--ink);
+  border-radius: 20px;
+  background: none;
+  color: var(--ink);
+  white-space: nowrap;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.round-trip {
+  margin: 0;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+.stops {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  flex: 1;
+}
+
+.stop {
+  width: 100%;
+  min-height: 56px;
+  display: grid;
+  grid-template-columns: 32px 1fr auto;
+  align-items: center;
+  gap: 8px;
+  padding: 0 4px;
+  background: none;
+  border: 0;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+}
+
+.stop[aria-pressed='true'] {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.stop-rail {
+  width: 32px;
+  height: 56px;
+}
+
+.stop-name {
+  display: block;
+  font-size: 15px;
+  line-height: 1.25;
+}
+
+.stop-detail {
+  display: block;
+  font-size: 13px;
+  line-height: 1.3;
+  color: var(--ink-3);
+}
+
+/* What it took */
+.stage-took {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 4px 16px 0;
+  overflow: hidden;
+}
+
+.segmented {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  flex: none;
+  border: 1px solid var(--ink);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.segmented button {
+  height: 42px;
+  background: none;
+  border: 0;
+  color: var(--ink);
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.segmented button + button {
+  border-left: 1px solid var(--ink);
+}
+
+.segmented button[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  overflow-y: auto;
+  align-content: start;
+  padding-bottom: 8px;
+}
+
+.tile {
+  min-height: 96px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  text-align: left;
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.tile[aria-pressed='true'] {
+  border: 2px solid var(--accent);
+  padding: 11px;
+}
+
+.tile-label {
+  font-size: 14px;
+  line-height: 1.3;
+  color: var(--ink-2);
+}
+
+.tile-value {
+  font-size: 21px;
+  line-height: 1.15;
+}
+
+.stage-empty {
+  margin: 0;
+  padding: 24px;
+  color: var(--ink-2);
+}
+
+/* Trail's end */
+.end-text {
+  padding: 0 24px;
+}
+
+.end-text h2 {
+  margin: 0 0 10px;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 28px;
+  line-height: 1.15;
+}
+
+.end-text p {
+  margin: 0 0 8px;
+  font-size: 15px;
+  color: var(--ink-2);
+}
+
+.end-text .small {
+  font-size: 13px;
+  color: var(--ink-3);
+}
+
+/* Bottom band */
+.info {
+  flex: 1;
+  min-height: 0;
+  padding: 12px 20px 8px;
+  border-top: 1px solid var(--rule);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  overflow-y: auto;
+}
+
+.summary,
+.peek {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.info-line {
+  font-family: var(--font-display);
+  font-size: 18px;
+  line-height: 1.35;
+}
+
+.hint {
+  font-size: 13px;
+  color: var(--ink-3);
+}
+
+.peek-head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.peek-title {
+  flex: 1;
+  font-family: var(--font-display);
+  font-size: 20px;
+  line-height: 1.2;
+}
+
+.peek-value {
+  font-size: 21px;
+}
+
+.peek-line {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--ink-2);
+}
+
+.peek-actions,
+.end-actions {
+  display: flex;
+  gap: 10px;
+  padding-top: 4px;
+}
+
+.word {
+  font-size: 13px;
+  letter-spacing: 0.02em;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.btn-primary {
+  flex: 1;
+  height: 46px;
+  background: var(--accent);
+  color: var(--on-accent);
+  border: 0;
+  border-radius: 2px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-secondary {
+  flex: 1;
+  min-height: 46px;
+  padding: 0 12px;
+  background: none;
+  color: var(--accent);
+  border: 2px solid var(--accent);
+  border-radius: 2px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-ghost {
+  height: 46px;
+  padding: 0 12px;
+  background: none;
+  border: 0;
+  color: var(--ink-2);
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.lensbar {
+  flex: none;
+  height: calc(64px + env(safe-area-inset-bottom));
+  padding-bottom: env(safe-area-inset-bottom);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-top: 1px solid var(--ink);
+  background: var(--card);
+}
+
+.lensbar button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  background: none;
+  border: 0;
+  color: var(--ink-3);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.lensbar button[aria-selected='true'] {
+  color: var(--accent);
+  font-weight: 600;
+  box-shadow: inset 0 3px 0 var(--accent);
+}
+
+.toast {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: calc(80px + env(safe-area-inset-bottom));
+  padding: 12px 14px;
+  background: var(--ink);
+  color: var(--bg);
+  border-radius: 2px;
+  font-size: 14px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Entry motion: parts explode apart, labels follow. Off under reduced motion. */
+.ex {
+  animation: explode 700ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.late {
+  animation: fade-in 400ms 550ms both;
+}
+
+.draw {
+  animation: draw-line 700ms 100ms both;
+}
+
+@keyframes explode {
+  from {
+    transform: translateY(var(--dy));
+    opacity: 0.2;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes draw-line {
+  from {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+  }
+}

@@ -129,6 +129,8 @@ export interface BMeasure {
 export interface Stop {
   /** The steps or legs merged into this stop, in order. */
   refs: string[]
+  /** What happened at a stop on the way, such as "Shipped". Steps use their title. */
+  activity?: Text
   place?: string
   grade: Grade
   /** How it travelled to this stop. */

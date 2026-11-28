@@ -1,42 +1,46 @@
-import { useState } from 'react'
-import { Capacitor } from '@capacitor/core'
-import { GRADES, gradeWord, t, type Locale } from './i18n'
+import { useCallback, useEffect, useState } from 'react'
+import type { Bundle, CatalogueEntry } from './bundle/types.ts'
+import { loadBundle, loadCatalogue } from './data/bundles.ts'
+import { Home } from './Home.tsx'
+import type { Locale } from './i18n/index.ts'
+import { TraceScreen } from './trace/TraceScreen.tsx'
 import './App.css'
 
-// Placeholder shell: proves the theme, bundled fonts, Spanish-first strings
-// and the native bridge work on every platform. The real screens replace it.
 export default function App() {
   const [locale, setLocale] = useState<Locale>('es-CR')
-  const other: Locale = locale === 'es-CR' ? 'en' : 'es-CR'
+  const [catalogue, setCatalogue] = useState<CatalogueEntry[] | null>(null)
+  const [error, setError] = useState(false)
+  const [open, setOpen] = useState<Bundle | null>(null)
+
+  const load = useCallback(() => {
+    loadCatalogue()
+      .then(setCatalogue)
+      .catch(() => setError(true))
+  }, [])
+
+  useEffect(load, [load])
+  const retry = () => {
+    setError(false)
+    load()
+  }
+  useEffect(() => {
+    document.documentElement.lang = locale === 'en' ? 'en' : 'es'
+  }, [locale])
+
+  if (open) return <TraceScreen key={open.hash} bundle={open} locale={locale} onExit={() => setOpen(null)} />
 
   return (
-    <main className="shell" lang={locale === 'es-CR' ? 'es' : 'en'}>
-      <header className="shell-top">
-        <h1>{t(locale, 'app.name')}</h1>
-        <button type="button" className="tap" onClick={() => setLocale(other)}>
-          {t(locale, 'app.switchLanguage')}
-        </button>
-      </header>
-
-      <p className="tagline">{t(locale, 'app.tagline')}</p>
-
-      <p className="stamp">{t(locale, 'sample.stamp')}</p>
-
-      <section aria-labelledby="grades">
-        <h2 id="grades">{t(locale, 'grade.heading')}</h2>
-        <ul className="grades">
-          {GRADES.map((g) => (
-            <li key={g}>{gradeWord(locale, g)}</li>
-          ))}
-        </ul>
-      </section>
-
-      <footer className="shell-foot">
-        <p>{t(locale, 'app.skeleton')}</p>
-        <p>
-          {t(locale, 'app.platform')}: {Capacitor.getPlatform()}
-        </p>
-      </footer>
-    </main>
+    <Home
+      locale={locale}
+      catalogue={catalogue}
+      error={error}
+      onRetry={retry}
+      onOpen={(entry) =>
+        loadBundle(entry)
+          .then(setOpen)
+          .catch(() => setError(true))
+      }
+      onSwitchLanguage={() => setLocale(locale === 'es-CR' ? 'en' : 'es-CR')}
+    />
   )
 }

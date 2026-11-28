@@ -2,13 +2,14 @@
 // its principal inputs upstream, adds stops on the way (ports, the dry mill),
 // and ends where the item is used or sold.
 import { weakest } from '../../src/bundle/grades.ts'
-import type { Grade, Mode, Stop } from '../../src/bundle/types.ts'
+import type { Grade, Mode, Stop, Text } from '../../src/bundle/types.ts'
 import { isPlaceholder } from './graph.ts'
 import type { Dataset } from './load.ts'
 import type * as S from './schema.ts'
 
 interface RawStop {
   ref: string
+  activity?: string
   place?: string
   grade: Grade
   by?: Mode
@@ -45,6 +46,7 @@ function stepStop(ds: Dataset, sid: string, by?: Mode): RawStop {
 function legStops(sid: string, n: number, legs: S.LegIn[] | undefined, prefix = 'leg'): RawStop[] {
   return (legs ?? []).map((leg, j) => ({
     ref: `${prefix}:${sid}#${n}/${j}`,
+    activity: leg.activity,
     place: leg.place,
     grade: leg.location?.grade ?? 'unknown',
     by: leg.mode,
@@ -81,7 +83,9 @@ function walkInput(ds: Dataset, sid: string, input: S.InputIn, depth = 0): Walk 
   return { stops, links, by: input.by }
 }
 
-function merge(raw: RawStop[]): Stop[] {
+type ToText = (key: string, es: string) => Text
+
+function merge(raw: RawStop[], text: ToText): Stop[] {
   const out: Stop[] = []
   for (const s of raw) {
     const resolved = s.place && !isPlaceholder(s.place) ? s.place : undefined
@@ -95,6 +99,7 @@ function merge(raw: RawStop[]): Stop[] {
     }
     out.push({
       refs: [s.ref],
+      activity: s.activity === undefined ? undefined : text(`stop.${s.ref}.activity`, s.activity),
       place: resolved,
       grade: s.grade,
       by: s.by,
@@ -108,13 +113,14 @@ function merge(raw: RawStop[]): Stop[] {
 }
 
 /** The route of one top-level part, from its origin to where the item ends up. */
-export function routeFor(ds: Dataset, item: S.ItemIn, rootStep: string, input: S.InputIn) {
+export function routeFor(ds: Dataset, item: S.ItemIn, rootStep: string, input: S.InputIn, text: ToText) {
   const walk = walkInput(ds, rootStep, input)
   const raw = [...walk.stops, stepStop(ds, rootStep, walk.by)]
   if (item.here) {
     raw.push(...legStops('here', 0, item.here.legs, 'here-leg'))
     raw.push({
       ref: 'here',
+      activity: item.here.activity,
       place: item.here.place,
       grade: item.here.grade,
       by: item.here.by,
@@ -123,7 +129,7 @@ export function routeFor(ds: Dataset, item: S.ItemIn, rootStep: string, input: S
       unknownPlace: false,
     })
   }
-  return { stops: merge(raw), links: walk.links }
+  return { stops: merge(raw, text), links: walk.links }
 }
 
 export interface Calc {

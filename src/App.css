@@ -1,4 +1,4 @@
-.shell {
+.home {
   max-width: 480px;
   margin: 0 auto;
   padding: calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));
@@ -7,25 +7,25 @@
   gap: 20px;
 }
 
-.shell-top {
+.home-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
 }
 
-h1,
-h2 {
+.home h1,
+.home h2 {
   margin: 0;
   font-family: var(--font-display);
   font-weight: 400;
 }
 
-h1 {
+.home h1 {
   font-size: 32px;
 }
 
-h2 {
+.home h2 {
   font-size: 20px;
   margin-bottom: 8px;
 }
@@ -37,7 +37,7 @@ h2 {
 }
 
 /* Tappable things use the accent, and only tappable things. */
-.tap {
+.tap-outline {
   min-height: 48px;
   padding: 0 16px;
   border: 1px solid var(--accent);
@@ -47,34 +47,64 @@ h2 {
   cursor: pointer;
 }
 
-/* Hatching is the drafting mark for "hypothetical". */
-.stamp {
-  align-self: flex-start;
-  margin: 0;
-  padding: 6px 10px;
-  border: 1.5px solid var(--ink);
-  background: repeating-linear-gradient(135deg, var(--card) 0 6px, var(--rule) 6px 7px);
-  font-size: 13px;
-  letter-spacing: 0.06em;
-}
-
-.grades {
+.trace-list {
+  list-style: none;
   margin: 0;
   padding: 0;
-  list-style: none;
-  border-top: 1px solid var(--rule);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
 
-.grades li {
-  padding: 10px 0;
-  border-bottom: 1px solid var(--rule);
+.trace-card {
+  width: 100%;
+  min-height: 64px;
+  padding: 14px 16px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-rows: auto auto;
+  column-gap: 12px;
+  row-gap: 6px;
+  align-items: center;
+  text-align: left;
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  color: var(--ink);
+  cursor: pointer;
 }
 
-.shell-foot {
+.trace-card-title {
+  font-family: var(--font-display);
+  font-size: 19px;
+}
+
+.trace-card-tags {
+  grid-row: 2;
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.chev {
+  grid-row: 1 / span 2;
+  grid-column: 2;
+  color: var(--accent);
+  font-size: 24px;
+}
+
+.tag {
+  padding: 3px 7px;
+  border: 1px dashed var(--ink-3);
+  border-radius: 2px;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+.muted {
   color: var(--ink-3);
-  font-size: 14px;
 }
 
-.shell-foot p {
-  margin: 0;
+.home-error p {
+  margin: 0 0 10px;
 }

@@ -5,9 +5,10 @@
 
 # Countries
 CR: { kind: country, iso2: CR, lat: 9.75, lon: -83.75, precision: centroid }
-CA: { kind: country, iso2: CA }
-KR: { kind: country, iso2: KR }
-MX: { kind: country, iso2: MX }
+CA: { kind: country, iso2: CA, lat: 56.1, lon: -106.3, precision: centroid }
+KR: { kind: country, iso2: KR, lat: 36.5, lon: 127.9, precision: centroid }
+MX: { kind: country, iso2: MX, lat: 23.6, lon: -102.5, precision: centroid }
+CN: { kind: country, iso2: CN, lat: 35.0, lon: 103.0, precision: centroid }
 
 # Costa Rica, coffee (real; see the Coffee sourcing tab)
 cafeteria-sj:      { kind: site, iso2: CR, name: Cafetería en San José, lat: 9.9333, lon: -84.0833, precision: approx }

@@ -13,6 +13,16 @@ export function t(locale: Locale, key: MessageKey): string {
   return messages[locale][key] ?? messages[SOURCE_LOCALE][key]
 }
 
+/** t() with {placeholders} filled in. */
+export function tf(locale: Locale, key: MessageKey, vars: Record<string, string | number>): string {
+  return t(locale, key).replace(/\{(\w+)\}/g, (_, name: string) => String(vars[name] ?? `{${name}}`))
+}
+
+/** Data text is stored as es and en; screens use es-CR and en. */
+export function dataLocale(locale: Locale): 'es' | 'en' {
+  return locale === 'en' ? 'en' : 'es'
+}
+
 import { GRADES, type Grade } from '../bundle/grades.ts'
 
 export { GRADES, type Grade }

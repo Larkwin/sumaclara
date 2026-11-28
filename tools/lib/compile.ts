@@ -158,7 +158,7 @@ export function compileItem(ds: Dataset, report: ItemReport): Bundle {
   if (rootStep && ds.steps[rootStep]) {
     const principal = principalInput(ds.steps[rootStep])
     for (const input of ds.steps[rootStep].inputs) {
-      const { stops, links } = routeFor(ds, item, rootStep, input)
+      const { stops, links } = routeFor(ds, item, rootStep, input, (k, es) => str.t(k, es))
       const j = calculate(ds, stops, links)
       const base = `route/${input.node}`
       const ids = {
