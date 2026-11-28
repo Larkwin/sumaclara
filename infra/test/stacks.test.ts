@@ -11,7 +11,9 @@ function fakeSite(): string {
   const dir = mkdtempSync(join(tmpdir(), 'site-'))
   mkdirSync(join(dir, 'assets'))
   mkdirSync(join(dir, 'bundles'))
+  mkdirSync(join(dir, 'site'))
   writeFileSync(join(dir, 'index.html'), '<!doctype html><title>Trace</title>')
+  writeFileSync(join(dir, 'site', 'index.html'), '<!doctype html><title>Trace: about</title>')
   writeFileSync(join(dir, 'assets', 'index-abc123.js'), 'console.log(1)')
   writeFileSync(join(dir, 'bundles', 'index.json'), '[]')
   writeFileSync(join(dir, 'bundles', 'bateria-marca-aa.6cde69bc7c61.json'), '{}')
@@ -118,13 +120,24 @@ describe('web hosting', () => {
     })
   })
 
-  it('sends app routes such as /t/<id> to index.html, and leaves files alone', () => {
+  const routeOf = (uri: string) => {
     const fn = Object.values(template.findResources('AWS::CloudFront::Function'))[0]
     const code = fn.Properties.FunctionCode as string
     const handler = new Function(`${code}; return handler`)() as (e: { request: { uri: string } }) => { uri: string }
-    expect(handler({ request: { uri: '/t/5d2c1b0a-9f8e-4d7c-b6a5-443322110099' } }).uri).toBe('/index.html')
-    expect(handler({ request: { uri: '/' } }).uri).toBe('/index.html')
-    expect(handler({ request: { uri: '/bundles/index.json' } }).uri).toBe('/bundles/index.json')
+    return handler({ request: { uri } }).uri
+  }
+
+  it('sends app routes such as /t/<id> to index.html, and leaves files alone', () => {
+    expect(routeOf('/t/5d2c1b0a-9f8e-4d7c-b6a5-443322110099')).toBe('/index.html')
+    expect(routeOf('/')).toBe('/index.html')
+    expect(routeOf('/bundles/index.json')).toBe('/bundles/index.json')
+    expect(routeOf('/site/index.html')).toBe('/site/index.html')
+  })
+
+  it('sends /about to the one-page site', () => {
+    expect(routeOf('/about')).toBe('/site/index.html')
+    expect(routeOf('/about/')).toBe('/site/index.html')
+    expect(routeOf('/aboutx')).toBe('/index.html')
   })
 
   it('uploads hashed files for a year and entry points uncached, keeping old versions', () => {
@@ -136,7 +149,7 @@ describe('web hosting', () => {
     ])
     expect(deployments.every((d) => d.Prune === false)).toBe(true)
     const entry = deployments.find((d) => d.SystemMetadata['cache-control'] === 'no-cache')!
-    expect(entry.DistributionPaths).toEqual(['/index.html', '/bundles/index.json'])
+    expect(entry.DistributionPaths).toEqual(['/index.html', '/site/index.html', '/bundles/index.json'])
   })
 
   it('warns and skips the upload when there is no web build', () => {

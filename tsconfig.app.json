@@ -25,9 +25,11 @@
     "resolveJsonModule": true
   },
   "include": [
-    "src"
+    "src",
+    "site"
   ],
   "exclude": [
-    "src/**/*.test.ts"
+    "src/**/*.test.ts",
+    "site/**/*.test.ts"
   ]
 }

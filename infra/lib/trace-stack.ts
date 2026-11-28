@@ -2,6 +2,7 @@
 //
 //   https://<site>/            the web build, from a private S3 bucket through CloudFront
 //   https://<site>/t/<id>      share links: any path without a file extension serves the app
+//   https://<site>/about       the one-page site (site/index.html in the build)
 //   https://<site>/api/*       the sync API: API Gateway (HTTP) → Lambda → DynamoDB
 //
 // The web build calls /api on its own origin, so it needs no CORS. The native
@@ -33,6 +34,10 @@ export interface TraceStackProps extends StackProps {
 
 // The origins Capacitor serves the native apps from.
 const NATIVE_ORIGINS = ['capacitor://localhost', 'https://localhost']
+
+// Files whose names never change: uploaded uncached, and invalidated on each deploy.
+// The app, the one-page site, and the catalogue of traces.
+const ENTRY_POINTS = ['index.html', 'site/index.html', 'bundles/index.json']
 
 export class TraceStack extends Stack {
   constructor(scope: Construct, id: string, props: TraceStackProps = {}) {
@@ -105,12 +110,17 @@ export class TraceStack extends Stack {
       autoDeleteObjects: true,
     })
 
-    // Paths without a file extension (/, /t/<id>) are app routes: serve index.html.
+    // /about is the one-page site. Other paths without a file extension (/, /t/<id>)
+    // are app routes: serve index.html.
     const spaRoutes = new cloudfront.Function(this, 'SpaRoutes', {
       runtime: cloudfront.FunctionRuntime.JS_2_0,
       code: cloudfront.FunctionCode.fromInline(`
 function handler(event) {
   var request = event.request;
+  if (request.uri === '/about' || request.uri === '/about/') {
+    request.uri = '/site/index.html';
+    return request;
+  }
   var last = request.uri.split('/').pop();
   if (last.indexOf('.') === -1) request.uri = '/index.html';
   return request;
@@ -150,7 +160,7 @@ function handler(event) {
     // a trace still finds that version's bundle.
     if (props.siteDir && existsSync(props.siteDir)) {
       const longLived = new BucketDeployment(this, 'DeployAssets', {
-        sources: [Source.asset(props.siteDir, { exclude: ['index.html', 'bundles/index.json'] })],
+        sources: [Source.asset(props.siteDir, { exclude: ENTRY_POINTS })],
         destinationBucket: bucket,
         prune: false,
         cacheControl: [CacheControl.fromString('public, max-age=31536000, immutable')],
@@ -158,12 +168,12 @@ function handler(event) {
       })
       const entry = (file: string) => Source.data(file, readFileSync(join(props.siteDir!, file), 'utf8'))
       const entryPoints = new BucketDeployment(this, 'DeployEntryPoints', {
-        sources: [entry('index.html'), entry('bundles/index.json')],
+        sources: ENTRY_POINTS.map(entry),
         destinationBucket: bucket,
         prune: false,
         cacheControl: [CacheControl.fromString('no-cache')],
         distribution,
-        distributionPaths: ['/index.html', '/bundles/index.json'],
+        distributionPaths: ENTRY_POINTS.map((file) => `/${file}`),
         memoryLimit: 512,
       })
       // Entry points go up after the files they point to.

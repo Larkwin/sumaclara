@@ -1,6 +1,6 @@
 # Status
 
-Where the build stands, for whoever picks it up next. Updated 28 November 2026, on the `demo-samples` branch: the BRAND2 pineapple and the two BRAND3 beer records.
+Where the build stands, for whoever picks it up next. Updated 28 November 2026, on the `claude/quirky-turing-i1dpdq` branch: the one-page site at `/about`.
 
 The design is in the [technical design doc](https://claude.ai/artifact/LLh1YE4CKJUWApG6LhHoR5), with the coffee sourcing sheet in its second tab. The [brief](https://claude.ai/artifact/7UTyfrjpwgy9mLNu4ZUqwA), [design handoff](https://claude.ai/artifact/Lf3rn2XnsJKhY3GGSf939M) and [prototype canvas](https://claude.ai/code/artifact/701fc3e6-c205-4632-9227-3047c7cc26f4) are the source of truth for the why and the UX.
 
@@ -16,11 +16,12 @@ The design is in the [technical design doc](https://claude.ai/artifact/LLh1YE4CK
 | Saving | On the phone first with a frozen copy, then sent to the server. Retry, resend when back online, Saved screen, share links `/t/<id>`, newer-version notice, offline bar. | `src/saves/`, `src/SavedScreen.tsx` |
 | Backend | AWS as CDK code: S3 and CloudFront for the site, `/api` through API Gateway and Lambda to DynamoDB, and a GitHub OIDC deploy role. Live at https://d1ygma80xyigxw.cloudfront.net. | `infra/` |
 | CI | Every push and pull request: lint, unit tests, build, browser tests, infra tests and synth. Pushes to `main` deploy once these pass and `AWS_DEPLOY_ROLE_ARN` is set. | `.github/workflows/ci.yml` |
+| One-page site | At `/about`, a second page of the same Vite build: the idea, why it matters (three sourced outside figures), how it works, the battery sample's route drawn from its bundle with the app's own stop, line and label rules, the five grades and the three line styles, a count of the demo records' facts by grade (computed on load, one ink, words beside the bars), SDG target 12.8 and UNEP's five information principles, the principles, the demo records, who it's for, and how it stays free. Paper and navy ink, with three navy bands carrying the app's grid. English by default, Español one tap away (remembered; `?lang=es` for a shared link); words in `site/i18n/`, filled into the HTML at build time so it reads without JavaScript. CloudFront sends `/about` to `site/index.html`, deployed uncached. Carries the map credit. | `site/`, `tools/site-html.ts`, `infra/lib/trace-stack.ts` |
 
 **Tests, all passing locally (macOS, Node 26) and in GitHub Actions:**
-- 71 unit tests (`npm test`), including where places land on the maps, how labels are placed, how a tour is planned, the pineapple's unrecorded farm, the beer records naming each other, and a product with several items needing a variant on each.
-- 12 browser tests (`npm run e2e`): the judge's path in English, the route map and its labels, the map tour, the pineapple's missing field, the beer's two records, offline reopen with the map, the switch to Spanish, and an iPhone SE-sized screen. They run with reduced motion, except the tour's own test.
-- 32 infra tests (`npm test` in `infra/`).
+- 78 unit tests (`npm test`), including the site's words in both languages, and where places land on the maps, how labels are placed, how a tour is planned, the pineapple's unrecorded farm, the beer records naming each other, and a product with several items needing a variant on each.
+- 17 browser tests (`npm run e2e`): the judge's path in English, the route map and its labels, the map tour, the pineapple's missing field, the beer's two records, offline reopen with the map, the switch to Spanish, an iPhone SE-sized screen, and the site at `/about` (English with and without JavaScript, its route from the data, Spanish, 320 px, Open Trace reaching the app). They run with reduced motion, except the tour's own test.
+- 33 infra tests (`npm test` in `infra/`), including `/about` going to the site.
 - A real `cdk synth` against the production build.
 
 ## Verified
@@ -45,6 +46,10 @@ Xcode 27 has no Simulator.app (DeviceHub replaces it) and `simctl` cannot tap. T
 
 ## Not yet verified
 
+- **The site's outside figures, before the demo.** The cloud session that built the site couldn't open the source sites (its network policy blocks them), so these were written from search summaries and checked against memory, not against the pages. Open each link on the site and confirm the wording: the EU green-claims figures (53.3% vague, misleading or unfounded; 40% unsubstantiated; Commission press release IP/23/1692), the Global E-waste Monitor 2024 figures (62 million tonnes in 2022; 22.3% documented as formally collected and recycled; ITU press release), the text of target 12.8 in English and Spanish (sdgs.un.org), and UNEP's 2017 five fundamental principles (wedocs.unep.org handle 20.500.11822/22180). Fix or remove any that don't match.
+- **The brief's consumer figures have no source.** No source was found for the Etiqueta Ambiental study figures (65% distrust unverified labels, 36% knew the label, 70% named price) or for INEC's 53.4% of households online mainly by mobile. They are not on the site. Add them back only with the study in hand.
+- **The site on the live deploy.** It deploys with the next push to `main`; check `/about` there, and that `/` and `/t/<id>` still open the app.
+
 - **Android.** Never compiled: this Mac has no Android SDK, Android Studio or Java. Deferred by choice: iOS only for now, Android once it is installed.
 - **A real phone.** Only the simulator so far. The cloud environment's AWS keys were rejected by AWS; deploys don't need them, so remove them from that environment's settings.
 
@@ -68,7 +73,7 @@ Account `040211217890`, region `us-east-1`. Set `AWS_REGION=us-east-1` for any l
     - Taken claims are capped at Typical (a weaker grade stays weaker), remember `inherited_from`, reuse the category's translation keys, and lose to anything the item states, an explicit Unknown included. Say "from the category" in words on screen.
     - First check which measures each item actually lacks; the battery states almost all of them.
 2. **Ask and Confirm.** On-device search over the catalogue's aliases. Photo matching through a second Lambda at `/api/match`, which holds the model key; this is the only place a model is used. Confirm with its no-match and possible-duplicate states. The current home list is a stand-in for both.
-3. **How to read, and the one-page site.** Both carry the map credit ("Map outlines: Natural Earth"; add "Cantons: geoBoundaries" if canton outlines arrive). Until then the credit sits under each map.
+3. **How to read.** It carries the map credit ("Map outlines: Natural Earth"; add "Cantons: geoBoundaries" if canton outlines arrive); until then the credit sits under each map. The one-page site is done (`/about`) and carries it already. Link the two once How to read exists, and add TestFlight and APK links to the site's closing section when there are builds (it says "in testing" for now).
 4. **Coffee sourcing**, from the sourcing tab. Anything not found becomes an explicit Unknown. Change `status` to `published` only once `npm run data:check` shows 0 missing. Update the English for any Spanish that changes.
 5. **Android**, once Android Studio is installed on the Mac: an emulator image, `npm run sync`, and the same walk as on iOS.
 
@@ -99,7 +104,7 @@ Account `040211217890`, region `us-east-1`. Set `AWS_REGION=us-east-1` for any l
 - **The "?" button only shows a "comes next" message**, and so does "Add your record".
 - **Permission text is English only.** `Info.plist` holds English purpose strings and there is no `es.lproj/InfoPlist.strings`, so a phone set to Spanish also sees English. Add it with Ask and Confirm, when the camera is first used.
 - **Organisation names stay as written** and aren't translated. No screen shows them today; the coffee's bracketed org names (`[Beneficio]`) are only markers for fields still to source.
-- **English data text was written in a Claude Code session** (`origin: claude` in `en.yaml`); a review by a fluent reader is welcome.
+- **English data text was written in a Claude Code session** (`origin: claude` in `en.yaml`); a review by a fluent reader is welcome. So was the site's Spanish (`site/i18n/es-CR.json`, in usted, as the app): a native review is welcome, especially the official Spanish text of target 12.8.
 - **Android has no camera permission** in its manifest yet. Also for Ask and Confirm.
 - **App icon and splash are Capacitor's defaults.**
 - **An origin given only as a country** (the beers' malt from Canada) is listed but not drawn on the Costa Rica map: a whole country isn't a point there, so no arrow comes in from the edge. The world map draws it as an area.
