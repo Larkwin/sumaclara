@@ -5,19 +5,39 @@
 import { BottomNav, type Tab } from '../BottomNav.tsx'
 import type { CatalogueEntry } from '../bundle/types.ts'
 import { t, tf, type Locale } from '../i18n/index.ts'
+import type { PhotoMatch } from './photo.ts'
 import type { Results } from './search.ts'
 import { TraceCard } from './TraceCard.tsx'
 
 export function Confirm(props: {
   locale: Locale
   results: Results
+  /** Set when the results came from a photo: Confirm then speaks of the photo. */
+  photo?: { url: string; match: PhotoMatch }
   onOpen: (entry: CatalogueEntry) => void
   onBack: () => void
   onGo: (tab: Tab) => void
 }) {
-  const { locale, results, onOpen, onBack, onGo } = props
+  const { locale, results, photo, onOpen, onBack, onGo } = props
   const none = results.products.length === 0 && results.categories.length === 0
   const q = results.query.trim()
+
+  let heading = none ? tf(locale, 'confirm.none', { q }) : t(locale, 'confirm.heading')
+  let tagline = none ? t(locale, 'confirm.noneHint') : tf(locale, 'confirm.asked', { q })
+  if (photo) {
+    const label = photo.match.labelText
+    const read = label ? tf(locale, 'photo.read', { text: label }) : ''
+    if (results.products.length) {
+      heading = t(locale, 'photo.heading')
+      tagline = read
+    } else if (results.categories.length) {
+      heading = t(locale, label ? 'photo.noBrand' : 'photo.noExact')
+      tagline = [read, t(locale, 'photo.typical')].filter(Boolean).join(' ')
+    } else {
+      heading = t(locale, 'photo.none')
+      tagline = [read, t(locale, 'photo.tryName')].filter(Boolean).join(' ')
+    }
+  }
 
   return (
     <div className="screen with-nav">
@@ -29,8 +49,9 @@ export function Confirm(props: {
             </svg>
           </button>
         </header>
-        <h1>{none ? tf(locale, 'confirm.none', { q }) : t(locale, 'confirm.heading')}</h1>
-        <p className="tagline">{none ? t(locale, 'confirm.noneHint') : tf(locale, 'confirm.asked', { q })}</p>
+        {photo && <img className="confirm-photo" src={photo.url} alt={t(locale, 'photo.alt')} />}
+        <h1>{heading}</h1>
+        {tagline && <p className="tagline">{tagline}</p>}
 
         <ul className="trace-list" aria-label={t(locale, 'confirm.heading')}>
           {results.products.map((group) =>

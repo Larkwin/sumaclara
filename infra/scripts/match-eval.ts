@@ -6,7 +6,8 @@
 //   node scripts/match-eval.ts <photo dir> [model names, comma-separated]
 //   node scripts/match-eval.ts <photo dir> --rescore    (re-read saved replies; no calls)
 //
-// The photo dir holds the JPEGs named in match-cases.json. Results go to
+// The products come from public/bundles/match.json (npm run data first). The
+// photo dir holds the JPEGs named in match-cases.json. Results go to
 // <photo dir>/results.json and a table on stdout.
 import Anthropic from '@anthropic-ai/sdk'
 import { BedrockRuntimeClient, ConverseCommand, type ConverseCommandInput } from '@aws-sdk/client-bedrock-runtime'
@@ -14,7 +15,7 @@ import type { DocumentType } from '@smithy/types'
 import { GetCallerIdentityCommand, STSClient } from '@aws-sdk/client-sts'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { matchPrompt, parseMatch, SYSTEM_PROMPT, type Match, type MatchProduct } from '../lambda/match-core.ts'
+import { matchPrompt, parseMatch, SYSTEM_PROMPT, type Match, type MatchCatalogue, type MatchProduct } from '../lambda/match-core.ts'
 
 const ACCOUNT = '040211217890'
 const REGION = 'us-east-1'
@@ -25,11 +26,11 @@ interface Case {
   expect: { class: string; product: string | null; label?: string }
   synthetic?: boolean
 }
-const { products, extraClasses, cases } = JSON.parse(readFileSync(new URL('./match-cases.json', import.meta.url), 'utf8')) as {
-  products: MatchProduct[]
-  extraClasses: string[]
-  cases: Case[]
-}
+const { cases } = JSON.parse(readFileSync(new URL('./match-cases.json', import.meta.url), 'utf8')) as { cases: Case[] }
+// What ships: the product list the data build writes for the match function (npm run data).
+const catalogue = JSON.parse(readFileSync(new URL('../../public/bundles/match.json', import.meta.url), 'utf8')) as MatchCatalogue
+const products: MatchProduct[] = catalogue.products
+const extraClasses = catalogue.categories.map((c) => c.class)
 
 interface Model {
   name: string

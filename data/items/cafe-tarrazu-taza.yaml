@@ -13,6 +13,7 @@ item:
   root: taza-de-cafe
   kind_of: cafe-cualquier-origen
   aliases: [café de Tarrazú, cafecito, taza de café, café]
+  photo: { class: cup of coffee, description: "A cup of coffee from Tarrazú beans, served at a café in San José; or a bag labelled Tarrazú.", must_read: [Tarrazú] }
 
 nodes:
   taza-de-cafe:    { name: Taza de café de Tarrazú, form: liquid, made_by: preparar }

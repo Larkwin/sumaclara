@@ -1,41 +1,4 @@
 {
-  "products": [
-    {
-      "id": "bateria-marca-aa",
-      "class": "AA battery",
-      "description": "An AA battery whose label shows the brand BRAND1.",
-      "mustRead": [
-        "BRAND1"
-      ]
-    },
-    {
-      "id": "cafe-tarrazu",
-      "class": "cup of coffee",
-      "description": "A cup of coffee from Tarrazú beans, served at a café in San José; a cup or a bag labelled Tarrazú.",
-      "mustRead": [
-        "Tarrazú"
-      ]
-    },
-    {
-      "id": "pina-marca2",
-      "class": "pineapple",
-      "description": "A pineapple with a sticker showing the brand BRAND2.",
-      "mustRead": [
-        "BRAND2"
-      ]
-    },
-    {
-      "id": "cerveza-marca3",
-      "class": "beer bottle",
-      "description": "A bottle of BRAND3 beer; its label says where it was brewed, Costa Rica or Mexico.",
-      "mustRead": [
-        "BRAND3"
-      ]
-    }
-  ],
-  "extraClasses": [
-    "coffee"
-  ],
   "cases": [
     {
       "file": "01-duracell-aa.jpg",

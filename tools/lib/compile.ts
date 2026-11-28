@@ -34,6 +34,7 @@ function baseMap(id: string, version: number): BaseMap {
   return baseMaps.get(key)!
 }
 import type { Dataset } from './load.ts'
+import type { MatchCatalogue } from '../../infra/lambda/match-core.ts'
 import type * as S from './schema.ts'
 
 export function hash12(text: string): string {
@@ -302,6 +303,25 @@ function othersOf(ds: Dataset, itemId: string, str: Strings): Bundle['others'] {
     .sort((a, b) => a.id.localeCompare(b.id))
     .map((i) => ({ item: i.id, variant: str.t(`item.${i.id}.variant`, i.variant ?? i.id) }))
   return others.length ? others : undefined
+}
+
+/** What the photo-matching function matches against (infra/lambda/match.ts reads it from the site). */
+export function matchCatalogue(ds: Dataset): MatchCatalogue {
+  const products = new Map<string, MatchCatalogue['products'][number]>()
+  const categories: MatchCatalogue['categories'] = []
+  for (const item of Object.values(ds.items).sort((a, b) => a.id.localeCompare(b.id))) {
+    if (!item.photo) continue
+    if (item.kind === 'category') categories.push({ item: item.id, class: item.photo.class })
+    else if (!products.has(item.product)) {
+      products.set(item.product, {
+        id: item.product,
+        class: item.photo.class,
+        description: item.photo.description ?? '',
+        mustRead: item.photo.must_read ?? [],
+      })
+    }
+  }
+  return { products: [...products.values()], categories }
 }
 
 export function catalogueEntry(ds: Dataset, bundle: Bundle, file: string): CatalogueEntry {

@@ -120,6 +120,19 @@ export const ItemIn = z
     here: HereIn.optional(),
     aliases: z.array(z.string()).default([]),
     kind_of: z.string().optional(),
+    /**
+     * How a photo of it looks, for photo matching. Written for the model, in
+     * English, never shown. `must_read`: words on the label that must be read
+     * before a photo counts as this product (brands, never only the object).
+     */
+    photo: z
+      .object({
+        class: z.string(),
+        description: z.string().optional(),
+        must_read: z.array(z.string().min(2)).optional(),
+      })
+      .strict()
+      .optional(),
   })
   .strict()
 

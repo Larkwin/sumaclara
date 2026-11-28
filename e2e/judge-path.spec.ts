@@ -165,6 +165,47 @@ test('ask: the Tarrazú cup comes with its category, marked Typical; an unknown 
   await expect(page.locator('.trace-card')).toHaveCount(0)
 })
 
+// Photo matching, with the API answered by the test: the model isn't called here.
+const stubMatch = (page: Page, answer: object | number, sent: unknown[] = []) =>
+  page.route('**/match', async (route) => {
+    sent.push(route.request().postDataJSON())
+    if (typeof answer === 'number') return route.fulfill({ status: answer, json: { error: 'no model' } })
+    return route.fulfill({ json: { confidence: 0.95, model: 'stub', categoryId: null, ...answer } })
+  })
+const photo = async (page: Page) => ({ name: 'photo.jpg', mimeType: 'image/jpeg', buffer: await page.screenshot({ type: 'jpeg' }) })
+
+test('photo: a BRAND3 label opens both records of the beer, and only the photo is sent', async ({ page }) => {
+  const sent: unknown[] = []
+  await stubMatch(page, { objectType: 'beer bottle', productId: 'cerveza-marca3', labelText: 'BRAND3 · Hecha en México' }, sent)
+  await page.goto('/')
+  await page.locator('.ask-photo input').setInputFiles(await photo(page))
+  await expect(page.getByRole('heading', { name: 'Is this what you photographed?' })).toBeVisible()
+  await expect(page.locator('main')).toContainText('We read: “BRAND3 · Hecha en México”.')
+  await expect(page.locator('.confirm-group .trace-card')).toHaveCount(2)
+  await expect(page.getByRole('img', { name: 'Your photo' })).toBeVisible()
+  expect(Object.keys(sent[0] as object)).toEqual(['image'])
+})
+
+test('photo: a brand we have no record for offers the category trace, marked Typical', async ({ page }) => {
+  await stubMatch(page, { objectType: 'AA battery', productId: null, categoryId: 'bateria-aa-tipica', labelText: 'DURACELL' })
+  await page.goto('/')
+  await page.locator('.ask-photo input').setInputFiles(await photo(page))
+  await expect(page.getByRole('heading', { name: 'We have no record for this brand.' })).toBeVisible()
+  await expect(page.locator('.trace-card.category')).toContainText('AA battery, any brand')
+  await expect(page.locator('.trace-card:not(.category)')).toHaveCount(0)
+})
+
+test('photo: a failed check says so, and offline the app points to search', async ({ page, context }) => {
+  await stubMatch(page, 502)
+  await page.goto('/')
+  await page.locator('.ask-photo input').setInputFiles(await photo(page))
+  await expect(page.getByRole('status').filter({ hasText: 'The photo couldn' })).toBeVisible()
+  await context.setOffline(true)
+  await expect(page.getByText('Photos need a connection. Search by name.')).toBeVisible()
+  await expect(page.locator('.ask-photo')).toHaveCount(0)
+  await context.setOffline(false)
+})
+
 test('failure: a save that cannot reach the server stays on the phone and Try again sends it', async ({ page }) => {
   await serverDown(page, true)
   await openTrace(page, /BRAND1/)

@@ -16,6 +16,7 @@ function fakeSite(): string {
   writeFileSync(join(dir, 'site', 'index.html'), '<!doctype html><title>Trace: about</title>')
   writeFileSync(join(dir, 'assets', 'index-abc123.js'), 'console.log(1)')
   writeFileSync(join(dir, 'bundles', 'index.json'), '[]')
+  writeFileSync(join(dir, 'bundles', 'match.json'), '{"products":[],"categories":[]}')
   writeFileSync(join(dir, 'bundles', 'bateria-marca-aa.6cde69bc7c61.json'), '{}')
   return dir
 }
@@ -58,9 +59,16 @@ describe('sync function', () => {
 })
 
 describe('sync API', () => {
-  it('has exactly the two routes the app calls, and their CORS preflights', () => {
+  it('has exactly the three routes the app calls, and their CORS preflights', () => {
     const keys = Object.values(template.findResources('AWS::ApiGatewayV2::Route')).map((r) => r.Properties.RouteKey)
-    expect(keys.sort()).toEqual(['GET /api/saves/{id}', 'OPTIONS /api/saves', 'OPTIONS /api/saves/{id}', 'POST /api/saves'])
+    expect(keys.sort()).toEqual([
+      'GET /api/saves/{id}',
+      'OPTIONS /api/match',
+      'OPTIONS /api/saves',
+      'OPTIONS /api/saves/{id}',
+      'POST /api/match',
+      'POST /api/saves',
+    ])
   })
 
   it('is throttled', () => {
@@ -78,6 +86,48 @@ describe('sync API', () => {
     template.hasResourceProperties('AWS::Lambda::Function', {
       Environment: { Variables: Match.objectLike({ ALLOWED_ORIGINS: 'capacitor://localhost,https://localhost' }) },
     })
+  })
+})
+
+describe('photo matching', () => {
+  it('throttles the match route far below the rest of the API', () => {
+    template.hasResourceProperties('AWS::ApiGatewayV2::Stage', {
+      RouteSettings: { 'POST /api/match': { ThrottlingRateLimit: 2, ThrottlingBurstLimit: 5 } },
+    })
+  })
+
+  it('keeps the Anthropic key in Secrets Manager, never in the template', () => {
+    const secrets = Object.values(template.findResources('AWS::SecretsManager::Secret')).map((r) => r.Properties)
+    expect(secrets).toHaveLength(1)
+    expect(secrets[0].Name).toBe('sdg-trace/anthropic-api-key')
+    expect(secrets[0].SecretString).toBeUndefined()
+    expect(JSON.stringify(template.toJSON())).not.toMatch(/sk-ant-/)
+    template.hasResourceProperties('AWS::Lambda::Function', {
+      Environment: { Variables: Match.objectLike({ ANTHROPIC_MODEL: 'claude-haiku-5-5', KEY_SECRET_ID: Match.anyValue(), BEDROCK_MODEL: 'us.anthropic.claude-haiku-4-5-20251001-v1:0' }) },
+    })
+  })
+
+  it('may call Claude Haiku 4.5 and 5.5 on Bedrock through the US profile, and nothing else there', () => {
+    const statements = Object.values(template.findResources('AWS::IAM::Policy')).flatMap(
+      (p) => p.Properties.PolicyDocument.Statement as { Action: string | string[]; Resource: unknown }[],
+    )
+    const bedrock = statements.filter((s) => [s.Action].flat().some((a) => a.startsWith('bedrock:')))
+    expect(bedrock).toHaveLength(1)
+    expect(bedrock[0].Action).toBe('bedrock:InvokeModel')
+    const resources = JSON.stringify(bedrock[0].Resource)
+    for (const m of ['anthropic.claude-haiku-4-5-20251001-v1:0', 'anthropic.claude-haiku-5-5']) {
+      expect(resources).toContain(`inference-profile/us.${m}`)
+      for (const r of ['us-east-1', 'us-east-2', 'us-west-2']) expect(resources).toContain(`arn:aws:bedrock:${r}::foundation-model/${m}`)
+    }
+    expect(resources).not.toContain('*')
+  })
+
+  it('may read only the product list from the site bucket', () => {
+    const statements = Object.values(template.findResources('AWS::IAM::Policy')).flatMap(
+      (p) => p.Properties.PolicyDocument.Statement as { Action: string | string[]; Resource: unknown }[],
+    )
+    const s3 = statements.filter((s) => [s.Action].flat().some((a) => a.startsWith('s3:Get')) && JSON.stringify(s.Resource).includes('match.json'))
+    expect(s3).toHaveLength(1)
   })
 })
 
@@ -144,7 +194,7 @@ describe('web hosting', () => {
     ])
     expect(deployments.every((d) => d.Prune === false)).toBe(true)
     const entry = deployments.find((d) => d.SystemMetadata['cache-control'] === 'no-cache')!
-    expect(entry.DistributionPaths).toEqual(['/index.html', '/site/index.html', '/bundles/index.json'])
+    expect(entry.DistributionPaths).toEqual(['/index.html', '/site/index.html', '/bundles/index.json', '/bundles/match.json'])
   })
 
   it('serves sumaclara.org, www and app with a DNS-validated certificate and TLS 1.2, given its zone', () => {

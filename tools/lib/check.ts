@@ -34,6 +34,13 @@ export function check(ds: Dataset): CheckReport {
     report.warnings.push(...item.warnings)
   }
 
+  // A product matched by photo needs words on its label to check the match against.
+  for (const item of Object.values(ds.items)) {
+    if (item.photo && item.kind !== 'category' && !(item.photo.description && item.photo.must_read?.length)) {
+      report.errors.push({ file: item.file, path: 'item.photo', message: 'a product matched by photo needs a description and must_read words' })
+    }
+  }
+
   // One product, several items: each needs a variant to tell them apart.
   const byProduct = new Map<string, string[]>()
   for (const [id, item] of Object.entries(ds.items)) byProduct.set(item.product, [...(byProduct.get(item.product) ?? []), id])

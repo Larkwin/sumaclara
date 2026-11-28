@@ -5,7 +5,7 @@ import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import type { CatalogueEntry } from '../src/bundle/types.ts'
 import { check } from './lib/check.ts'
-import { catalogueEntry, compileItem, hash12, type Untranslated } from './lib/compile.ts'
+import { catalogueEntry, compileItem, hash12, matchCatalogue, type Untranslated } from './lib/compile.ts'
 import { loadDir, type Issue } from './lib/load.ts'
 
 const command = process.argv[2] ?? 'build'
@@ -83,4 +83,7 @@ for (const bundle of bundles) {
   console.log(`  wrote ${file} (English ${t.done} of ${t.total} strings)`)
 }
 writeFileSync(join(out, 'index.json'), JSON.stringify(catalogue, null, 2))
+// The photo-matching function reads this from the site, so a photo is matched
+// against what the site lists, with brand checks it can trust.
+writeFileSync(join(out, 'match.json'), JSON.stringify(matchCatalogue(ds), null, 2))
 console.log(`\n${catalogue.length} bundle(s) in public/bundles.`)

@@ -1,5 +1,5 @@
-// Ask: search the catalogue by name, or open a trace from the list. Search runs
-// on the phone, so it works offline. Photo matching comes next.
+// Ask: search the catalogue by name, take a photo, or open a trace from the
+// list. Search runs on the phone, so it works offline; a photo needs the API.
 import { BottomNav, type Tab } from './BottomNav.tsx'
 import type { CatalogueEntry } from './bundle/types.ts'
 import { terms } from './ask/search.ts'
@@ -18,8 +18,11 @@ export function Home(props: {
   query: string
   onQuery: (query: string) => void
   onSearch: (query: string) => void
+  /** Absent when this build has no API to send photos to. */
+  onPhoto?: (file: File) => void
+  photoBusy?: boolean
 }) {
-  const { locale, catalogue, error, offline, onRetry, onOpen, onGo, onSwitchLanguage, query, onQuery, onSearch } = props
+  const { locale, catalogue, error, offline, onRetry, onOpen, onGo, onSwitchLanguage, query, onQuery, onSearch, onPhoto, photoBusy } = props
   return (
     <div className="screen with-nav">
       {offline && (
@@ -60,6 +63,29 @@ export function Home(props: {
             </button>
           </div>
         </form>
+
+        {onPhoto &&
+          (photoBusy ? (
+            <p className="ask-photo-status" role="status">
+              {t(locale, 'photo.working')}
+            </p>
+          ) : offline ? (
+            <p className="muted">{t(locale, 'ask.photoOffline')}</p>
+          ) : (
+            <label className="tap-outline ask-photo">
+              <input
+                type="file"
+                accept="image/*"
+                capture="environment"
+                onChange={(e) => {
+                  const file = e.target.files?.[0]
+                  e.target.value = ''
+                  if (file) onPhoto(file)
+                }}
+              />
+              {t(locale, 'ask.photo')}
+            </label>
+          ))}
 
         <section aria-labelledby="traces">
           <h2 id="traces">{t(locale, 'home.heading')}</h2>
