@@ -39,28 +39,35 @@ Xcode 27 has no Simulator.app (DeviceHub replaces it) and `simctl` cannot tap. T
 ## Not yet verified
 
 - **iOS offline.** The simulator shares the Mac's network, so reopening a save offline (and the offline bar) has not been seen on iOS yet. It is folded into the walk after the first deploy, which also needs a save made offline and Retry.
-- **Android.** Never compiled: this Mac has no Android SDK, Android Studio or Java.
-- **AWS.** Nothing has been deployed. The cloud environment's AWS keys were rejected by AWS. Deploys don't need them, so remove them from that environment's settings.
+- **Android.** Never compiled: this Mac has no Android SDK, Android Studio or Java. Deferred by choice: iOS only for now, Android once it is installed.
+- **The app on AWS.** `TraceStack` has not been deployed yet (see AWS below). The cloud environment's AWS keys were rejected by AWS. Deploys don't need them, so remove them from that environment's settings.
+
+## AWS
+
+Account `040211217890`, region `us-east-1`. Set `AWS_REGION=us-east-1` for any local `cdk` command: the local CLI profile defaults to `ca-central-1`.
+
+- **Done, 28 November 2026:** CDK bootstrap (`CDKToolkit`) and `GithubDeployStack`, which made the role `arn:aws:iam::040211217890:role/sdg-trace-github-deploy`. It uses the account's existing GitHub OIDC provider, which another project made; don't delete that provider during clean-up.
+- **Tags.** Everything is tagged `project=sdg-trace`: the bootstrap stack (`--tags project=sdg-trace`) and both app stacks (`Tags.of(app)` in `infra/bin/app.ts`, which CloudFormation copies to each resource). The saves table is kept when its stack is deleted, and carries the tag too. To list what exists: `aws resourcegroupstaggingapi get-resources --tag-filters Key=project,Values=sdg-trace --region us-east-1` (IAM roles don't show there; `aws iam list-role-tags --role-name sdg-trace-github-deploy`).
+- **Shared.** The bootstrap stack serves any CDK app in this account and region, not only Trace. Check before removing it.
 
 ## Next, in order
 
-1. **Android.** Install Android Studio and an emulator image, then `npm run sync` and the same walk as on iOS.
-2. **AWS, once.** Follow `infra/README.md`:
-    - CDK bootstrap in us-east-1.
-    - The GitHub deploy role. The account already has a GitHub OIDC provider, so use the `-c githubOidcProviderArn=…` form in the README rather than `npm run deploy:github-role`.
+1. **First deploy.** Bootstrap and the deploy role are done.
     - Set the `AWS_DEPLOY_ROLE_ARN` and `AWS_REGION` variables in GitHub.
     - The next push to `main` deploys. Then rebuild the phone app with `VITE_SYNC_URL=https://<site>/api VITE_SHARE_URL=https://<site>`.
     - Walk it on the simulator: a save syncs; a save made offline shows Retry and sends; a saved trace reopens offline with the offline bar.
-3. **Drawings.** The generation job and `data/drawings/picks.yaml`, replacing the stand-in shapes in `src/trace/glyphs.tsx`. Needs the SPUR models chosen (still to test).
-4. **Maps.** The two base maps (`cr`, `world`) and projected routes, as specified in the design doc's Maps sections. Journey keeps its stop list as the words.
-5. **The rest of the demo set:**
+2. **Drawings.** The generation job and `data/drawings/picks.yaml`, replacing the stand-in shapes in `src/trace/glyphs.tsx`. Needs the SPUR models chosen (still to test).
+3. **Maps.** The two base maps (`cr`, `world`) and projected routes, as specified in the design doc's Maps sections. Journey keeps its stop list as the words.
+4. **The rest of the demo set:**
     - The pineapple (BRAND2) shows a missing field.
     - The beer (BRAND3) shows a possible duplicate: the same beer brewed in two places.
     - Two category traces, "Coffee, any origin" and "AA battery, any brand", with the `kind_of` fallback graded Typical. `kind_of` is in the schema and checked, but inheritance isn't implemented yet.
-6. **Ask and Confirm.** On-device search over the catalogue's aliases. Photo matching through a second Lambda at `/api/match`, which holds the model key. Confirm with its no-match and possible-duplicate states. The current home list is a stand-in for both.
-7. **English data text.** The translation job into `data/i18n/en.yaml`. Bundles already use any translation whose hash matches the current Spanish.
-8. **How to read, and the one-page site.** The site carries the map data credits.
-9. **Coffee sourcing**, from the sourcing tab. Anything not found becomes an explicit Unknown. Change `status` to `published` only once `npm run data:check` shows 0 missing.
+5. **Ask and Confirm.** On-device search over the catalogue's aliases. Photo matching through a second Lambda at `/api/match`, which holds the model key. Confirm with its no-match and possible-duplicate states. The current home list is a stand-in for both.
+6. **English data text.** The translation job into `data/i18n/en.yaml`. Bundles already use any translation whose hash matches the current Spanish.
+7. **How to read, and the one-page site.** The site carries the map data credits.
+8. **Coffee sourcing**, from the sourcing tab. Anything not found becomes an explicit Unknown. Change `status` to `published` only once `npm run data:check` shows 0 missing.
+
+9. **Android**, once Android Studio is installed on the Mac: an emulator image, `npm run sync`, and the same walk as on iOS.
 
 ## Open decisions
 
