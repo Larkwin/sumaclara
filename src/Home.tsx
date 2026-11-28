@@ -50,6 +50,7 @@ export function Home(props: {
                   <button type="button" className="trace-card" onClick={() => onOpen(entry)}>
                     <span className="trace-card-title">{pick(entry.title, locale)}</span>
                     <span className="trace-card-tags">
+                      {entry.variant && <span className="trace-card-variant">{pick(entry.variant, locale)}</span>}
                       {entry.sample && <span className="stamp-sm">{t(locale, 'sample.stamp')}</span>}
                       {entry.status === 'draft' && <span className="tag">{t(locale, 'home.draft')}</span>}
                     </span>

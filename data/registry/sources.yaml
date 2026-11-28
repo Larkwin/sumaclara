@@ -31,3 +31,15 @@ s-muestra-red-kr:            { name: Red eléctrica de Corea del Sur (muestra), 
 s-muestra-acv:               { name: Estudio de ciclo de vida de baterías (muestra), kind: study, fictional: true }
 s-muestra-rutas:             { name: Rutas de transporte habituales (muestra), kind: study, fictional: true }
 s-muestra-lista-laboral:     { name: Lista de riesgo laboral por país y producto (muestra), kind: registry, fictional: true }
+
+# Pineapple sample
+s-muestra-informe-marca2:    { name: Informe de BRAND2 (muestra), publisher: org-marca2, kind: company, fictional: true }
+s-muestra-registros-marca2:  { name: Registros de la empacadora de BRAND2 (muestra), publisher: org-marca2, kind: records, fictional: true }
+s-muestra-empaque:           { name: Materiales de empaque habituales (muestra), kind: study, fictional: true }
+s-muestra-cultivo:           { name: Prácticas habituales de cultivo de piña (muestra), kind: study, fictional: true }
+s-muestra-acv-pina:          { name: Estudio de ciclo de vida de la piña (muestra), kind: study, fictional: true }
+
+# Beer sample
+s-muestra-informe-marca3:    { name: Informe de BRAND3 (muestra), publisher: org-marca3, kind: company, fictional: true }
+s-muestra-registros-marca3:  { name: Registros de las cervecerías de BRAND3 (muestra), publisher: org-marca3, kind: records, fictional: true }
+s-muestra-acv-cerveza:       { name: Estudio de ciclo de vida de la cerveza (muestra), kind: study, fictional: true }

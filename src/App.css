@@ -86,6 +86,12 @@
   flex-wrap: wrap;
 }
 
+.trace-card-variant {
+  flex-basis: 100%;
+  color: var(--ink-3);
+  font-size: 15px;
+}
+
 .chev {
   grid-row: 1 / span 2;
   grid-column: 2;
@@ -180,6 +186,14 @@
 
 .notice span {
   flex: 1;
+}
+
+.notice.others {
+  flex-wrap: wrap;
+}
+
+.notice.others span {
+  flex-basis: 100%;
 }
 
 .saved h1 {

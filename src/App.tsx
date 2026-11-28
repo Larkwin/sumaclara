@@ -135,6 +135,10 @@ export default function App() {
         savedCopy={view.savedCopy}
         offline={!online}
         notice={view.notice}
+        openOther={(item) => {
+          const entry = catalogue?.find((e) => e.item === item)
+          return entry ? () => void openEntry(entry, view.back) : undefined
+        }}
       />
     )
   } else if (view.kind === 'link') {

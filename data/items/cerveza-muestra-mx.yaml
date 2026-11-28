@@ -1,0 +1,65 @@
+# The same BRAND3 beer, brewed in Mexico and imported. Sample. The other record
+# is brewed in Costa Rica (cerveza-muestra-cr.yaml). Same malt, different route.
+
+item:
+  id: cerveza-marca3-mx
+  product: cerveza-marca3
+  variant: Elaborada en México
+  kind: product
+  sample: true
+  status: published
+  map: world
+  per: botella
+  root: cerveza-mx
+  aliases: [cerveza, birra, botella de cerveza, cerveza importada]
+  here:
+    place: tienda-sj
+    activity: Vendida aquí
+    org: org-tienda
+    by: road
+    grade: documented
+    source: s-muestra-tienda
+    legs:
+      - { place: puerto-manzanillo, mode: road, location: { grade: typical, source: s-muestra-rutas } }
+      - { place: puerto-caldera, mode: sea, location: { grade: typical, source: s-muestra-rutas } }
+
+nodes:
+  cerveza-mx: { name: Una cerveza BRAND3, form: liquid, made_by: elaborar-cerveza-mx }
+
+steps:
+  elaborar-cerveza-mx:             # level 1: brewed in Guadalajara
+    title: Una cerveza BRAND3
+    summary: Elaborada en Guadalajara y traída por mar. La malta viene de Canadá, según la empresa.
+    place: cerveceria-guadalajara
+    location: { grade: documented, source: s-muestra-registros-marca3 }
+    operator: org-marca3
+    inputs:
+      - n: 1
+        node: malta-cebada
+        principal: true
+        by: rail
+        contains: { grade: documented, source: s-muestra-registros-marca3 }
+        origin:   { grade: disclosed, place: CA, source: s-muestra-informe-marca3 }
+        note: La misma malta que usa la cervecería de Costa Rica.
+      - n: 2
+        node: lupulo
+        contains: { grade: documented, source: s-muestra-registros-marca3 }
+        origin:   { grade: modelled, place: US, source: s-muestra-comercio }
+        note: País estimado con estadísticas de comercio.
+      - n: 3
+        node: agua-cerveza
+        contains: { grade: documented, source: s-muestra-registros-marca3 }
+        origin:   { grade: unknown, reason: La cervecería no publica de dónde toma el agua. }
+      - n: 4
+        node: botella-vidrio
+        contains: { grade: documented, source: s-muestra-registros-marca3 }
+        origin:   { grade: typical, place: MX, source: s-muestra-comercio }
+
+claims:
+  # Invented figures for the demo. The sample stamp and the "(muestra)" sources label them.
+  - { on: step/elaborar-cerveza-mx, measure: water, per: L de cerveza, value: { n: 3.8 }, unit: L, grade: disclosed, source: s-muestra-informe-marca3 }
+  - { on: item/cerveza-marca3-mx, measure: emissions, value: { n: 410 }, unit: g CO2e, grade: modelled, source: s-muestra-acv-cerveza }
+  - { on: item/cerveza-marca3-mx, measure: water, value: { n: 48 }, unit: L, grade: modelled, source: s-muestra-acv-cerveza }
+  - { on: item/cerveza-marca3-mx, measure: energy, value: { n: 230 }, unit: Wh, grade: modelled, source: s-muestra-acv-cerveza }
+  - { on: item/cerveza-marca3-mx, measure: land, value: null, grade: unknown, would_need: Dónde se cultivó la cebada. }
+  - { on: item/cerveza-marca3-mx, measure: producer_share, value: null, grade: unknown, would_need: "Precios pagados por la cebada, publicados." }

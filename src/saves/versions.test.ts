@@ -7,6 +7,7 @@ const entry = (hash: string): CatalogueEntry => ({
   hash,
   file: `bateria-marca-aa.${hash}.json`,
   title: { es: 'Una batería BRAND1' },
+  product: 'bateria-marca-aa',
   sample: true,
   status: 'published',
   map: 'world',

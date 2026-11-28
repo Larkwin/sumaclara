@@ -15,3 +15,7 @@ org-marca:          { name: BRAND1, kind: manufacturer, iso2: MX, fictional: tru
 org-refineria:      { name: REFINERY1, kind: refiner, iso2: KR, fictional: true }
 org-procesador:     { name: PROCESSOR1, kind: recycler, iso2: CA, fictional: true }
 org-tienda:         { name: SHOP1, kind: retailer, iso2: CR, fictional: true }
+
+# Pineapple and beer samples
+org-marca2:         { name: BRAND2, kind: grower, iso2: CR, fictional: true }
+org-marca3:         { name: BRAND3, kind: brewer, fictional: true }

@@ -91,6 +91,28 @@ describe('the real data', () => {
 
   // English is the default display language, so every item shown in the demo
   // needs all of its data text in English, or screens mix the two languages.
+  it('shows the pineapple farm as a gap in the record: named, but with no location', () => {
+    const pina = report.items['pina-marca2']
+    expect(pina.missing).toContainEqual(expect.objectContaining({ at: 'finca-marca2.lat', field: 'coordinates' }))
+    const b = build(ds, 'pina-marca2')
+    const farm = b.routes['pina-fresca'].stops[0]
+    expect(farm.place).toBe('finca-marca2')
+    expect(b.places['finca-marca2'].lat).toBeUndefined()
+    // No location, so the distance is not recorded rather than zero or unknown.
+    expect(calc(b, b.routes['pina-fresca'].distance).value).toEqual({ placeholder: '[not recorded]' })
+  })
+
+  it('links the two records of the BRAND3 beer, each naming the other', () => {
+    const cr = build(ds, 'cerveza-marca3-cr')
+    const mx = build(ds, 'cerveza-marca3-mx')
+    expect(cr.others).toEqual([{ item: 'cerveza-marca3-mx', variant: { es: 'Elaborada en México', en: 'Brewed in Mexico' } }])
+    expect(mx.others?.map((o) => o.item)).toEqual(['cerveza-marca3-cr'])
+    expect(cr.variant?.en).toBe('Brewed in Costa Rica')
+    // One product: the malt is one shared node, reached from both breweries.
+    expect(cr.nodes['malta-cebada']).toEqual(mx.nodes['malta-cebada'])
+    expect(build(ds, 'bateria-marca-aa').others).toBeUndefined()
+  })
+
   it('has English for every string of every item', () => {
     for (const id of Object.keys(report.items)) {
       const missing: Untranslated[] = []
@@ -141,8 +163,8 @@ interface Fixture {
   en?: string
 }
 
-function fixture(f: Fixture = {}) {
-  const item = `
+function fixtureItem(f: Fixture = {}): string {
+  return `
 item: { id: prueba, product: prueba, kind: product, sample: ${f.sample ?? false}, status: ${f.status ?? 'published'}, map: cr, per: unidad, root: producto }
 nodes:
   producto: { name: Producto, form: solid, made_by: ${f.madeBy ?? 'hacer'} }
@@ -167,7 +189,10 @@ ${f.originInputs ?? ''}
 claims:
 ${f.claims ?? '  - { on: item/prueba, measure: water, value: { n: 3 }, unit: L, grade: typical, source: s-a }'}
 `
-  return loadFromFiles({ ...registry, 'items/prueba.yaml': item, ...(f.en ? { 'i18n/en.yaml': f.en } : {}) })
+}
+
+function fixture(f: Fixture = {}) {
+  return loadFromFiles({ ...registry, 'items/prueba.yaml': fixtureItem(f), ...(f.en ? { 'i18n/en.yaml': f.en } : {}) })
 }
 
 const messages = (ds: ReturnType<typeof fixture>) => check(ds).errors.map((e) => `${e.file} ${e.path}: ${e.message}`)
@@ -238,6 +263,20 @@ describe('failures', () => {
     expect(messages(fixture({ operator: 'org-fake' }))).toContain(
       'items/prueba.yaml item.sample: a real item reaches the fictional organisation "org-fake"',
     )
+  })
+
+  it('needs a variant on each item when a product has several', () => {
+    const twin = loadFromFiles({
+      ...registry,
+      'items/prueba.yaml': fixtureItem(),
+      'items/gemela.yaml': `
+item: { id: gemela, product: prueba, variant: Hecha en B, kind: product, sample: false, status: draft, map: cr, per: unidad, root: gemelo }
+nodes:
+  gemelo: { name: Producto, form: solid }
+`,
+    })
+    expect(messages(twin)).toContain('items/prueba.yaml item.variant: product "prueba" has 2 items; each needs a variant')
+    expect(messages(twin).filter((m) => m.includes('gemela'))).toEqual([])
   })
 
   it('lets a sample use an invented company', () => {

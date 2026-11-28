@@ -34,6 +34,18 @@ export function check(ds: Dataset): CheckReport {
     report.warnings.push(...item.warnings)
   }
 
+  // One product, several items: each needs a variant to tell them apart.
+  const byProduct = new Map<string, string[]>()
+  for (const [id, item] of Object.entries(ds.items)) byProduct.set(item.product, [...(byProduct.get(item.product) ?? []), id])
+  for (const ids of byProduct.values()) {
+    if (ids.length < 2) continue
+    for (const id of ids) {
+      if (!ds.items[id].variant) {
+        report.errors.push({ file: ds.items[id].file, path: 'item.variant', message: `product "${ds.items[id].product}" has ${ids.length} items; each needs a variant` })
+      }
+    }
+  }
+
   const usedNodes = new Set(Object.values(report.items).flatMap((i) => i.reach.nodes))
   for (const [id, node] of Object.entries(ds.nodes)) {
     if (!usedNodes.has(id)) report.warnings.push({ file: node.file, path: `nodes.${id}`, message: 'no item uses this node' })

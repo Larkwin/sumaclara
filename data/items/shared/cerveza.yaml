@@ -1,0 +1,9 @@
+# Beer ingredients shared by both BRAND3 records. The two breweries buy the
+# same malt, so the node is written once; where it travelled sits on each link.
+# Sample data: see cerveza-muestra-*.yaml.
+
+nodes:
+  malta-cebada:   { name: Malta de cebada, form: grains }
+  lupulo:         { name: Lúpulo, form: other }
+  agua-cerveza:   { name: Agua, form: liquid }
+  botella-vidrio: { name: Botella de vidrio, form: container }

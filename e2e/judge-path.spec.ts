@@ -99,6 +99,30 @@ test('missing data: a draft shows gaps as "not recorded yet" and unknowns as fin
   await expect(page.locator('.peek')).toContainText('To know this would take: Where the farm is.')
 })
 
+test('missing data: the pineapple farm is named but its location is not recorded', async ({ page }) => {
+  await openTrace(page, /BRAND2/)
+  await page.getByRole('tab', { name: 'Journey' }).click()
+  await expect(page.locator('.stop', { hasText: 'BRAND2 farm' })).toContainText('Location not recorded yet')
+  await expect(page.locator('.info')).toContainText('Not recorded yet · 0 borders · 1 hand-off')
+
+  await page.getByRole('tab', { name: 'What it took' }).click()
+  await page.getByRole('button', { name: 'Environment' }).click()
+  await expect(page.locator('.tile', { hasText: 'Water' })).toContainText('Not recorded yet')
+  await page.locator('.tile', { hasText: 'Deforestation' }).click()
+  await expect(page.locator('.peek')).toContainText('Unknown')
+  await expect(page.locator('.peek')).toContainText('Where the farm is, to compare with forest maps.')
+})
+
+test('possible duplicate: the two BRAND3 beer records point at each other', async ({ page }) => {
+  await openTrace(page, /Brewed in Costa Rica/)
+  const others = page.locator('.notice.others')
+  await expect(others).toContainText('2 records, possibly the same product. This one: Brewed in Costa Rica.')
+  await others.getByRole('button', { name: 'Open: Brewed in Mexico' }).click()
+  await expect(others).toContainText('This one: Brewed in Mexico.')
+  await page.getByRole('tab', { name: 'Journey' }).click()
+  await expect(page.locator('.stop', { hasText: 'Brewery, Guadalajara' })).toBeVisible()
+})
+
 test('failure: a save that cannot reach the server stays on the phone and Try again sends it', async ({ page }) => {
   await serverDown(page, true)
   await openTrace(page, /BRAND1/)

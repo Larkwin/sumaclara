@@ -255,6 +255,8 @@ export function compileItem(ds: Dataset, report: ItemReport, untranslated?: Untr
     mapVersion,
     view,
     title: str.t(`node.${item.root}.name`, ds.nodes[item.root].name),
+    variant: str.maybe(`item.${item.id}.variant`, item.variant),
+    others: othersOf(ds, item.id, str),
     per: str.t(`item.${item.id}.per`, item.per),
     root: item.root,
     here,
@@ -274,12 +276,24 @@ export function compileItem(ds: Dataset, report: ItemReport, untranslated?: Untr
   return bundle
 }
 
+/** Other records of the same product, frozen into the bundle so a saved copy still names them. */
+function othersOf(ds: Dataset, itemId: string, str: Strings): Bundle['others'] {
+  const product = ds.items[itemId].product
+  const others = Object.values(ds.items)
+    .filter((i) => i.product === product && i.id !== itemId)
+    .sort((a, b) => a.id.localeCompare(b.id))
+    .map((i) => ({ item: i.id, variant: str.t(`item.${i.id}.variant`, i.variant ?? i.id) }))
+  return others.length ? others : undefined
+}
+
 export function catalogueEntry(ds: Dataset, bundle: Bundle, file: string): CatalogueEntry {
   return {
     item: bundle.item,
     hash: bundle.hash,
     file,
     title: bundle.title,
+    product: ds.items[bundle.item].product,
+    variant: bundle.variant,
     sample: bundle.sample,
     status: bundle.status,
     map: bundle.map,

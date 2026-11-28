@@ -147,3 +147,75 @@
 "measure.electricity_source.label": { text: "Electricity source", hash: "6395cd4b4235", origin: claude }  # Fuente de electricidad
 "measure.grid_renewable_share.label": { text: "Electricity from renewable sources", hash: "339031baf94c", origin: claude }  # Electricidad de fuentes renovables
 "item.cafe-tarrazu-taza.per": { text: "cup", hash: "a619c02c7f5c", origin: claude }  # taza
+
+# cerveza-marca3-cr
+"node.cerveza-cr.name": { text: "A BRAND3 beer", hash: "1e05689f4e2e", origin: claude }  # Una cerveza BRAND3
+"node.malta-cebada.name": { text: "Barley malt", hash: "a948b373cafe", origin: claude }  # Malta de cebada
+"node.lupulo.name": { text: "Hops", hash: "f2d7013b0134", origin: claude }  # Lúpulo
+"node.agua-cerveza.name": { text: "Water", hash: "b86ac1730441", origin: claude }  # Agua
+"node.botella-vidrio.name": { text: "Glass bottle", hash: "3fed12cfb137", origin: claude }  # Botella de vidrio
+"step.elaborar-cerveza-cr.inputs.1.note": { text: "The same malt the brewery in Mexico uses.", hash: "c5fc125398a4", origin: claude }  # La misma malta que usa la cervecería de México.
+"step.elaborar-cerveza-cr.inputs.2.note": { text: "Country estimated from trade statistics.", hash: "5c0cf2d028fc", origin: claude }  # País estimado con estadísticas de comercio.
+"step.elaborar-cerveza-cr.inputs.3.note": { text: "From the brewery’s own well.", hash: "4cd2a6d43545", origin: claude }  # De un pozo de la cervecería.
+"step.elaborar-cerveza-cr.title": { text: "A BRAND3 beer", hash: "1e05689f4e2e", origin: claude }  # Una cerveza BRAND3
+"step.elaborar-cerveza-cr.summary": { text: "Brewed in Cartago. The malt comes from Canada, according to the company.", hash: "bb81b3fa8f20", origin: claude }  # Elaborada en Cartago. La malta viene de Canadá, según la empresa.
+"claim.step/elaborar-cerveza-cr:water.per": { text: "L of beer", hash: "fb8b12d7b837", origin: claude }  # L de cerveza
+"claim.step/elaborar-cerveza-cr:energy_source.value.text": { text: "National power grid", hash: "02b57d8e32bf", origin: claude }  # Red eléctrica nacional
+"stop.leg:elaborar-cerveza-cr#1/0.activity": { text: "Arrived by sea", hash: "930325e43fe3", origin: claude }  # Llegó por mar
+"claim.item/cerveza-marca3-cr:land.would_need": { text: "Where the barley was grown.", hash: "cce7cabf1166", origin: claude }  # Dónde se cultivó la cebada.
+"claim.item/cerveza-marca3-cr:producer_share.would_need": { text: "Published prices paid for the barley.", hash: "e63ae753cb0b", origin: claude }  # Precios pagados por la cebada, publicados.
+"place.cerveceria-cartago.name": { text: "Brewery, Cartago", hash: "1e0367dd6a54", origin: claude }  # Cervecería, Cartago
+"place.puerto-moin.name": { text: "Puerto Moín", hash: "a2f120ad9f31", origin: claude }  # Puerto Moín
+"source.s-muestra-registros-marca3.name": { text: "BRAND3 brewery records (sample)", hash: "bc7bc1834ffa", origin: claude }  # Registros de las cervecerías de BRAND3 (muestra)
+"source.s-muestra-informe-marca3.name": { text: "BRAND3 report (sample)", hash: "c64e0e4409e7", origin: claude }  # Informe de BRAND3 (muestra)
+"source.s-muestra-acv-cerveza.name": { text: "Beer life-cycle study (sample)", hash: "7c050fb7b664", origin: claude }  # Estudio de ciclo de vida de la cerveza (muestra)
+"item.cerveza-marca3-cr.variant": { text: "Brewed in Costa Rica", hash: "ee572ae09c2b", origin: claude }  # Elaborada en Costa Rica
+"item.cerveza-marca3-mx.variant": { text: "Brewed in Mexico", hash: "d1f92c5cd4d3", origin: claude }  # Elaborada en México
+"item.cerveza-marca3-cr.per": { text: "bottle", hash: "423ef74f884b", origin: claude }  # botella
+
+# cerveza-marca3-mx
+"node.cerveza-mx.name": { text: "A BRAND3 beer", hash: "1e05689f4e2e", origin: claude }  # Una cerveza BRAND3
+"step.elaborar-cerveza-mx.inputs.1.note": { text: "The same malt the brewery in Costa Rica uses.", hash: "fc6426c4925d", origin: claude }  # La misma malta que usa la cervecería de Costa Rica.
+"step.elaborar-cerveza-mx.inputs.2.note": { text: "Country estimated from trade statistics.", hash: "5c0cf2d028fc", origin: claude }  # País estimado con estadísticas de comercio.
+"claim.elaborar-cerveza-mx#3.origin.reason": { text: "The brewery does not publish where it takes its water from.", hash: "6df63313c770", origin: claude }  # La cervecería no publica de dónde toma el agua.
+"step.elaborar-cerveza-mx.title": { text: "A BRAND3 beer", hash: "1e05689f4e2e", origin: claude }  # Una cerveza BRAND3
+"step.elaborar-cerveza-mx.summary": { text: "Brewed in Guadalajara and brought by sea. The malt comes from Canada, according to the company.", hash: "1eec96779765", origin: claude }  # Elaborada en Guadalajara y traída por mar. La malta viene de Canadá, según la empresa.
+"claim.step/elaborar-cerveza-mx:water.per": { text: "L of beer", hash: "fb8b12d7b837", origin: claude }  # L de cerveza
+"claim.item/cerveza-marca3-mx:land.would_need": { text: "Where the barley was grown.", hash: "cce7cabf1166", origin: claude }  # Dónde se cultivó la cebada.
+"claim.item/cerveza-marca3-mx:producer_share.would_need": { text: "Published prices paid for the barley.", hash: "e63ae753cb0b", origin: claude }  # Precios pagados por la cebada, publicados.
+"place.cerveceria-guadalajara.name": { text: "Brewery, Guadalajara", hash: "1af5bd1b359c", origin: claude }  # Cervecería, Guadalajara
+"item.cerveza-marca3-mx.per": { text: "bottle", hash: "423ef74f884b", origin: claude }  # botella
+
+# pina-marca2
+"node.pina.name": { text: "A BRAND2 pineapple", hash: "67900e6aa304", origin: claude }  # Una piña BRAND2
+"node.pina-fresca.name": { text: "Freshly picked pineapple", hash: "2b72a3d49617", origin: claude }  # Piña recién cosechada
+"node.hijuelos.name": { text: "Pineapple shoots", hash: "b645b8a43774", origin: claude }  # Hijuelos de piña
+"node.fertilizante.name": { text: "Fertiliser", hash: "30df38c662c6", origin: claude }  # Fertilizante
+"node.plaguicidas.name": { text: "Pesticides", hash: "55b1ef6095fe", origin: claude }  # Plaguicidas
+"node.cera-pina.name": { text: "Wax coating", hash: "75ff77a97b58", origin: claude }  # Recubrimiento de cera
+"node.caja-carton.name": { text: "Cardboard box", hash: "9bd7a32d79ac", origin: claude }  # Caja de cartón
+"step.empacar-pina.inputs.1.note": { text: "Picked on one of the company’s farms. Where the farm is has not been recorded.", hash: "fd2d3b65429c", origin: claude }  # Cosechada en una finca de la empresa. Dónde está la finca no se ha registrado.
+"step.empacar-pina.inputs.2.note": { text: "A thin layer that protects the fruit. Country estimated from trade statistics.", hash: "8689430e49b1", origin: claude }  # Una capa fina que protege la fruta. País estimado con estadísticas de comercio.
+"step.empacar-pina.inputs.3.note": { text: "Cardboard made in Costa Rica, as is usual for export fruit.", hash: "d3ff3b49989c", origin: claude }  # Cartón hecho en Costa Rica, lo habitual para la fruta de exportación.
+"step.empacar-pina.title": { text: "A BRAND2 pineapple", hash: "67900e6aa304", origin: claude }  # Una piña BRAND2
+"step.empacar-pina.summary": { text: "Packed in Pital, according to its records. The farm has no recorded location.", hash: "6ac294c01712", origin: claude }  # Empacada en Pital, según sus registros. La finca no tiene ubicación registrada.
+"claim.step/empacar-pina:wastewater_treatment.value.text": { text: "Wash water treated at the plant", hash: "941f996c95d9", origin: claude }  # Agua de lavado tratada en la planta
+"claim.org/org-marca2:certifications.value.list.0": { text: "GLOBALG.A.P.", hash: "d4259116c381", origin: claude }  # GLOBALG.A.P.
+"step.cosechar-pina.inputs.1.note": { text: "Shoots from earlier plants, replanted on the same farm.", hash: "eda221587143", origin: claude }  # Brotes de plantas anteriores, replantados en la misma finca.
+"step.cosechar-pina.inputs.2.note": { text: "Country estimated from trade statistics.", hash: "5c0cf2d028fc", origin: claude }  # País estimado con estadísticas de comercio.
+"claim.cosechar-pina#3.origin.reason": { text: "The company does not publish which products it uses or where they come from.", hash: "0178b1b37ba9", origin: claude }  # La empresa no publica qué productos usa ni de dónde vienen.
+"step.cosechar-pina.title": { text: "BRAND2 farm", hash: "b6913d061c1f", origin: claude }  # Finca de BRAND2
+"step.cosechar-pina.summary": { text: "The company says the pineapple comes from its farm, but where the farm is has not been recorded.", hash: "32abec96a920", origin: claude }  # La empresa dice que la piña viene de su finca, pero su ubicación no está registrada.
+"claim.step/cosechar-pina:water.per": { text: "kg", hash: "131ed734290d", origin: claude }  # kg
+"claim.step/cosechar-pina:pollution.would_need": { text: "Records of the pesticides applied on the farm.", hash: "7c8bbef135a9", origin: claude }  # Registros de los plaguicidas aplicados en la finca.
+"claim.item/pina-marca2:deforestation.would_need": { text: "Where the farm is, to compare with forest maps.", hash: "c0715cefe58e", origin: claude }  # La ubicación de la finca, para compararla con mapas de bosque.
+"claim.item/pina-marca2:pollution.would_need": { text: "Records of the pesticides applied on the farm.", hash: "7c8bbef135a9", origin: claude }  # Registros de los plaguicidas aplicados en la finca.
+"claim.item/pina-marca2:producer_share.would_need": { text: "Published wages and prices paid on the farm.", hash: "17e1ecb53c38", origin: claude }  # Salarios y precios pagados en la finca, publicados.
+"place.empacadora-pital.name": { text: "Packing plant, Pital", hash: "eb7fbdc41897", origin: claude }  # Empacadora, Pital
+"place.finca-marca2.name": { text: "BRAND2 farm", hash: "b6913d061c1f", origin: claude }  # Finca de BRAND2
+"source.s-muestra-registros-marca2.name": { text: "BRAND2 packing plant records (sample)", hash: "39052c7c70cd", origin: claude }  # Registros de la empacadora de BRAND2 (muestra)
+"source.s-muestra-informe-marca2.name": { text: "BRAND2 report (sample)", hash: "2211081dfa16", origin: claude }  # Informe de BRAND2 (muestra)
+"source.s-muestra-cultivo.name": { text: "Usual pineapple growing practices (sample)", hash: "b8a3764eb634", origin: claude }  # Prácticas habituales de cultivo de piña (muestra)
+"source.s-muestra-empaque.name": { text: "Usual packaging materials (sample)", hash: "2de8ae97136e", origin: claude }  # Materiales de empaque habituales (muestra)
+"source.s-muestra-acv-pina.name": { text: "Pineapple life-cycle study (sample)", hash: "e9f0376105ad", origin: claude }  # Estudio de ciclo de vida de la piña (muestra)
+"item.pina-marca2.per": { text: "pineapple", hash: "ce240f5b633f", origin: claude }  # piña

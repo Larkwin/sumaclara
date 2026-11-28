@@ -193,11 +193,19 @@ export function stopsFor(bundle: Bundle, route: string, locale: Locale): StopVie
   })
 }
 
+/** A count with its noun, singular or plural by the count itself ("1 border", "at least 3 borders"). */
+function counted(bundle: Bundle, claimId: string, noun: 'borders' | 'handoffs', locale: Locale): string {
+  const claim = bundle.claims[claimId]
+  const n = claim.value?.n
+  const form = n !== undefined && new Intl.PluralRules(locale).select(n) === 'one' ? 'one' : 'other'
+  return tf(locale, `journey.${noun}.${form}`, { n: formatValue(claim, locale) })
+}
+
 export function routeSummary(bundle: Bundle, route: string, locale: Locale): string {
   const r = bundle.routes[route]
   return tf(locale, 'journey.summary', {
     distance: formatValue(bundle.claims[r.distance], locale),
-    borders: formatValue(bundle.claims[r.borders], locale),
-    handoffs: formatValue(bundle.claims[r.handoffs], locale),
+    borders: counted(bundle, r.borders, 'borders', locale),
+    handoffs: counted(bundle, r.handoffs, 'handoffs', locale),
   })
 }

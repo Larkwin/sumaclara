@@ -134,6 +134,13 @@ export function RouteMap(props: {
   const alt = tf(locale, 'map.alt', { name: pick(bundle.nodes[route]?.name, locale), stops: [...new Set(named)].join('; ') })
   const textSize = 10 * u
   const inView = (x: number, y: number) => x > vx && x < vx + vw && y > vy && y < vy + vh
+  // A map name shows only if all of it fits: centred text about 0.7 em per letter, plus its letter spacing.
+  const fits = (x: number, y: number, text: string) => {
+    const half = (text.length * (0.7 * textSize + 1.5 * u)) / 2
+    return inView(x, y) && x - half > vx && x + half < vx + vw
+  }
+  const mapName = (l: BaseMap['labels'][number]) =>
+    l.country ? regionName(l.country, locale).toUpperCase() : locale === 'en' ? l.sea!.en : l.sea!.es
   const [fw, fh] = map.frame
 
   const pickStop = (i: number) => {
@@ -147,10 +154,10 @@ export function RouteMap(props: {
         <BaseLayer map={map} />
         <g className="map-names" fontSize={textSize} letterSpacing={1.5 * u}>
           {map.labels
-            .filter((l) => inView(l.x, l.y))
+            .filter((l) => fits(l.x, l.y, mapName(l)))
             .map((l, i) => (
               <text key={i} x={l.x} y={l.y} fontStyle={l.sea ? 'italic' : undefined}>
-                {l.country ? regionName(l.country, locale).toUpperCase() : locale === 'en' ? l.sea!.en : l.sea!.es}
+                {mapName(l)}
               </text>
             ))}
         </g>

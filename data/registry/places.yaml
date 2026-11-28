@@ -9,6 +9,8 @@ CA: { kind: country, iso2: CA, lat: 56.1, lon: -106.3, precision: centroid }
 KR: { kind: country, iso2: KR, lat: 36.5, lon: 127.9, precision: centroid }
 MX: { kind: country, iso2: MX, lat: 23.6, lon: -102.5, precision: centroid }
 CN: { kind: country, iso2: CN, lat: 35.0, lon: 103.0, precision: centroid }
+US: { kind: country, iso2: US, lat: 39.8, lon: -98.6, precision: centroid }
+DE: { kind: country, iso2: DE, lat: 51.2, lon: 10.4, precision: centroid }
 
 # Costa Rica, coffee (real; see the Coffee sourcing tab)
 cafeteria-sj:      { kind: site, iso2: CR, name: Cafetería en San José, lat: 9.9333, lon: -84.0833, precision: approx }
@@ -25,3 +27,13 @@ puerto-manzanillo: { kind: port, iso2: MX, name: Puerto de Manzanillo, lat: 19.0
 planta-mx:         { kind: site, iso2: MX, name: "Planta de baterías, Monterrey", lat: 25.67, lon: -100.31, precision: approx, fictional: true }
 puerto-caldera:    { kind: port, iso2: CR, name: Puerto Caldera, lat: 9.91, lon: -84.72, precision: approx }
 tienda-sj:         { kind: site, iso2: CR, name: Tienda en San José, lat: 9.93, lon: -84.08, precision: approx, fictional: true }
+
+# Pineapple sample: a real district, fictional sites. The farm's location is
+# deliberately not recorded: it is the trace's missing field.
+empacadora-pital:  { kind: site, iso2: CR, name: "Empacadora, Pital", lat: 10.45, lon: -84.27, precision: approx, fictional: true }
+finca-marca2:      { kind: site, iso2: CR, name: Finca de BRAND2, lat: "[##]", lon: "[##]", precision: approx, fictional: true }
+
+# Beer sample: one beer brewed in two places. Real ports and cities, fictional breweries.
+puerto-moin:            { kind: port, iso2: CR, name: Puerto Moín, lat: 10.0, lon: -83.08, precision: approx }
+cerveceria-cartago:     { kind: site, iso2: CR, name: "Cervecería, Cartago", lat: 9.86, lon: -83.92, precision: approx, fictional: true }
+cerveceria-guadalajara: { kind: site, iso2: MX, name: "Cervecería, Guadalajara", lat: 20.67, lon: -103.35, precision: approx, fictional: true }

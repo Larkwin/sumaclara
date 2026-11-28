@@ -1,6 +1,6 @@
 # Status
 
-Where the build stands, for whoever picks it up next. Updated 28 November 2026, on the `map-tour` branch: wide routes play a tour along the map.
+Where the build stands, for whoever picks it up next. Updated 28 November 2026, on the `demo-samples` branch: the BRAND2 pineapple and the two BRAND3 beer records.
 
 The design is in the [technical design doc](https://claude.ai/artifact/LLh1YE4CKJUWApG6LhHoR5), with the coffee sourcing sheet in its second tab. The [brief](https://claude.ai/artifact/7UTyfrjpwgy9mLNu4ZUqwA), [design handoff](https://claude.ai/artifact/Lf3rn2XnsJKhY3GGSf939M) and [prototype canvas](https://claude.ai/code/artifact/701fc3e6-c205-4632-9227-3047c7cc26f4) are the source of truth for the why and the UX.
 
@@ -9,17 +9,17 @@ The design is in the [technical design doc](https://claude.ai/artifact/LLh1YE4CK
 | Area | What exists | Where |
 | --- | --- | --- |
 | App shell | React, TypeScript, Vite, wrapped by Capacitor 8. App ID `co.larkwin.trace`, name "Trace", portrait only. iOS uses Swift Package Manager. Look F colours, bundled fonts. Opens in English; Spanish is one tap away (Español). | `src/`, `ios/`, `android/` |
-| Data | Shared registries, the ICE grid as a shared node, the Tarrazú coffee (real, `draft`, 45 fields still to source) and the BRAND1 battery (sample, `published`, invented figures labelled "(muestra)", "(sample)" in English, nothing missing). English for every data string of both items, in `data/i18n/en.yaml`. | `data/` |
+| Data | Shared registries, the ICE grid as a shared node, the Tarrazú coffee (real, `draft`, 45 fields still to source) and three samples, all `published`, with invented figures labelled "(muestra)", "(sample)" in English: the BRAND1 battery (round trip, nothing missing); the BRAND2 pineapple (missing field: its farm is named but has no location, and its water figure isn't recorded, next to explicit Unknowns); and the BRAND3 beer as two records of one product (possible duplicate: brewed in Cartago, or in Guadalajara and imported), sharing one malt node from `items/shared/cerveza.yaml`. English for every data string of every item, in `data/i18n/en.yaml`. | `data/` |
 | Data tools | Checker and compiler; `npm run data:strings` lists data text with no English, and a published item without full English fails the build. One bundle per item, named by content hash, plus a catalogue. Journey measures (distance, borders, hand-offs, share known, round trips) graded by their weakest input. | `tools/` |
-| Trace screen | One screen for every item: depth strip, Made of (stand-in shapes per form), Journey (the route on a map, then the same stops as a list), What it took, peek card, where the record stops. | `src/trace/` |
+| Trace screen | One screen for every item: depth strip, Made of (stand-in shapes per form), Journey (the route on a map, then the same stops as a list), What it took, peek card, where the record stops. An item of a product with several records says so at its top level ("2 records, possibly the same product. This one: Brewed in Costa Rica.") with a button to each other record, named by its `variant`; a saved copy keeps the names even where it can't open them. The home list shows the variant under the title. | `src/trace/` |
 | Maps | Two base maps drawn from Natural Earth (the world-atlas package, public domain): Costa Rica at 1:10m in Transverse Mercator on 84°W with a 50 km scale bar, and the world at 1:110m in Equal Earth centred on 160°W. `npm run maps` writes them; they're committed and ship inside the app. The compiler projects every route onto its trace's map: stop positions, great-circle lines, an arrow for a leg from beyond the Costa Rica map, and a crop of the world around the trace's stops. The app draws lines in ink (solid or dashed from the same rules as the list), markers by place precision, a cut mark after an unknown origin, labels as buttons that open the stop's card, and the lines drawing on in order. Traces saved before maps show the list alone. A wide route plays a tour the first time each part is shown in a session: the map flies along it a step at a time (short legs share a step), drawing each leg and naming the stops it reaches, then pulls back to the whole route, in about 5 to 12 seconds. Skip, tapping a stop, or choosing one in the list ends it; Replay plays it again. Which routes tour depends on the geometry alone (`src/trace/maptour.ts`): the battery's parts do, the coffee's one regional leg doesn't. No tour with reduced motion. | `data/registry/maps.yaml`, `tools/maps.ts`, `tools/lib/geo.ts`, `tools/lib/routemap.ts`, `src/maps/`, `src/trace/RouteMap.tsx` |
 | Saving | On the phone first with a frozen copy, then sent to the server. Retry, resend when back online, Saved screen, share links `/t/<id>`, newer-version notice, offline bar. | `src/saves/`, `src/SavedScreen.tsx` |
 | Backend | AWS as CDK code: S3 and CloudFront for the site, `/api` through API Gateway and Lambda to DynamoDB, and a GitHub OIDC deploy role. Live at https://d1ygma80xyigxw.cloudfront.net. | `infra/` |
 | CI | Every push and pull request: lint, unit tests, build, browser tests, infra tests and synth. Pushes to `main` deploy once these pass and `AWS_DEPLOY_ROLE_ARN` is set. | `.github/workflows/ci.yml` |
 
 **Tests, all passing locally (macOS, Node 26) and in GitHub Actions:**
-- 68 unit tests (`npm test`), including where places land on the maps, how labels are placed, and how a tour is planned.
-- 10 browser tests (`npm run e2e`): the judge's path in English, the route map and its labels, the map tour, offline reopen with the map, the switch to Spanish, and an iPhone SE-sized screen. They run with reduced motion, except the tour's own test.
+- 71 unit tests (`npm test`), including where places land on the maps, how labels are placed, how a tour is planned, the pineapple's unrecorded farm, the beer records naming each other, and a product with several items needing a variant on each.
+- 12 browser tests (`npm run e2e`): the judge's path in English, the route map and its labels, the map tour, the pineapple's missing field, the beer's two records, offline reopen with the map, the switch to Spanish, and an iPhone SE-sized screen. They run with reduced motion, except the tour's own test.
 - 32 infra tests (`npm test` in `infra/`).
 - A real `cdk synth` against the production build.
 
@@ -61,11 +61,12 @@ Account `040211217890`, region `us-east-1`. Set `AWS_REGION=us-east-1` for any l
 
 ## Next, in order
 
-1. **The rest of the demo set:**
-    - The pineapple (BRAND2) shows a missing field.
-    - The beer (BRAND3) shows a possible duplicate: the same beer brewed in two places.
-    - Two category traces, "Coffee, any origin" and "AA battery, any brand", with the `kind_of` fallback graded Typical. `kind_of` is in the schema and checked, but inheritance isn't implemented yet.
-    - Each new item needs its English in `data/i18n/en.yaml` before it can be published.
+1. **The two category traces**, "Coffee, any origin" and "AA battery, any brand", with the `kind_of` fallback graded Typical. `kind_of` is in the schema and checked, but inheritance isn't implemented yet. Plan, from a review on 28 November:
+    - Category traces are real, not samples, because the real coffee will point at its category. Every source must be one actually read; anything not found in reasonable time becomes an explicit Unknown ("no public source found yet").
+    - Inherit measures only for now, not inputs: BRAND1's parts are lithium-ion-like, while most real AA batteries are alkaline.
+    - `reach()` must follow `kind_of`, so inherited sources go through the fictional-record check and into the bundle.
+    - Taken claims are capped at Typical (a weaker grade stays weaker), remember `inherited_from`, reuse the category's translation keys, and lose to anything the item states, an explicit Unknown included. Say "from the category" in words on screen.
+    - First check which measures each item actually lacks; the battery states almost all of them.
 2. **Ask and Confirm.** On-device search over the catalogue's aliases. Photo matching through a second Lambda at `/api/match`, which holds the model key; this is the only place a model is used. Confirm with its no-match and possible-duplicate states. The current home list is a stand-in for both.
 3. **How to read, and the one-page site.** Both carry the map credit ("Map outlines: Natural Earth"; add "Cantons: geoBoundaries" if canton outlines arrive). Until then the credit sits under each map.
 4. **Coffee sourcing**, from the sourcing tab. Anything not found becomes an explicit Unknown. Change `status` to `published` only once `npm run data:check` shows 0 missing. Update the English for any Spanish that changes.
@@ -86,6 +87,7 @@ Account `040211217890`, region `us-east-1`. Set `AWS_REGION=us-east-1` for any l
 - **Drawings are the stand-in shapes, by choice**, one simple shape per form.
 - **Map limits.**
   - Los Santos is a dashed ring at its centre point, not its canton outlines. Those need geoBoundaries and a licence check.
+  - Country and sea names show only where the whole name fits in the view.
   - Crowded stops can go unlabelled on the whole-route view (Monterrey and Manzanillo on the battery's world map). The tour names them as it passes, and the list under the map names every stop.
   - The tour ran at a steady 60 fps on the iPhone 18 Pro simulator; not yet tried on a real phone.
   - On phones the list under the map is short and scrolls.
@@ -100,3 +102,5 @@ Account `040211217890`, region `us-east-1`. Set `AWS_REGION=us-east-1` for any l
 - **English data text was written in a Claude Code session** (`origin: claude` in `en.yaml`); a review by a fluent reader is welcome.
 - **Android has no camera permission** in its manifest yet. Also for Ask and Confirm.
 - **App icon and splash are Capacitor's defaults.**
+- **An origin given only as a country** (the beers' malt from Canada) is listed but not drawn on the Costa Rica map: a whole country isn't a point there, so no arrow comes in from the edge. The world map draws it as an area.
+- **The possible-duplicate state on Confirm** ("2 records · possibly the same", with each record's variant) comes with Ask and Confirm. Duplicate rows across different products (the design's `duplicate` table) aren't in the schema yet.

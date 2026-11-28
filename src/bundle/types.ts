@@ -189,6 +189,10 @@ export interface Bundle {
   /** The part of the map this trace shows: x, y, width, height in frame units. */
   view?: [number, number, number, number]
   title: Text
+  /** What tells this record apart from others of the same product. */
+  variant?: Text
+  /** Other records of the same product: possibly the same thing, from somewhere else. */
+  others?: { item: string; variant: Text }[]
   per: Text
   root: string
   here?: string
@@ -213,6 +217,9 @@ export interface CatalogueEntry {
   hash: string
   file: string
   title: Text
+  /** Items of one product are records of possibly the same thing. */
+  product: string
+  variant?: Text
   sample: boolean
   status: 'draft' | 'published'
   map: 'cr' | 'world'

@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react'
 import type { Bundle } from '../bundle/types.ts'
 import { gradeWord, t, tf, type Locale, type MessageKey } from '../i18n/index.ts'
 import type { SyncState } from '../saves/saves.ts'
+import { pick } from './format.ts'
 import { Journey } from './Journey.tsx'
 import { MadeOf } from './MadeOf.tsx'
 import { depthFor, levelFor, routeSummary, tookSummary, type Lens } from './model.ts'
@@ -47,8 +48,10 @@ export function TraceScreen(props: {
   savedCopy?: boolean
   offline?: boolean
   notice?: Notice
+  /** Opens another record of the same product, when this build can. */
+  openOther?: (item: string) => (() => void) | undefined
 }) {
-  const { bundle, locale, onExit, onSave, saved, savedCopy, offline, notice } = props
+  const { bundle, locale, onExit, onSave, saved, savedCopy, offline, notice, openOther } = props
   const [path, setPath] = useState<string[]>(() => startPath(bundle, props.initialPath))
   const [lens, setLens] = useState<Lens>(props.initialLens ?? 'made')
   const [sel, setSel] = useState<Selection | null>(null)
@@ -168,6 +171,24 @@ export function TraceScreen(props: {
           </button>
         ))}
       </nav>
+
+      {bundle.others && path.length === 1 && (
+        <div className="notice others">
+          <span>
+            {tf(locale, 'others.line', { n: bundle.others.length + 1, variant: pick(bundle.variant, locale) })}
+          </span>
+          {bundle.others.map((o) => {
+            const run = openOther?.(o.item)
+            const label = tf(locale, 'others.open', { variant: pick(o.variant, locale) })
+            // A saved copy opened without the catalogue still names the other record.
+            return run ? (
+              <button key={o.item} type="button" className="tap-outline small" onClick={run}>
+                {label}
+              </button>
+            ) : null
+          })}
+        </div>
+      )}
 
       {notice && (
         <div className="notice" role="status">

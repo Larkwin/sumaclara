@@ -157,6 +157,7 @@ export function reach(ds: Dataset, itemId: string): Reach {
     legs(item.here.legs, item.file, 'item.here')
   }
   text(item.per, item.file, 'item.per')
+  text(item.variant, item.file, 'item.variant')
 
   // Data stays where its source puts it: a context (a country and a commodity)
   // applies to a step in that country whose output is that commodity.

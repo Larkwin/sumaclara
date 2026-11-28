@@ -109,6 +109,8 @@ export const ItemIn = z
   .object({
     id,
     product: z.string(),
+    /** What tells this record apart from others of the same product, such as where it was made. */
+    variant: z.string().optional(),
     kind: z.enum(['product', 'service', 'category']),
     sample: z.boolean(),
     status: z.enum(['draft', 'published']),

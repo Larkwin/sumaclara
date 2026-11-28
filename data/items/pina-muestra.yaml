@@ -1,0 +1,93 @@
+# A BRAND2 pineapple. Sample: fictional company, sites and sources, in a real
+# pineapple district. Shows a missing field: the farm's location is not
+# recorded, so the map can't place the first stop and deforestation can't be
+# checked. Water is "Not recorded yet" too, next to explicit Unknowns.
+
+item:
+  id: pina-marca2
+  product: pina-marca2
+  kind: product
+  sample: true
+  status: published
+  map: cr
+  per: piña
+  root: pina
+  aliases: [piña, piña dorada, fruta]
+  here:
+    place: tienda-sj
+    activity: Vendida aquí
+    org: org-tienda
+    by: road
+    grade: documented
+    source: s-muestra-tienda
+
+nodes:
+  pina:         { name: Una piña BRAND2, form: fruit, made_by: empacar-pina }
+  pina-fresca:  { name: Piña recién cosechada, form: fruit, made_by: cosechar-pina }
+  cera-pina:    { name: Recubrimiento de cera, form: liquid }
+  caja-carton:  { name: Caja de cartón, form: container }
+  hijuelos:     { name: Hijuelos de piña, form: other }
+  fertilizante: { name: Fertilizante, form: grains }
+  plaguicidas:  { name: Plaguicidas, form: liquid }
+
+steps:
+  empacar-pina:                    # level 1: the pineapple, packed at Pital
+    title: Una piña BRAND2
+    summary: Empacada en Pital, según sus registros. La finca no tiene ubicación registrada.
+    place: empacadora-pital
+    location: { grade: documented, source: s-muestra-registros-marca2 }
+    operator: org-marca2
+    inputs:
+      - n: 1
+        node: pina-fresca
+        principal: true
+        by: road
+        contains: { grade: documented, source: s-muestra-registros-marca2 }
+        origin:   { grade: disclosed, source: s-muestra-informe-marca2 }
+        note: Cosechada en una finca de la empresa. Dónde está la finca no se ha registrado.
+      - n: 2
+        node: cera-pina
+        contains: { grade: typical, source: s-muestra-empaque }
+        origin:   { grade: modelled, place: US, source: s-muestra-comercio }
+        note: Una capa fina que protege la fruta. País estimado con estadísticas de comercio.
+      - n: 3
+        node: caja-carton
+        contains: { grade: documented, source: s-muestra-registros-marca2 }
+        origin:   { grade: typical, place: CR, source: s-muestra-empaque }
+        note: Cartón hecho en Costa Rica, lo habitual para la fruta de exportación.
+
+  cosechar-pina:                   # level 2: the farm, place known by name only
+    title: Finca de BRAND2
+    summary: La empresa dice que la piña viene de su finca, pero su ubicación no está registrada.
+    place: finca-marca2
+    location: { grade: disclosed, source: s-muestra-informe-marca2 }
+    operator: org-marca2
+    inputs:
+      - n: 1
+        node: hijuelos
+        principal: true
+        contains: { grade: typical, source: s-muestra-cultivo }
+        origin:   { grade: disclosed, place: finca-marca2, source: s-muestra-informe-marca2 }
+        note: Brotes de plantas anteriores, replantados en la misma finca.
+      - n: 2
+        node: fertilizante
+        contains: { grade: typical, source: s-muestra-cultivo }
+        origin:   { grade: modelled, place: CN, source: s-muestra-comercio }
+        note: País estimado con estadísticas de comercio.
+      - n: 3
+        node: plaguicidas
+        contains: { grade: typical, source: s-muestra-cultivo }
+        origin:   { grade: unknown, reason: La empresa no publica qué productos usa ni de dónde vienen. }
+
+claims:
+  # Invented figures for the demo. The sample stamp and the "(muestra)" sources label them.
+  - { on: step/cosechar-pina, measure: water, per: kg, value: { n: "[##]" }, unit: L, grade: disclosed, source: s-muestra-informe-marca2 }
+  - { on: step/cosechar-pina, measure: pollution, value: null, grade: unknown, would_need: Registros de los plaguicidas aplicados en la finca. }
+  - { on: step/empacar-pina, measure: wastewater_treatment, value: { text: Agua de lavado tratada en la planta }, grade: documented, source: s-muestra-registros-marca2 }
+  - { on: org/org-marca2, measure: certifications, value: { list: [GLOBALG.A.P.] }, grade: disclosed, source: s-muestra-informe-marca2 }
+  - { on: item/pina-marca2, measure: emissions, value: { n: 640 }, unit: g CO2e, grade: modelled, source: s-muestra-acv-pina }
+  - { on: item/pina-marca2, measure: water, value: { n: "[##]" }, unit: L, grade: typical, source: s-muestra-acv-pina }
+  - { on: item/pina-marca2, measure: land, value: { n: 0.2 }, unit: m², grade: modelled, source: s-muestra-acv-pina }
+  - { on: item/pina-marca2, measure: deforestation, value: null, grade: unknown, would_need: "La ubicación de la finca, para compararla con mapas de bosque." }
+  - { on: item/pina-marca2, measure: pollution, value: null, grade: unknown, would_need: Registros de los plaguicidas aplicados en la finca. }
+  - { on: item/pina-marca2, measure: producer_share, value: null, grade: unknown, would_need: "Salarios y precios pagados en la finca, publicados." }
