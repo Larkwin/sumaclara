@@ -103,7 +103,7 @@ test('missing data: the pineapple farm is named but its location is not recorded
   await openTrace(page, /BRAND2/)
   await page.getByRole('tab', { name: 'Journey' }).click()
   await expect(page.locator('.stop', { hasText: 'BRAND2 farm' })).toContainText('Location not recorded yet')
-  await expect(page.locator('.info')).toContainText('Not recorded yet · 0 borders · 1 hand-off')
+  await expect(page.locator('.info')).toContainText('Distance travelled: not recorded yet · 0 borders · 1 hand-off')
 
   await page.getByRole('tab', { name: 'What it took' }).click()
   await page.getByRole('button', { name: 'Environment' }).click()
@@ -121,6 +121,48 @@ test('possible duplicate: the two BRAND3 beer records point at each other', asyn
   await expect(others).toContainText('This one: Brewed in Mexico.')
   await page.getByRole('tab', { name: 'Journey' }).click()
   await expect(page.locator('.stop', { hasText: 'Brewery, Guadalajara' })).toBeVisible()
+})
+
+test('category: "Coffee, any origin" is listed after the products and backs the Tarrazú cup', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.locator('.trace-card-title').first()).toBeVisible()
+  const titles = await page.locator('.trace-card-title').allTextContents()
+  expect(titles.slice(-2).sort()).toEqual(['AA battery, any brand', 'Coffee, any origin'])
+  await page.getByRole('button', { name: /Coffee, any origin/ }).click()
+  await expect(page.locator('.stage-made')).toBeVisible()
+  await page.getByRole('tab', { name: 'What it took' }).click()
+  // A category has no journey of its own to count.
+  await expect(page.getByRole('button', { name: 'Journey', exact: true })).toHaveCount(0)
+  await page.getByRole('button', { name: 'Environment' }).click()
+  await expect(page.locator('.tile', { hasText: 'Deforestation' })).toContainText('Unknown')
+})
+
+test('ask: search finds both beer records, opens one, and Back returns to the results', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('searchbox').fill('cerveza')
+  await page.getByRole('button', { name: 'Search', exact: true }).click()
+  await expect(page.getByRole('heading', { name: 'Is this what you mean?' })).toBeVisible()
+  await expect(page.locator('.confirm-group')).toContainText('2 records, possibly the same product')
+  await page.getByRole('button', { name: /Brewed in Mexico/ }).click()
+  await expect(page.locator('.notice.others')).toContainText('This one: Brewed in Mexico.')
+  await back(page).click()
+  await expect(page.getByRole('heading', { name: 'Is this what you mean?' })).toBeVisible()
+})
+
+test('ask: the Tarrazú cup comes with its category, marked Typical; an unknown word says so', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('searchbox').fill('café tarrazú')
+  await page.getByRole('searchbox').press('Enter')
+  const category = page.locator('.trace-card.category')
+  await expect(category).toContainText('Coffee, any origin')
+  await expect(category).toContainText('Category · Typical')
+
+  await page.getByRole('button', { name: 'Search again' }).click()
+  await expect(page.getByRole('searchbox')).toHaveValue('café tarrazú')
+  await page.getByRole('searchbox').fill('zapatos')
+  await page.getByRole('searchbox').press('Enter')
+  await expect(page.getByRole('heading', { name: 'No trace for “zapatos” yet.' })).toBeVisible()
+  await expect(page.locator('.trace-card')).toHaveCount(0)
 })
 
 test('failure: a save that cannot reach the server stays on the phone and Try again sends it', async ({ page }) => {
@@ -166,7 +208,7 @@ test('language: Español switches the screens and the data text to Spanish', asy
   await expect(page.locator('html')).toHaveAttribute('lang', 'en')
   await page.getByRole('button', { name: 'Español' }).click()
   await expect(page.locator('html')).toHaveAttribute('lang', 'es')
-  await expect(page.getByRole('heading', { name: 'Rastreos', exact: true })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'O abra un rastreo', exact: true })).toBeVisible()
 
   await page.getByRole('button', { name: /BRAND1/ }).click()
   await expect(page.locator('h1')).toHaveText('Una batería BRAND1')

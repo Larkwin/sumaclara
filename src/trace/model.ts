@@ -193,18 +193,29 @@ export function stopsFor(bundle: Bundle, route: string, locale: Locale): StopVie
   })
 }
 
-/** A count with its noun, singular or plural by the count itself ("1 border", "at least 3 borders"). */
+/**
+ * A count with its noun, singular or plural by the count itself ("1 border",
+ * "at least 3 borders"). Without a number it reads as the measure and its state.
+ */
 function counted(bundle: Bundle, claimId: string, noun: 'borders' | 'handoffs', locale: Locale): string {
   const claim = bundle.claims[claimId]
   const n = claim.value?.n
-  const form = n !== undefined && new Intl.PluralRules(locale).select(n) === 'one' ? 'one' : 'other'
+  if (n === undefined) return labelled(bundle, claimId, locale)
+  const form = new Intl.PluralRules(locale).select(n) === 'one' ? 'one' : 'other'
   return tf(locale, `journey.${noun}.${form}`, { n: formatValue(claim, locale) })
+}
+
+function labelled(bundle: Bundle, claimId: string, locale: Locale): string {
+  const claim = bundle.claims[claimId]
+  const value = formatValue(claim, locale)
+  if (claim.value?.n !== undefined) return value
+  return tf(locale, 'journey.labelled', { label: pick(bundle.measures[claim.m ?? '']?.label, locale), value: value.toLowerCase() })
 }
 
 export function routeSummary(bundle: Bundle, route: string, locale: Locale): string {
   const r = bundle.routes[route]
   return tf(locale, 'journey.summary', {
-    distance: formatValue(bundle.claims[r.distance], locale),
+    distance: labelled(bundle, r.distance, locale),
     borders: counted(bundle, r.borders, 'borders', locale),
     handoffs: counted(bundle, r.handoffs, 'handoffs', locale),
   })

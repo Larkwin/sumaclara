@@ -43,3 +43,11 @@ s-muestra-acv-pina:          { name: Estudio de ciclo de vida de la piña (muest
 s-muestra-informe-marca3:    { name: Informe de BRAND3 (muestra), publisher: org-marca3, kind: company, fictional: true }
 s-muestra-registros-marca3:  { name: Registros de las cervecerías de BRAND3 (muestra), publisher: org-marca3, kind: records, fictional: true }
 s-muestra-acv-cerveza:       { name: Estudio de ciclo de vida de la cerveza (muestra), kind: study, fictional: true }
+
+# Category traces (real, draft until sourced; see STATUS, "Research batch")
+s-tipico-acv-cafe:        { name: "[Emisiones y uso de tierra por kg de café, promedio mundial]", kind: study }
+s-tipico-agua-cafe:       { name: "[Huella hídrica de una taza de café]", kind: study }
+s-tipico-produccion-cafe: { name: "[Producción mundial de café por país]", kind: statistics }
+s-tipico-pila:            { name: "[Composición de una pila AA alcalina, hoja de seguridad]", kind: company }
+s-tipico-acv-pila:        { name: "[Ciclo de vida de una pila AA alcalina]", kind: study }
+s-tipico-comercio-pilas:  { name: "[Exportaciones de pilas alcalinas por país]", kind: statistics }

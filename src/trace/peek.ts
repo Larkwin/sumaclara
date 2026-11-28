@@ -56,6 +56,7 @@ export function peekFor(bundle: Bundle, level: Level, sel: Selection, route: str
       ...(pick(claim.note, locale) ? [pick(claim.note, locale)] : []),
       ...(pick(claim.reason, locale) ? [pick(claim.reason, locale)] : []),
       ...wouldNeed(claim, locale),
+      ...(claim.from && bundle.kindOf ? [tf(locale, 'peek.fromCategory', { name: pick(bundle.kindOf.title, locale) })] : []),
     ]
     return {
       title: pick(bundle.measures[claim.m]?.label, locale),

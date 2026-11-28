@@ -113,6 +113,15 @@ describe('the real data', () => {
     expect(build(ds, 'bateria-marca-aa').others).toBeUndefined()
   })
 
+  it('links the coffee to its category, which only gives figures it has sourced', () => {
+    const b = build(ds, 'cafe-tarrazu-taza')
+    expect(b.kindOf).toEqual({ item: 'cafe-cualquier-origen', title: { es: 'Café, cualquier origen', en: 'Coffee, any origin' } })
+    for (const id of b.took.filter((id) => b.claims[id].from)) {
+      expect(b.claims[id].value?.placeholder, id).toBeUndefined()
+      expect(['typical', 'modelled', 'unknown'], id).toContain(b.claims[id].grade)
+    }
+  })
+
   it('has English for every string of every item', () => {
     for (const id of Object.keys(report.items)) {
       const missing: Untranslated[] = []
@@ -146,6 +155,8 @@ s-fake: { name: Fuente (muestra), kind: study, fictional: true }
 `,
   'registry/measures.yaml': `
 water:    { group: environment, value: quantity, unit: L, label: Agua }
+emissions: { group: environment, value: quantity, unit: g CO2e, label: Emisiones }
+land:     { group: environment, value: quantity, unit: m², label: Tierra }
 distance: { group: journey, value: quantity, unit: km, label: Distancia, computed: true }
 `,
   'registry/contexts.yaml': '{}',
@@ -159,13 +170,14 @@ interface Fixture {
   madeBy?: string
   originInputs?: string
   claims?: string
+  kindOf?: string
   /** data/i18n/en.yaml */
   en?: string
 }
 
 function fixtureItem(f: Fixture = {}): string {
   return `
-item: { id: prueba, product: prueba, kind: product, sample: ${f.sample ?? false}, status: ${f.status ?? 'published'}, map: cr, per: unidad, root: producto }
+item: { id: prueba, product: prueba, kind: product, sample: ${f.sample ?? false}, status: ${f.status ?? 'published'}, map: cr, per: unidad, root: producto${f.kindOf ? `, kind_of: ${f.kindOf}` : ''} }
 nodes:
   producto: { name: Producto, form: solid, made_by: ${f.madeBy ?? 'hacer'} }
   materia:  { name: Materia, form: solid, made_by: origen }
@@ -249,6 +261,99 @@ describe('missing data', () => {
       claims: '  - { on: item/prueba, measure: water, value: { n: 3 }, unit: L, grade: typical }',
     })
     expect(check(ds).items.prueba.missing).toContainEqual(expect.objectContaining({ field: 'source' }))
+  })
+})
+
+// ---------------------------------------------------------------------------
+// Category fallback: an item takes the measures it lacks from its category
+// ---------------------------------------------------------------------------
+
+const categoryFile = (claims: string, kind = 'category') => `
+item: { id: categoria, product: categoria, kind: ${kind}, sample: false, status: published, map: cr, per: unidad, root: tipico }
+nodes:
+  tipico: { name: Producto típico, form: solid, made_by: hacer-tipico }
+steps:
+  hacer-tipico:
+    title: Producto típico
+    location: { grade: unknown, reason: Se hace en cualquier lugar. }
+claims:
+${claims}
+`
+const categoryClaims = `
+  - { on: item/categoria, measure: water, value: { n: 9 }, unit: L, grade: documented, source: s-a }
+  - { on: item/categoria, measure: emissions, value: { n: 100 }, unit: g CO2e, grade: modelled, source: s-a }
+  - { on: item/categoria, measure: land, value: { n: 5 }, unit: m², grade: typical, source: s-a }
+`
+function withCategory(itemClaims: string, claims = categoryClaims, kind = 'category') {
+  return loadFromFiles({
+    ...registry,
+    'items/prueba.yaml': fixtureItem({ kindOf: 'categoria', claims: itemClaims }),
+    'items/categoria.yaml': categoryFile(claims, kind),
+  })
+}
+
+describe('category fallback', () => {
+  it('fills the measures an item lacks, capped at Typical, keeping a weaker grade weaker', () => {
+    const ds = withCategory('  - { on: item/prueba, measure: land, value: null, grade: unknown, would_need: Saber dónde. }')
+    expect(messages(ds)).toEqual([])
+    const b = build(ds, 'prueba')
+    expect(b.kindOf?.item).toBe('categoria')
+    // Documented in the category, so Typical here; Estimate stays an Estimate.
+    expect(b.claims['item/categoria:water']).toMatchObject({ grade: 'typical', value: { n: 9 }, from: 'categoria' })
+    expect(b.claims['item/categoria:emissions']).toMatchObject({ grade: 'modelled', from: 'categoria' })
+    // The item's explicit Unknown wins over the category's figure.
+    expect(b.took).toContain('item/prueba:land')
+    expect(b.took).not.toContain('item/categoria:land')
+    expect(b.claims['item/prueba:land'].from).toBeUndefined()
+  })
+
+  it('fills a placeholder on screen but still lists it as missing', () => {
+    const ds = withCategory('  - { on: item/prueba, measure: water, value: { n: "[##]" }, unit: L, grade: typical, source: s-a }')
+    const report = check(ds)
+    expect(report.items.prueba.missing).toContainEqual(expect.objectContaining({ field: 'value' }))
+    const b = compileItem(ds, report.items.prueba)
+    expect(b.took).toContain('item/categoria:water')
+    expect(b.took).not.toContain('item/prueba:water')
+  })
+
+  it('takes nothing from a category still waiting for its own figure', () => {
+    const ds = withCategory(
+      '  - { on: item/prueba, measure: water, value: { n: "[##]" }, unit: L, grade: typical, source: s-a }',
+      '  - { on: item/categoria, measure: water, value: { n: "[##]" }, unit: L, grade: typical, source: s-a }',
+    )
+    const b = build(ds, 'prueba')
+    expect(b.took).toContain('item/prueba:water')
+    expect(b.took).not.toContain('item/categoria:water')
+  })
+
+  it('keeps the category’s claim ids, so its English applies', () => {
+    const en = `"claim.item/categoria:land.would_need": { text: "Knowing where.", hash: "${hash12('Saber dónde.')}" }`
+    const ds = loadFromFiles({
+      ...registry,
+      'items/prueba.yaml': fixtureItem({ kindOf: 'categoria', claims: '  []' }),
+      'items/categoria.yaml': categoryFile('  - { on: item/categoria, measure: land, value: null, grade: unknown, would_need: Saber dónde. }'),
+      'i18n/en.yaml': en,
+    })
+    const b = build(ds, 'prueba')
+    expect(b.claims['item/categoria:land'].wouldNeed).toEqual({ es: 'Saber dónde.', en: 'Knowing where.' })
+  })
+
+  it('builds a category made anywhere, with its place an explicit Unknown', () => {
+    const report = check(withCategory('  []'))
+    expect(report.items.categoria.missing).toEqual([])
+    const b = build(withCategory('  []'), 'categoria')
+    expect(b.routes).toEqual({})
+  })
+
+  it('stops a real item from reaching an invented source through its category', () => {
+    const ds = withCategory('  []', '  - { on: item/categoria, measure: water, value: { n: 9 }, unit: L, grade: typical, source: s-fake }')
+    expect(messages(ds)).toContain('items/prueba.yaml item.sample: a real item reaches the fictional source "s-fake"')
+  })
+
+  it('refuses kind_of pointing at an item that is not a category', () => {
+    expect(messages(withCategory('  []', categoryClaims, 'product'))).toContain(
+      'items/prueba.yaml item.kind_of: "categoria" is not a category item',
+    )
   })
 })
 

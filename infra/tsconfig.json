@@ -13,5 +13,5 @@
     "noUnusedLocals": true,
     "noUnusedParameters": true
   },
-  "include": ["bin", "lib", "lambda", "test"]
+  "include": ["bin", "lib", "lambda", "scripts", "test"]
 }

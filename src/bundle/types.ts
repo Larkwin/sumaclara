@@ -59,6 +59,8 @@ export interface Claim {
   wouldNeed?: Text
   /** Present on figures the compiler calculated. */
   calc?: { basis: 'great-circle' | 'count'; atLeast: boolean }
+  /** The category item this figure was taken from, because the item has none of its own. */
+  from?: string
 }
 
 export interface BNode {
@@ -191,6 +193,8 @@ export interface Bundle {
   title: Text
   /** What tells this record apart from others of the same product. */
   variant?: Text
+  /** The category this item is a kind of; it fills the measures the item lacks. */
+  kindOf?: { item: string; title: Text }
   /** Other records of the same product: possibly the same thing, from somewhere else. */
   others?: { item: string; variant: Text }[]
   per: Text
@@ -219,6 +223,9 @@ export interface CatalogueEntry {
   title: Text
   /** Items of one product are records of possibly the same thing. */
   product: string
+  kind: 'product' | 'service' | 'category'
+  /** The category this item is a kind of, offered beside it on Confirm. */
+  kindOf?: string
   variant?: Text
   sample: boolean
   status: 'draft' | 'published'

@@ -1,0 +1,45 @@
+# Coffee, any origin. A real category trace: typical figures for a cup of
+# coffee whose origin isn't known. It is the fallback when a photo or search
+# finds no product, and it fills what the Tarrazú cup lacks (kind_of there).
+# Draft until its placeholders are sourced (STATUS, "Research batch").
+
+item:
+  id: cafe-cualquier-origen
+  product: cafe-cualquier-origen
+  kind: category
+  sample: false
+  status: draft
+  map: world
+  per: taza
+  root: cafe-tipico
+  aliases: [café, taza de café, cafecito, café de cualquier origen]
+
+nodes:
+  cafe-tipico:        { name: "Café, cualquier origen", form: liquid, made_by: preparar-cafe-tipico }
+  cafe-molido-tipico: { name: Café molido, form: powder }
+  agua-tipica:        { name: Agua, form: liquid }
+
+steps:
+  preparar-cafe-tipico:
+    title: "Café, cualquier origen"
+    summary: Cifras típicas de una taza de café. De dónde viene y quién lo preparó no se sabe.
+    location: { grade: unknown, reason: "Una categoría: puede prepararse en cualquier lugar." }
+    inputs:
+      - n: 1
+        node: cafe-molido-tipico
+        principal: true
+        contains: { grade: typical, source: s-receta-tipica }
+        amount:   { value: { n: "[##]" }, unit: g, grade: typical, source: s-receta-tipica }
+        origin:   { grade: typical, place: "[mayor productor]", source: s-tipico-produccion-cafe }
+        note: El país que más café produce. De dónde viene esta taza no se sabe.
+      - n: 2
+        node: agua-tipica
+        contains: { grade: typical, source: s-receta-tipica }
+        origin:   { grade: unknown, reason: Depende de dónde se prepare. }
+
+claims:
+  - { on: item/cafe-cualquier-origen, measure: emissions, per: kg de café, value: { n: "[##]" }, unit: g CO2e, grade: modelled, source: s-tipico-acv-cafe }
+  - { on: item/cafe-cualquier-origen, measure: water, value: { n: "[##]" }, unit: L, grade: modelled, source: s-tipico-agua-cafe }
+  - { on: item/cafe-cualquier-origen, measure: land, per: kg de café, value: { n: "[##]" }, unit: m², grade: modelled, source: s-tipico-acv-cafe }
+  - { on: item/cafe-cualquier-origen, measure: deforestation, value: null, grade: unknown, reason: "Depende de la finca: dónde está y desde cuándo se cultiva." }
+  - { on: item/cafe-cualquier-origen, measure: producer_share, value: null, grade: unknown, reason: Depende del país y del año. }

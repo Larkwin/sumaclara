@@ -1,9 +1,10 @@
-// A plain list of the traces in the catalogue. Stands in for Ask (photo and
-// search) and Confirm, which come later.
+// Ask: search the catalogue by name, or open a trace from the list. Search runs
+// on the phone, so it works offline. Photo matching comes next.
 import { BottomNav, type Tab } from './BottomNav.tsx'
 import type { CatalogueEntry } from './bundle/types.ts'
+import { terms } from './ask/search.ts'
+import { TraceCard } from './ask/TraceCard.tsx'
 import { t, type Locale } from './i18n/index.ts'
-import { pick } from './trace/format.ts'
 
 export function Home(props: {
   locale: Locale
@@ -14,8 +15,11 @@ export function Home(props: {
   onOpen: (entry: CatalogueEntry) => void
   onGo: (tab: Tab) => void
   onSwitchLanguage: () => void
+  query: string
+  onQuery: (query: string) => void
+  onSearch: (query: string) => void
 }) {
-  const { locale, catalogue, error, offline, onRetry, onOpen, onGo, onSwitchLanguage } = props
+  const { locale, catalogue, error, offline, onRetry, onOpen, onGo, onSwitchLanguage, query, onQuery, onSearch } = props
   return (
     <div className="screen with-nav">
       {offline && (
@@ -32,6 +36,31 @@ export function Home(props: {
         </header>
         <p className="tagline">{t(locale, 'app.tagline')}</p>
 
+        <form
+          className="ask"
+          role="search"
+          onSubmit={(e) => {
+            e.preventDefault()
+            if (terms(query).length) onSearch(query)
+          }}
+        >
+          <label htmlFor="ask-q">{t(locale, 'ask.label')}</label>
+          <div className="ask-row">
+            <input
+              id="ask-q"
+              type="search"
+              value={query}
+              placeholder={t(locale, 'ask.placeholder')}
+              autoComplete="off"
+              enterKeyHint="search"
+              onChange={(e) => onQuery(e.target.value)}
+            />
+            <button type="submit" className="tap-outline">
+              {t(locale, 'ask.search')}
+            </button>
+          </div>
+        </form>
+
         <section aria-labelledby="traces">
           <h2 id="traces">{t(locale, 'home.heading')}</h2>
           {error ? (
@@ -45,19 +74,9 @@ export function Home(props: {
             <p className="muted">{t(locale, 'home.loading')}</p>
           ) : (
             <ul className="trace-list">
-              {catalogue.map((entry) => (
+              {[...catalogue.filter((e) => e.kind !== 'category'), ...catalogue.filter((e) => e.kind === 'category')].map((entry) => (
                 <li key={entry.item}>
-                  <button type="button" className="trace-card" onClick={() => onOpen(entry)}>
-                    <span className="trace-card-title">{pick(entry.title, locale)}</span>
-                    <span className="trace-card-tags">
-                      {entry.variant && <span className="trace-card-variant">{pick(entry.variant, locale)}</span>}
-                      {entry.sample && <span className="stamp-sm">{t(locale, 'sample.stamp')}</span>}
-                      {entry.status === 'draft' && <span className="tag">{t(locale, 'home.draft')}</span>}
-                    </span>
-                    <span className="chev" aria-hidden="true">
-                      ›
-                    </span>
-                  </button>
+                  <TraceCard entry={entry} locale={locale} onOpen={onOpen} />
                 </li>
               ))}
             </ul>

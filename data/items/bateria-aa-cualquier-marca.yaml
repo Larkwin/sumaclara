@@ -1,0 +1,58 @@
+# AA battery, any brand. A real category trace: a typical alkaline AA cell,
+# the kind most AA batteries sold are. The fallback for batteries when a photo
+# or search finds no product. The BRAND1 sample is not linked to it: its
+# chemistry is lithium-like, so these figures would not fit it.
+# Draft until its placeholders are sourced (STATUS, "Research batch").
+
+item:
+  id: bateria-aa-tipica
+  product: bateria-aa-tipica
+  kind: category
+  sample: false
+  status: draft
+  map: world
+  per: pila
+  root: pila-aa-tipica
+  aliases: [pila AA, batería AA, pila alcalina, pila, batería]
+
+nodes:
+  pila-aa-tipica:      { name: "Pila AA, cualquier marca", form: cell, made_by: fabricar-pila-tipica }
+  dioxido-manganeso:   { name: Dióxido de manganeso, form: powder }
+  zinc-polvo:          { name: Zinc en polvo, form: powder }
+  electrolito-alcalino: { name: Hidróxido de potasio, form: liquid }
+  carcasa-pila:        { name: Carcasa de acero, form: container }
+
+steps:
+  fabricar-pila-tipica:
+    title: "Pila AA, cualquier marca"
+    summary: Una pila alcalina típica. Qué marca y qué fábrica no se sabe.
+    place: "[país que más exporta]"
+    location: { grade: typical, source: s-tipico-comercio-pilas }
+    inputs:
+      - n: 1
+        node: dioxido-manganeso
+        principal: true
+        contains: { grade: typical, source: s-tipico-pila }
+        amount:   { value: { n: "[##]" }, unit: g, grade: typical, source: s-tipico-pila }
+        origin:   { grade: unknown, reason: Depende del fabricante. }
+        note: El cátodo.
+      - n: 2
+        node: zinc-polvo
+        contains: { grade: typical, source: s-tipico-pila }
+        amount:   { value: { n: "[##]" }, unit: g, grade: typical, source: s-tipico-pila }
+        origin:   { grade: unknown, reason: Depende del fabricante. }
+        note: El ánodo.
+      - n: 3
+        node: electrolito-alcalino
+        contains: { grade: typical, source: s-tipico-pila }
+        origin:   { grade: unknown, reason: Depende del fabricante. }
+        note: El electrolito.
+      - n: 4
+        node: carcasa-pila
+        contains: { grade: typical, source: s-tipico-pila }
+        amount:   { value: { n: "[##]" }, unit: g, grade: typical, source: s-tipico-pila }
+        origin:   { grade: unknown, reason: Depende del fabricante. }
+
+claims:
+  - { on: item/bateria-aa-tipica, measure: emissions, value: { n: "[##]" }, unit: g CO2e, grade: modelled, source: s-tipico-acv-pila }
+  - { on: item/bateria-aa-tipica, measure: energy, value: { n: "[##]" }, unit: Wh, grade: modelled, source: s-tipico-acv-pila }

@@ -81,6 +81,8 @@ function checkItem(ds: Dataset, itemId: string): ItemReport {
   }
   if (item.kind_of && !ds.items[item.kind_of]) {
     errors.push({ file: item.file, path: 'item.kind_of', message: `unknown category item "${item.kind_of}"` })
+  } else if (item.kind_of && ds.items[item.kind_of].kind !== 'category') {
+    errors.push({ file: item.file, path: 'item.kind_of', message: `"${item.kind_of}" is not a category item` })
   }
   for (const c of r.cycles) errors.push({ file: c.file, path: c.at, message: 'the chain loops back on itself' })
 
@@ -102,8 +104,10 @@ function checkItem(ds: Dataset, itemId: string): ItemReport {
     const step = ds.steps[sid]
     const base = `steps.${sid}`
     if (step.known) {
-      if (!step.place) miss(step.file, `${base}.place`, 'place')
-      else if (!step.location) miss(step.file, `${base}.location`, 'location')
+      // A place can be an explicit Unknown, as for a category: made anywhere.
+      if (!step.place) {
+        if (step.location?.grade !== 'unknown') miss(step.file, `${base}.place`, 'place')
+      } else if (!step.location) miss(step.file, `${base}.location`, 'location')
     } else {
       if (!step.reason) errors.push({ file: step.file, path: base, message: 'where the record stops, a reason is required' })
       if (step.inputs.length) errors.push({ file: step.file, path: base, message: 'a step with an unknown maker cannot have inputs' })

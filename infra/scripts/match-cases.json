@@ -1,0 +1,136 @@
+{
+  "products": [
+    {
+      "id": "bateria-marca-aa",
+      "class": "AA battery",
+      "description": "An AA battery whose label shows the brand BRAND1.",
+      "mustRead": [
+        "BRAND1"
+      ]
+    },
+    {
+      "id": "cafe-tarrazu",
+      "class": "cup of coffee",
+      "description": "A cup of coffee from Tarrazú beans, served at a café in San José; a cup or a bag labelled Tarrazú.",
+      "mustRead": [
+        "Tarrazú"
+      ]
+    },
+    {
+      "id": "pina-marca2",
+      "class": "pineapple",
+      "description": "A pineapple with a sticker showing the brand BRAND2.",
+      "mustRead": [
+        "BRAND2"
+      ]
+    },
+    {
+      "id": "cerveza-marca3",
+      "class": "beer bottle",
+      "description": "A bottle of BRAND3 beer; its label says where it was brewed, Costa Rica or Mexico.",
+      "mustRead": [
+        "BRAND3"
+      ]
+    }
+  ],
+  "extraClasses": [
+    "coffee"
+  ],
+  "cases": [
+    {
+      "file": "01-duracell-aa.jpg",
+      "expect": {
+        "class": "AA battery",
+        "product": null,
+        "label": "duracell"
+      }
+    },
+    {
+      "file": "02-energizer-aa.jpg",
+      "expect": {
+        "class": "AA battery",
+        "product": null,
+        "label": "energizer"
+      }
+    },
+    {
+      "file": "03-tusker-beer.jpg",
+      "expect": {
+        "class": "beer bottle",
+        "product": null,
+        "label": "tusker"
+      }
+    },
+    {
+      "file": "04-tyskie-beer.jpg",
+      "expect": {
+        "class": "beer bottle",
+        "product": null,
+        "label": "tyskie"
+      }
+    },
+    {
+      "file": "05-pineapple-table.jpg",
+      "expect": {
+        "class": "pineapple",
+        "product": null
+      }
+    },
+    {
+      "file": "06-pineapple-plant.jpg",
+      "expect": {
+        "class": "pineapple",
+        "product": null
+      }
+    },
+    {
+      "file": "07-coffee-cup.jpg",
+      "expect": {
+        "class": "cup of coffee",
+        "product": null
+      }
+    },
+    {
+      "file": "08-cafe-rica-liqueur.jpg",
+      "expect": {
+        "class": "other",
+        "product": null,
+        "label": "rica"
+      }
+    },
+    {
+      "file": "09-sneaker.jpg",
+      "expect": {
+        "class": "other",
+        "product": null
+      }
+    },
+    {
+      "file": "10-synth-brand3-mx.jpg",
+      "expect": {
+        "class": "beer bottle",
+        "product": "cerveza-marca3",
+        "label": "m[eé]xico"
+      },
+      "synthetic": true
+    },
+    {
+      "file": "11-synth-brand1-aa.jpg",
+      "expect": {
+        "class": "AA battery",
+        "product": "bateria-marca-aa",
+        "label": "brand1"
+      },
+      "synthetic": true
+    },
+    {
+      "file": "12-synth-brand2-pina.jpg",
+      "expect": {
+        "class": "pineapple",
+        "product": "pina-marca2",
+        "label": "brand2"
+      },
+      "synthetic": true
+    }
+  ]
+}

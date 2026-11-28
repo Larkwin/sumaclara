@@ -1,0 +1,71 @@
+// Confirm: what a search found, before the trace opens. Several records of one
+// product are listed together as possibly the same; the category traces that
+// fit come last, marked Typical. A search that finds nothing says so; the
+// category offer for an unlisted object comes with photo matching, which names it.
+import { BottomNav, type Tab } from '../BottomNav.tsx'
+import type { CatalogueEntry } from '../bundle/types.ts'
+import { t, tf, type Locale } from '../i18n/index.ts'
+import type { Results } from './search.ts'
+import { TraceCard } from './TraceCard.tsx'
+
+export function Confirm(props: {
+  locale: Locale
+  results: Results
+  onOpen: (entry: CatalogueEntry) => void
+  onBack: () => void
+  onGo: (tab: Tab) => void
+}) {
+  const { locale, results, onOpen, onBack, onGo } = props
+  const none = results.products.length === 0 && results.categories.length === 0
+  const q = results.query.trim()
+
+  return (
+    <div className="screen with-nav">
+      <main className="home confirm">
+        <header className="confirm-top">
+          <button type="button" className="icon-btn" aria-label={t(locale, 'confirm.back')} onClick={onBack}>
+            <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
+              <path d="M13 3L6 10l7 7" fill="none" stroke="currentColor" strokeWidth="1.8" />
+            </svg>
+          </button>
+        </header>
+        <h1>{none ? tf(locale, 'confirm.none', { q }) : t(locale, 'confirm.heading')}</h1>
+        <p className="tagline">{none ? t(locale, 'confirm.noneHint') : tf(locale, 'confirm.asked', { q })}</p>
+
+        <ul className="trace-list" aria-label={t(locale, 'confirm.heading')}>
+          {results.products.map((group) =>
+            group.entries.length > 1 ? (
+              <li key={group.product} className="confirm-group">
+                <p className="confirm-records">{tf(locale, 'confirm.records', { n: group.entries.length })}</p>
+                <ul className="trace-list">
+                  {group.entries.map((e) => (
+                    <li key={e.item}>
+                      <TraceCard entry={e} locale={locale} onOpen={onOpen} />
+                    </li>
+                  ))}
+                </ul>
+              </li>
+            ) : (
+              <li key={group.product}>
+                <TraceCard entry={group.entries[0]} locale={locale} onOpen={onOpen} />
+              </li>
+            ),
+          )}
+          {results.categories.map((e) => (
+            <li key={e.item}>
+              <TraceCard entry={e} locale={locale} onOpen={onOpen} />
+            </li>
+          ))}
+        </ul>
+        {none ? (
+          <button type="button" className="tap-outline" onClick={onBack}>
+            {t(locale, 'confirm.back')}
+          </button>
+        ) : (
+          <p className="muted">{t(locale, 'confirm.notHere')}</p>
+        )}
+      </main>
+      <BottomNav locale={locale} current="home" onGo={onGo} />
+    </div>
+  )
+}

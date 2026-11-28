@@ -219,3 +219,41 @@
 "source.s-muestra-empaque.name": { text: "Usual packaging materials (sample)", hash: "2de8ae97136e", origin: claude }  # Materiales de empaque habituales (muestra)
 "source.s-muestra-acv-pina.name": { text: "Pineapple life-cycle study (sample)", hash: "e9f0376105ad", origin: claude }  # Estudio de ciclo de vida de la piña (muestra)
 "item.pina-marca2.per": { text: "pineapple", hash: "ce240f5b633f", origin: claude }  # piña
+
+# bateria-aa-tipica
+"node.pila-aa-tipica.name": { text: "AA battery, any brand", hash: "c3f58f79e320", origin: claude }  # Pila AA, cualquier marca
+"node.dioxido-manganeso.name": { text: "Manganese dioxide", hash: "c832af37a818", origin: claude }  # Dióxido de manganeso
+"node.zinc-polvo.name": { text: "Zinc powder", hash: "4343e4bf3667", origin: claude }  # Zinc en polvo
+"node.electrolito-alcalino.name": { text: "Potassium hydroxide", hash: "42d6f7ee563a", origin: claude }  # Hidróxido de potasio
+"node.carcasa-pila.name": { text: "Steel case", hash: "7d93bbe89b53", origin: claude }  # Carcasa de acero
+"claim.fabricar-pila-tipica#1.origin.reason": { text: "Depends on the maker.", hash: "da243992efc9", origin: claude }  # Depende del fabricante.
+"step.fabricar-pila-tipica.inputs.1.note": { text: "The cathode.", hash: "6ee51e60c669", origin: claude }  # El cátodo.
+"claim.fabricar-pila-tipica#2.origin.reason": { text: "Depends on the maker.", hash: "da243992efc9", origin: claude }  # Depende del fabricante.
+"step.fabricar-pila-tipica.inputs.2.note": { text: "The anode.", hash: "1584e9346230", origin: claude }  # El ánodo.
+"claim.fabricar-pila-tipica#3.origin.reason": { text: "Depends on the maker.", hash: "da243992efc9", origin: claude }  # Depende del fabricante.
+"step.fabricar-pila-tipica.inputs.3.note": { text: "The electrolyte.", hash: "4d77f64ef8a5", origin: claude }  # El electrolito.
+"claim.fabricar-pila-tipica#4.origin.reason": { text: "Depends on the maker.", hash: "da243992efc9", origin: claude }  # Depende del fabricante.
+"step.fabricar-pila-tipica.title": { text: "AA battery, any brand", hash: "c3f58f79e320", origin: claude }  # Pila AA, cualquier marca
+"step.fabricar-pila-tipica.summary": { text: "A typical alkaline battery. Which brand and which factory are not known.", hash: "a09137439cb5", origin: claude }  # Una pila alcalina típica. Qué marca y qué fábrica no se sabe.
+"source.s-tipico-comercio-pilas.name": { text: "[Alkaline battery exports by country]", hash: "b2f96892fba8", origin: claude }  # [Exportaciones de pilas alcalinas por país]
+"source.s-tipico-pila.name": { text: "[Composition of an alkaline AA battery, safety data sheet]", hash: "67974ac2bbe0", origin: claude }  # [Composición de una pila AA alcalina, hoja de seguridad]
+"source.s-tipico-acv-pila.name": { text: "[Life cycle of an alkaline AA battery]", hash: "96a15d9b52ce", origin: claude }  # [Ciclo de vida de una pila AA alcalina]
+"item.bateria-aa-tipica.per": { text: "battery", hash: "a60cac8f15e3", origin: claude }  # pila
+
+# cafe-cualquier-origen
+"node.cafe-tipico.name": { text: "Coffee, any origin", hash: "f530dc35a801", origin: claude }  # Café, cualquier origen
+"node.cafe-molido-tipico.name": { text: "Ground coffee", hash: "55b59e525050", origin: claude }  # Café molido
+"node.agua-tipica.name": { text: "Water", hash: "b86ac1730441", origin: claude }  # Agua
+"step.preparar-cafe-tipico.inputs.1.note": { text: "The country that grows the most coffee. Where this cup comes from is not known.", hash: "ddcbb67fb5cf", origin: claude }  # El país que más café produce. De dónde viene esta taza no se sabe.
+"claim.preparar-cafe-tipico#2.origin.reason": { text: "Depends on where it is made.", hash: "7d1cc6044800", origin: claude }  # Depende de dónde se prepare.
+"step.preparar-cafe-tipico.title": { text: "Coffee, any origin", hash: "f530dc35a801", origin: claude }  # Café, cualquier origen
+"step.preparar-cafe-tipico.summary": { text: "Typical figures for a cup of coffee. Where it comes from and who made it are not known.", hash: "b20af1765a02", origin: claude }  # Cifras típicas de una taza de café. De dónde viene y quién lo preparó no se sabe.
+"claim.preparar-cafe-tipico.location.reason": { text: "A category: it can be made anywhere.", hash: "d82f40a7032c", origin: claude }  # Una categoría: puede prepararse en cualquier lugar.
+"claim.item/cafe-cualquier-origen:emissions.per": { text: "kg of coffee", hash: "f7bcbff345a1", origin: claude }  # kg de café
+"claim.item/cafe-cualquier-origen:land.per": { text: "kg of coffee", hash: "f7bcbff345a1", origin: claude }  # kg de café
+"claim.item/cafe-cualquier-origen:deforestation.reason": { text: "Depends on the farm: where it is and how long it has been farmed.", hash: "3938aa70e340", origin: claude }  # Depende de la finca: dónde está y desde cuándo se cultiva.
+"claim.item/cafe-cualquier-origen:producer_share.reason": { text: "Depends on the country and the year.", hash: "c84ef8d2c226", origin: claude }  # Depende del país y del año.
+"source.s-tipico-produccion-cafe.name": { text: "[World coffee production by country]", hash: "d4e58d2926c1", origin: claude }  # [Producción mundial de café por país]
+"source.s-tipico-acv-cafe.name": { text: "[Emissions and land use per kg of coffee, world average]", hash: "a4f210b0a5b3", origin: claude }  # [Emisiones y uso de tierra por kg de café, promedio mundial]
+"source.s-tipico-agua-cafe.name": { text: "[Water footprint of a cup of coffee]", hash: "e5d2753cad21", origin: claude }  # [Huella hídrica de una taza de café]
+"item.cafe-cualquier-origen.per": { text: "cup", hash: "a619c02c7f5c", origin: claude }  # taza
