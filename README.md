@@ -45,6 +45,41 @@ npm run data:check
 
 `data:check` checks the YAML in `data/` and lists, per item, anything still missing. See `tools/README.md`.
 
+## Saving and sync
+
+A save is written to the phone first, with a frozen copy of the trace it was made from, so saved traces open offline and stay as they were seen. Then it is sent to the sync server under an anonymous device ID. If that fails, the Saved screen says so and offers Retry, and waiting saves are sent again when the connection comes back.
+
+| Setting | What it does | If unset |
+| --- | --- | --- |
+| `VITE_SYNC_URL` | The sync server. It takes `POST /saves` and `GET /saves/{id}` (see `src/saves/sync.ts`). | Saves stay on the phone; Share is unavailable. |
+| `VITE_SHARE_URL` | The public address of the web build, for share links (`/t/{save id}`). | The web build uses its own address; the native apps can't share. |
+
+For local work, run the stand-in server and point the app at it:
+
+```bash
+npm run sync:dev
+```
+
+```bash
+VITE_SYNC_URL=http://127.0.0.1:4175 npm run dev
+```
+
+## Tests
+
+`npm test` runs the unit tests: data checks, the compiler, the trace view model, the save service. `npm run e2e` runs the judge's path in a browser against a production build and the stand-in sync server:
+
+- open the battery sample, go a level down, save it, and reopen it from Saved at the same place
+- a share link opens the same trace at the same place
+- missing data: the coffee draft shows "Sin registrar todavía" for gaps and "Desconocido" for unknowns
+- failure: a save made while the server is down shows the failure, and Retry sends it
+- offline: a saved trace opens from the phone, and the save is sent once the connection is back
+
+```bash
+npm run e2e
+```
+
+On a new machine, run `npx playwright install chromium` once first.
+
 ## Native builds
 
 iOS needs a Mac with Xcode. Android needs Android Studio with an SDK installed.

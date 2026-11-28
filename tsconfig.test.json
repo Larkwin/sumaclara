@@ -25,6 +25,8 @@
     "erasableSyntaxOnly": true
   },
   "include": [
-    "src/**/*.test.ts"
+    "src/**/*.test.ts",
+    "e2e",
+    "playwright.config.ts"
   ]
 }

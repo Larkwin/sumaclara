@@ -21,6 +21,8 @@ Read the technical design doc before changing data shapes or drawings: https://c
 - `npm run data:check`: check `data/` and list missing fields per item
 - `npm run data`: check, then write bundles to `public/bundles/`
 - `npm run check`: lint, tests, build
+- `npm run e2e`: the judge's path in a browser (builds with the stand-in sync server)
+- `npm run sync:dev`: the stand-in sync server on port 4175
 - `npm run sync`: build and copy into the native projects
 
 ## Stack

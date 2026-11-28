@@ -35,3 +35,8 @@ keystore.properties
 
 # Compiled from data/ by npm run data
 public/bundles/
+
+# End-to-end build and reports
+dist-e2e/
+test-results/
+playwright-report/

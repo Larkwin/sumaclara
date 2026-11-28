@@ -87,6 +87,7 @@ describe('values in words', () => {
     expect(formatValue(claim({ value: { n: 3, of: 4 } }), 'en')).toBe('3 of 4')
     expect(formatValue(claim({ value: { n: 26733 }, unit: 'km' }), 'en')).toBe('26,733 km')
     expect(formatValue(claim({ value: { n: 92 }, unit: '%' }), 'en')).toBe('92%')
+    expect(formatValue(claim({ value: { n: 310 }, unit: 'g CO2e' }), 'en')).toBe('310 g CO₂e')
   })
 })
 

@@ -3,7 +3,8 @@
 // lens) and the bottom (summary or peek card, then the lens bar).
 import { useEffect, useState } from 'react'
 import type { Bundle } from '../bundle/types.ts'
-import { gradeWord, t, tf, type Locale } from '../i18n/index.ts'
+import { gradeWord, t, tf, type Locale, type MessageKey } from '../i18n/index.ts'
+import type { SyncState } from '../saves/saves.ts'
 import { Journey } from './Journey.tsx'
 import { MadeOf } from './MadeOf.tsx'
 import { depthFor, levelFor, routeSummary, tookSummary, type Lens } from './model.ts'
@@ -18,9 +19,38 @@ const LENS_ICONS: Record<Lens, string> = {
   took: 'M4 17V9M10 17V4M16 17v-5',
 }
 
-export function TraceScreen({ bundle, locale, onExit }: { bundle: Bundle; locale: Locale; onExit: () => void }) {
-  const [path, setPath] = useState<string[]>([bundle.root])
-  const [lens, setLens] = useState<Lens>('made')
+export interface Notice {
+  key: MessageKey
+  action?: { key: MessageKey; run: () => void }
+}
+
+/** A saved path, trimmed to the levels this bundle still has. */
+function startPath(bundle: Bundle, path?: string[]): string[] {
+  if (!path?.length || path[0] !== bundle.root) return [bundle.root]
+  const out: string[] = []
+  for (const node of path) {
+    if (!bundle.nodes[node]) break
+    out.push(node)
+  }
+  return out
+}
+
+export function TraceScreen(props: {
+  bundle: Bundle
+  locale: Locale
+  onExit: () => void
+  onSave: (path: string[], lens: Lens) => Promise<SyncState>
+  saved: boolean
+  initialPath?: string[]
+  initialLens?: Lens
+  /** Opened from the copy frozen on the device. */
+  savedCopy?: boolean
+  offline?: boolean
+  notice?: Notice
+}) {
+  const { bundle, locale, onExit, onSave, saved, savedCopy, offline, notice } = props
+  const [path, setPath] = useState<string[]>(() => startPath(bundle, props.initialPath))
+  const [lens, setLens] = useState<Lens>(props.initialLens ?? 'made')
   const [sel, setSel] = useState<Selection | null>(null)
   const [group, setGroup] = useState(0)
   const firstRoute = Object.keys(bundle.routes)[0]
@@ -65,8 +95,20 @@ export function TraceScreen({ bundle, locale, onExit }: { bundle: Bundle; locale
 
   const visitedTo = depth.findIndex((d) => d.state === 'current')
 
+  const save = async () => {
+    const state = await onSave(path, lens)
+    setToast(
+      t(locale, state === 'failed' ? 'trace.saveFailed' : state === 'local' ? 'trace.savedLocal' : 'trace.saved'),
+    )
+  }
+
   return (
     <div className="screen trace">
+      {offline && (
+        <p className="offline-bar" role="status">
+          {t(locale, savedCopy ? 'offline.saved' : 'offline.bar')}
+        </p>
+      )}
       <header className="topbar">
         <button type="button" className="icon-btn" aria-label={t(locale, 'trace.back')} onClick={back}>
           <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
@@ -94,11 +136,12 @@ export function TraceScreen({ bundle, locale, onExit }: { bundle: Bundle; locale
         <button
           type="button"
           className="icon-btn tap"
-          aria-label={t(locale, 'trace.save')}
-          onClick={() => setToast(t(locale, 'trace.soonSave'))}
+          aria-label={t(locale, saved ? 'trace.isSaved' : 'trace.save')}
+          aria-pressed={saved}
+          onClick={save}
         >
           <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
-            <path d="M5 2h10v16l-5-4-5 4z" fill="none" stroke="currentColor" strokeWidth="1.6" />
+            <path d="M5 2h10v16l-5-4-5 4z" fill={saved ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.6" />
           </svg>
         </button>
       </header>
@@ -125,6 +168,17 @@ export function TraceScreen({ bundle, locale, onExit }: { bundle: Bundle; locale
           </button>
         ))}
       </nav>
+
+      {notice && (
+        <div className="notice" role="status">
+          <span>{t(locale, notice.key)}</span>
+          {notice.action && (
+            <button type="button" className="tap-outline small" onClick={notice.action.run}>
+              {t(locale, notice.action.key)}
+            </button>
+          )}
+        </div>
+      )}
 
       <main className="stage">
         <div className="stage-box">
@@ -178,8 +232,8 @@ export function TraceScreen({ bundle, locale, onExit }: { bundle: Bundle; locale
             <button type="button" className="btn-secondary" onClick={() => setToast(t(locale, 'trace.soonProducer'))}>
               {t(locale, 'end.addRecord')}
             </button>
-            <button type="button" className="btn-primary" onClick={() => setToast(t(locale, 'trace.soonSave'))}>
-              {t(locale, 'trace.save')}
+            <button type="button" className="btn-primary" onClick={save}>
+              {t(locale, saved ? 'trace.saved' : 'trace.save')}
             </button>
           </div>
         ) : peek ? (

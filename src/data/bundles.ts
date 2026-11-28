@@ -17,3 +17,8 @@ export function loadCatalogue(): Promise<CatalogueEntry[]> {
 export function loadBundle(entry: CatalogueEntry): Promise<Bundle> {
   return getJson<Bundle>(entry.file)
 }
+
+/** A specific version of an item, if this build still ships it. */
+export function loadVersion(item: string, hash: string): Promise<Bundle> {
+  return getJson<Bundle>(`${item}.${hash}.json`)
+}

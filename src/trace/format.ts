@@ -12,8 +12,14 @@ function number(n: number, locale: Locale): string {
   return new Intl.NumberFormat(locale).format(n)
 }
 
+/** Units as people read them: CO₂e with a subscript two. */
+export function unitText(unit: string): string {
+  return unit.replace('CO2', 'CO₂')
+}
+
 function withUnit(value: string, unit: string | undefined, locale: Locale): string {
   if (!unit) return value
+  unit = unitText(unit)
   if (unit === '%' && locale === 'en') return `${value}%`
   return `${value} ${unit}`
 }
