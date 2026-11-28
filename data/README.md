@@ -5,7 +5,7 @@ The source of truth for every trace in v1. YAML in git, checked and compiled by 
 | Folder | Holds |
 | --- | --- |
 | `items/` | One file per trace (`cafe-tarrazu-taza.yaml`, `bateria-muestra.yaml`). Shared nodes, such as ICE grid electricity, live in `items/shared/`. |
-| `registry/` | Records written once and used by every trace: places, organisations, sources, measure types, contexts (a place plus a commodity), and `maps.yaml`. |
+| `registry/` | Records written once and used by every trace: places, organisations, sources, measure types, contexts (a place plus a commodity), and `maps.yaml`: each base map's projection, frame and labels. `npm run maps` draws them into `src/maps/`. |
 | `i18n/` | `en.yaml`: English for every data string, keyed by where the string sits, with a hash of the Spanish it translates. When the Spanish changes, the English drops out until it is updated. `npm run data:strings` lists what needs English; written by hand, no translation job. |
 | `drawings/` | Empty for now: the app's stand-in drawings stay, and there is no generation job. |
 

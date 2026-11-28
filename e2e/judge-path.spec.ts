@@ -72,6 +72,21 @@ test('normal: a share link opens the same trace at the same place', async ({ pag
   await other.close()
 })
 
+test('journey: the route draws on the map, and a stop label opens its details', async ({ page }) => {
+  await openTrace(page, /BRAND1/)
+  await page.getByRole('tab', { name: 'Journey' }).click()
+  const map = page.locator('.route-map')
+  await expect(map.getByRole('img', { name: /Map of the route of Cathode metals/ })).toBeVisible()
+  await expect(map.locator('.map-route').first()).toBeVisible()
+
+  await map.getByRole('button', { name: 'Ontario', exact: true }).click()
+  await expect(map.getByRole('button', { name: 'Ontario', exact: true })).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.locator('.peek')).toContainText('Ontario')
+  await expect(page.locator('.peek')).toContainText('Company says')
+  // The same stop is chosen in the list under the map.
+  await expect(page.locator('.stop[aria-pressed="true"]')).toContainText('Ontario')
+})
+
 test('missing data: a draft shows gaps as "not recorded yet" and unknowns as findings', async ({ page }) => {
   await openTrace(page, /Tarrazú/)
   await page.getByRole('tab', { name: 'What it took' }).click()
@@ -112,6 +127,10 @@ test('offline: a saved trace opens from the phone, and the save is sent once bac
   await page.locator('.saved-card', { hasText: 'BRAND1' }).getByRole('button', { name: /^Open/ }).click()
   await expect(page.locator('.offline-bar')).toHaveText('Offline · showing the saved copy')
   await expect(page.locator('.part-label', { hasText: 'Anode' })).toBeVisible()
+  // The map ships with the app, so the journey still draws offline.
+  await page.getByRole('tab', { name: 'Journey' }).click()
+  await expect(page.locator('.route-map .map-route').first()).toBeVisible()
+  await page.getByRole('tab', { name: 'Made of' }).click()
 
   await context.setOffline(false)
   await back(page).click()

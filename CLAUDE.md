@@ -23,6 +23,7 @@ Read `STATUS.md` for where the build stands, what hasn't been verified, and what
 - `npm run dev`: compile data, then the web dev server
 - `npm run data:check`: check `data/` and list missing fields per item
 - `npm run data:strings`: list data text with no current English, as a stub for `data/i18n/en.yaml`
+- `npm run maps`: redraw the base maps in `src/maps/` from `data/registry/maps.yaml` (bump a map's version when its drawing changes; commit the output)
 - `npm run data`: check, then write bundles to `public/bundles/`
 - `npm run check`: lint, tests, build
 - `npm run e2e`: the judge's path in a browser (builds with the stand-in sync server)

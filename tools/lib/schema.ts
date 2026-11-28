@@ -191,14 +191,51 @@ export const TranslationIn = z
   .object({ text: z.string(), hash: z.string(), origin: z.string().optional() })
   .strict()
 
+const lonLat = z.tuple([z.number().min(-180).max(180), z.number().min(-90).max(90)])
+
+/** A base map: how `npm run maps` draws it, and the frame routes are projected into. */
+export const MapIn = z
+  .object({
+    version: z.number().int().positive(),
+    projection: z.enum(['transverse-mercator', 'equal-earth']),
+    /** d3 rotate: [-central meridian, -central parallel]. */
+    rotate: z.tuple([z.number(), z.number()]),
+    /** Width and height of the drawing, in the stage's design pixels. */
+    frame: z.tuple([z.number().int().positive(), z.number().int().positive()]),
+    /** Shape of the map on screen, in design pixels, for a cropped map. Defaults to the frame. */
+    display: z.tuple([z.number().int().positive(), z.number().int().positive()]).optional(),
+    /** What fills the frame: the whole globe, or a lon/lat box. */
+    fit: z.union([z.literal('sphere'), z.tuple([lonLat, lonLat])]),
+    /** Natural Earth outlines from world-atlas. */
+    source: z.enum(['countries-10m', 'countries-50m', 'countries-110m']),
+    /** world-atlas id (ISO 3166-1 numeric) of the country drawn as home. */
+    home: z.string().regex(/^\d{3}$/),
+    /** Each trace shows only the part of the map around its stops. */
+    crop: z.boolean().default(false),
+    graticule: z.number().positive().optional(),
+    scale_bar_km: z.number().positive().optional(),
+    north: z.boolean().default(false),
+    labels: z
+      .array(
+        z.union([
+          z.object({ at: lonLat, country: z.string().regex(/^[A-Z]{2}$/) }).strict(),
+          z.object({ at: lonLat, sea: z.object({ es: z.string(), en: z.string() }).strict() }).strict(),
+        ]),
+      )
+      .default([]),
+  })
+  .strict()
+
 export const registryFiles = {
   'places.yaml': z.record(id, PlaceIn),
   'orgs.yaml': z.record(id, OrgIn),
   'sources.yaml': z.record(id, SourceIn),
   'measures.yaml': z.record(z.string(), MeasureIn),
   'contexts.yaml': z.record(id, ContextIn),
+  'maps.yaml': z.record(id, MapIn),
 } as const
 
+export type MapIn = z.infer<typeof MapIn>
 export type ClaimIn = z.infer<typeof ClaimIn>
 export type ValueIn = z.infer<typeof ValueIn>
 export type InputIn = z.infer<typeof InputIn>

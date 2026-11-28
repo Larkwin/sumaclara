@@ -1,11 +1,12 @@
-// The journey lens, as words first: each part's stops in order, with the
-// segment between two stops styled by the weaker of their grades. The map
-// draws the same stops once the base maps exist.
+// The journey lens: the chosen part's route on the map, then the same stops
+// as words, each segment styled by the weaker of its two grades. A trace saved
+// before maps (no route geometry) shows the words alone.
 import { useEffect, useRef } from 'react'
 import type { Bundle } from '../bundle/types.ts'
 import { gradeWord, t, type Locale } from '../i18n/index.ts'
 import { pick } from './format.ts'
 import { stopsFor, type StopView } from './model.ts'
+import { RouteMap } from './RouteMap.tsx'
 
 function Mark({ kind }: { kind: StopView['mark'] }) {
   if (kind === 'exact') return <circle className="d" cx="16" cy="28" r="6" />
@@ -24,6 +25,13 @@ function Segment({ line, top }: { line: StopView['arrive']; top: boolean }) {
   return <path className={`leader ${line}`} d={`M16 ${y0} V${y1}`} />
 }
 
+/** The stop's detail, plus a note when a named place can't go on the map: its coordinates aren't recorded yet. */
+function detailFor(bundle: Bundle, s: StopView, offMap: boolean, locale: Locale): string {
+  const place = s.stop.place ? bundle.places[s.stop.place] : undefined
+  const noCoordinates = offMap && place && place.lat === undefined && !s.stop.unknownPlace && !s.stop.missingPlace
+  return [s.detail, noCoordinates ? t(locale, 'stop.noLocation') : ''].filter(Boolean).join(' · ')
+}
+
 export function Journey(props: {
   bundle: Bundle
   locale: Locale
@@ -35,6 +43,7 @@ export function Journey(props: {
   const { bundle, locale, route, onRoute, selected, onPick } = props
   const stops = stopsFor(bundle, route, locale)
   const r = bundle.routes[route]
+  const hasMap = Boolean(r.geo && bundle.view && bundle.mapVersion)
   const chips = useRef<HTMLDivElement>(null)
 
   // Keep the chosen part's chip in view: chips scroll sideways.
@@ -59,6 +68,7 @@ export function Journey(props: {
           </button>
         ))}
       </div>
+      {hasMap && <RouteMap key={route} bundle={bundle} route={route} stops={stops} locale={locale} selected={selected} onPick={onPick} />}
       {r.roundTrip && <p className="round-trip">{t(locale, 'journey.roundTrip')}</p>}
       <ol className="stops">
         {stops.map((s, i) => (
@@ -76,7 +86,9 @@ export function Journey(props: {
               </svg>
               <span className="stop-text">
                 <span className="stop-name">{s.name}</span>
-                {s.detail && <span className="stop-detail">{s.detail}</span>}
+                {detailFor(bundle, s, hasMap && !r.geo!.at[i], locale) && (
+                  <span className="stop-detail">{detailFor(bundle, s, hasMap && !r.geo!.at[i], locale)}</span>
+                )}
               </span>
               <span className="word">{gradeWord(locale, s.grade)}</span>
             </button>

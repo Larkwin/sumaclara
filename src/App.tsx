@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import type { Tab } from './BottomNav.tsx'
 import type { Bundle, CatalogueEntry } from './bundle/types.ts'
 import { loadBundle, loadCatalogue, loadVersion } from './data/bundles.ts'
+import { preloadBaseMaps } from './maps/load.ts'
 import { Home } from './Home.tsx'
 import { DEFAULT_LOCALE, t, type Locale } from './i18n/index.ts'
 import { SavedScreen } from './SavedScreen.tsx'
@@ -46,6 +47,8 @@ export default function App() {
   }, [])
 
   useEffect(load, [load])
+  // Base maps ship with the app; loading them now lets an open web page draw them offline.
+  useEffect(preloadBaseMaps, [])
   useEffect(() => {
     saves.init().then(() => setReady(true))
   }, [])

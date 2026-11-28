@@ -1,0 +1,39 @@
+# Base maps. `npm run maps` draws each one from Natural Earth (world-atlas) into
+# src/maps/<id>@<version>.json, which the compiler projects routes with and the
+# app draws. Change a map's drawing: bump its version, so saved traces keep the
+# version they were saved with.
+
+cr:
+  version: 1
+  # Transverse Mercator on 84°W, as Costa Rica's official CRTM05 (EPSG:5367):
+  # scale is nearly constant, so the scale bar stays true.
+  projection: transverse-mercator
+  rotate: [84, 0]
+  frame: [390, 360]
+  fit: [[-86.1, 7.95], [-82.45, 11.3]]
+  source: countries-10m
+  home: "188"
+  scale_bar_km: 50
+  north: true
+  labels:
+    - { at: [-85.2, 11.12], country: NI }
+    - { at: [-82.75, 8.25], country: PA }
+    - { at: [-85.45, 8.55], sea: { es: PACÍFICO, en: PACIFIC } }
+    - { at: [-83.05, 10.85], sea: { es: CARIBE, en: CARIBBEAN } }
+
+world:
+  version: 1
+  # Equal Earth centred on 160°W: the Pacific in the middle, so Korea to the
+  # Americas draws whole. Each trace shows only the part around its stops.
+  projection: equal-earth
+  rotate: [160, 0]
+  frame: [1000, 487]
+  display: [390, 300]
+  fit: sphere
+  source: countries-110m
+  home: "188"
+  crop: true
+  graticule: 30
+  labels:
+    - { at: [-150, 12], sea: { es: OCÉANO PACÍFICO, en: PACIFIC OCEAN } }
+    - { at: [-38, 25], sea: { es: OCÉANO ATLÁNTICO, en: ATLANTIC OCEAN } }

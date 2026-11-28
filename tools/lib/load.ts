@@ -27,6 +27,7 @@ export interface Dataset {
   sources: Record<string, From<S.SourceIn>>
   measures: Record<string, From<S.MeasureIn>>
   contexts: Record<string, From<S.ContextIn>>
+  maps: Record<string, From<S.MapIn>>
   items: Record<string, From<S.ItemIn>>
   nodes: Record<string, From<S.NodeIn>>
   steps: Record<string, From<S.StepIn>>
@@ -43,6 +44,7 @@ function emptyDataset(): Dataset {
     sources: {},
     measures: {},
     contexts: {},
+    maps: {},
     items: {},
     nodes: {},
     steps: {},
@@ -106,6 +108,7 @@ export function loadFromFiles(files: Record<string, string>): Dataset {
         'sources.yaml': ds.sources,
         'measures.yaml': ds.measures,
         'contexts.yaml': ds.contexts,
+        'maps.yaml': ds.maps,
       }[name] as Record<string, From<unknown>>
       addAll(ds, target, parsed.data as Record<string, unknown>, file, name.replace('.yaml', '').replace(/s$/, ''))
       continue

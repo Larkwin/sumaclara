@@ -22,9 +22,12 @@ npm run data
 | `lib/check.ts` | The rules from the design doc: references resolve, no loops, samples stay separate, unknowns carry a reason, missing fields are listed, and a published real item with any missing field fails. |
 | `lib/journey.ts` | Each top-level part's route, and the journey measures: distance (great-circle minimum), borders, hand-offs, share of the chain known, round trips. |
 | `lib/compile.ts` | One frozen bundle per item, named by the hash of its content. |
+| `lib/geo.ts` | Projections and path simplification shared by the map generator and the compiler. |
+| `lib/routemap.ts` | Each route on its trace's base map: stop positions, great-circle lines, entry arrows, and the world crop. |
+| `maps.ts` | `npm run maps`: draws the base maps in `data/registry/maps.yaml` from Natural Earth (world-atlas) into `src/maps/`. Committed; builds never redraw them. |
 | `lib/data.test.ts` | Normal, missing-data and failure cases. |
+| `lib/maps.test.ts` | Places land on the right coastline, every drawn point is inside its frame, and legs skip stops that can't be placed. |
 
 ## Still to build
 
-1. **maps**: project and simplify the two base maps, and project each route.
-2. **import**: load a database copy of the data, once editing screens need one. Not needed while the YAML in git is the source of truth.
+1. **import**: load a database copy of the data, once editing screens need one. Not needed while the YAML in git is the source of truth.

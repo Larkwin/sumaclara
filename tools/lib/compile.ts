@@ -19,7 +19,19 @@ import type {
 } from '../../src/bundle/types.ts'
 import type { ItemReport } from './check.ts'
 import { isPlaceholder } from './graph.ts'
+import { resolve } from 'node:path'
+import type { BaseMap } from '../../src/maps/types.ts'
+import { projectionFor } from './geo.ts'
 import { calculate, principalInput, routeFor, type Calc } from './journey.ts'
+import { loadBaseMap, routeGeo, viewFor } from './routemap.ts'
+
+const repoRoot = resolve(import.meta.dirname, '../..')
+const baseMaps = new Map<string, BaseMap>()
+function baseMap(id: string, version: number): BaseMap {
+  const key = `${id}@${version}`
+  if (!baseMaps.has(key)) baseMaps.set(key, loadBaseMap(repoRoot, id, version))
+  return baseMaps.get(key)!
+}
 import type { Dataset } from './load.ts'
 import type * as S from './schema.ts'
 
@@ -200,6 +212,18 @@ export function compileItem(ds: Dataset, report: ItemReport, untranslated?: Untr
       precision: p.precision,
     }
   }
+  // Routes on the trace's base map, when its map is defined in the registry.
+  const mapDef = ds.maps[item.map]
+  let mapVersion: number | undefined
+  let view: Bundle['view']
+  if (mapDef) {
+    const map = baseMap(item.map, mapDef.version)
+    const projection = projectionFor(map)
+    for (const route of Object.values(routes)) route.geo = routeGeo(map, projection, route.stops, places)
+    mapVersion = map.version
+    view = viewFor(map, Object.values(routes).map((x) => x.geo!))
+  }
+
   const orgs: Record<string, BOrg> = {}
   for (const oid of r.orgs) orgs[oid] = { name: ds.orgs[oid].name, fictional: ds.orgs[oid].fictional }
   const sources: Record<string, BSource> = {}
@@ -228,6 +252,8 @@ export function compileItem(ds: Dataset, report: ItemReport, untranslated?: Untr
     sample: item.sample,
     status: item.status,
     map: item.map,
+    mapVersion,
+    view,
     title: str.t(`node.${item.root}.name`, ds.nodes[item.root].name),
     per: str.t(`item.${item.id}.per`, item.per),
     root: item.root,

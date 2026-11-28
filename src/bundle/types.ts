@@ -145,8 +145,24 @@ export interface Stop {
   missingPlace: boolean
 }
 
+/** A route drawn on the trace's base map, in the map's frame units. */
+export interface RouteGeo {
+  /** Where each stop sits, by index; null when its place has no coordinates or lies off the map. */
+  at: ([number, number] | null)[]
+  /** Lines between consecutive stops that can be placed; stops in between that can't are skipped. */
+  legs: {
+    from: number
+    to: number
+    d: string
+    /** The leg starts beyond the map's edge: where and in which direction it comes in, and its length. */
+    enters?: { x: number; y: number; angle: number; km: number }
+  }[]
+}
+
 export interface Route {
   stops: Stop[]
+  /** Absent in bundles compiled before maps. */
+  geo?: RouteGeo
   distance: string
   borders: string
   handoffs: string
@@ -168,6 +184,10 @@ export interface Bundle {
   sample: boolean
   status: 'draft' | 'published'
   map: 'cr' | 'world'
+  /** Which drawing of the map the routes were projected onto (src/maps/<map>@<version>.json). */
+  mapVersion?: number
+  /** The part of the map this trace shows: x, y, width, height in frame units. */
+  view?: [number, number, number, number]
   title: Text
   per: Text
   root: string
