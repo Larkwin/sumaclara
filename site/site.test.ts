@@ -117,8 +117,8 @@ describe('site structure', () => {
     expect(foot).toContain('href="/privacy"')
   })
 
-  it('links the Android app from the hero and the footers', () => {
-    const apk = 'href="/downloads/sumaclara.apk"'
+  it('links the Android app on Google Play from the hero and the footers', () => {
+    const apk = 'href="https://play.google.com/store/apps/details?id=org.sumaclara.app"'
     expect(pages.home.slice(pages.home.indexOf('class="hero-copy"'), pages.home.indexOf('class="demo"'))).toContain(apk)
     expect(pages.home.slice(pages.home.indexOf('<footer'))).toContain(apk)
     expect(pages.details.slice(pages.details.indexOf('<footer'))).toContain(apk)
