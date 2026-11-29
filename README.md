@@ -104,7 +104,7 @@ npm run android
 `sync` builds the web app and copies it into both native projects. `ios` and `android` open the projects in Xcode and Android Studio, where you run them on a device or simulator.
 
 - **iOS:** TestFlight, then the App Store.
-- **Android:** Google Play (internal testing for now), and a signed APK on the site.
+- **Android:** Google Play (open testing since 29 November: anyone can join), and a signed APK on the site.
 
 The steps for a new version of either are in `docs/releasing.md`.
 
