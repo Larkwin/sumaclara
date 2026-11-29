@@ -8,7 +8,7 @@
 // data-t-content="key" writes content (for <meta>), data-t-href="key" writes a
 // link that differs by language (a source's Spanish edition).
 //
-// It also answers /about, /details and /privacy in dev and preview, as
+// It also answers /about, /details, /privacy and /pitch in dev and preview, as
 // CloudFront does in production (infra/lib/routing.ts).
 import { readFileSync } from 'node:fs'
 import type { Connect, Plugin } from 'vite'
@@ -50,10 +50,12 @@ const SITE_PAGE = /[\\/]site[\\/](index|details|privacy)\.html$/
 const ABOUT = /^\/about\/?(\?.*)?$/
 const DETAILS = /^\/details\/?(\?.*)?$/
 const PRIVACY = /^\/privacy\/?(\?.*)?$/
+const PITCH = /^\/pitch\/?(\?.*)?$/
 const APP = /^\/app\/?(\?.*)?$/
 
 // /about serves the site, /details its long version, /privacy its privacy
-// page; /app, where the site's buttons point, goes to the app.
+// page, /pitch the pitch deck; /app, where the site's buttons point, goes to
+// the app.
 // In production the app has its own host (app.<domain>); locally it is /.
 const rewriteAbout: Connect.NextHandleFunction = (req, res, next) => {
   const about = req.url?.match(ABOUT)
@@ -62,6 +64,8 @@ const rewriteAbout: Connect.NextHandleFunction = (req, res, next) => {
   if (details) req.url = `/site/details.html${details[1] ?? ''}`
   const privacy = req.url?.match(PRIVACY)
   if (privacy) req.url = `/site/privacy.html${privacy[1] ?? ''}`
+  const pitch = req.url?.match(PITCH)
+  if (pitch) req.url = `/site/pitch.html${pitch[1] ?? ''}`
   if (APP.test(req.url ?? '')) {
     res.statusCode = 302
     res.setHeader('Location', '/')

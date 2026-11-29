@@ -23,7 +23,7 @@ What is left to do is tracked in the [Sumaclara Tracker](https://claude.ai/artif
 
 ## Commands
 
-- `npm run dev`: compile data, then the web dev server (the app at `/`, the site's home page at `/about`, its long version at `/details`, its privacy policy at `/privacy`)
+- `npm run dev`: compile data, then the web dev server (the app at `/`, the site's home page at `/about`, its long version at `/details`, its privacy policy at `/privacy`, the pitch deck at `/pitch`)
 - `npm run data:check`: check `data/` and list missing fields per item
 - `npm run data:strings`: list data text with no current English, as a stub for `data/i18n/en.yaml`
 - `npm run maps`: redraw the base maps in `src/maps/` from `data/registry/maps.yaml` (bump a map's version when its drawing changes; commit the output)

@@ -1,19 +1,23 @@
 // A stand-in for the sync server, for local runs and end-to-end tests. Keeps
 // saves in memory and implements the two calls in src/saves/sync.ts, and the
-// request count in src/ask/request.ts, with the server's own check.
+// request count in src/ask/request.ts, with the server's own check, and the
+// pitch remote (infra/lambda/pitch.ts) with the key "dev".
 //
 //   npm run sync:dev                       listens on 4175
 //   POST /__down  { "down": true }         make sends fail, to show Retry
 //   GET  /__saves                          everything received, for tests
 //   GET  /__requests                       the counts, for tests
+//   POST /__pitch/reset                    forget the pitch remote's slide
 //
 // Run the app against it with VITE_SYNC_URL=http://127.0.0.1:4175.
 import { createServer } from 'node:http'
+import { checkSlide } from '../infra/lambda/pitch-core.ts'
 import { checkRequest, requestKey } from '../infra/lambda/request-core.ts'
 
 const port = Number(process.argv[process.argv.indexOf('--port') + 1]) || 4175
 const saves = new Map<string, unknown>()
 const requests = new Map<string, { text: string; count: number; via: string[] }>()
+let pitch: { slide: number; at: number } | null = null
 let down = false
 
 function send(res: import('node:http').ServerResponse, status: number, body?: unknown) {
@@ -62,6 +66,20 @@ createServer(async (req, res) => {
       return send(res, 202, { kept: true })
     }
     if (req.method === 'GET' && url.pathname === '/__requests') return send(res, 200, Object.fromEntries(requests))
+    // The pitch remote, as infra/lambda/pitch.ts, with the key "dev".
+    if (req.method === 'POST' && url.pathname === '/__pitch/reset') {
+      pitch = null
+      return send(res, 200, { reset: true })
+    }
+    if (req.method === 'GET' && url.pathname === '/pitch') return send(res, 200, pitch ? { ...pitch, age: Date.now() - pitch.at } : { slide: 0, at: 0, age: null })
+    if (req.method === 'POST' && url.pathname === '/pitch') {
+      const body = (await readJson(req)) as { slide?: unknown; key?: unknown }
+      if (body.key !== 'dev') return send(res, 401, { refused: 'key' })
+      const slide = checkSlide(body.slide)
+      if (slide === null) return send(res, 400, { refused: 'slide' })
+      pitch = { slide, at: Date.now() }
+      return send(res, 200, { ...pitch, age: 0 })
+    }
     const match = url.pathname.match(/^\/saves\/([\w-]+)$/)
     if (req.method === 'GET' && match) {
       const save = saves.get(match[1])
