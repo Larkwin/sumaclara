@@ -9,7 +9,8 @@
     "deploy": "cdk deploy TraceStack --require-approval never",
     "bootstrap": "cdk bootstrap",
     "deploy:github-role": "cdk deploy GithubDeployStack",
-    "requests": "node scripts/requests.ts"
+    "requests": "node scripts/requests.ts",
+    "apk:publish": "node scripts/publish-apk.ts"
   },
   "engines": {
     "node": ">=22"

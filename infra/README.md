@@ -72,6 +72,14 @@ VITE_SYNC_URL=https://app.sumaclara.org/api VITE_SHARE_URL=https://app.sumaclara
 
 Builds made earlier against the CloudFront address (`https://<distribution>.cloudfront.net`) keep working.
 
+### The Android APK
+
+Android ships as a signed APK from the site, not through Google Play. In the root, `npm run apk` builds the web app against `app.sumaclara.org`, builds the release APK, checks its signature and leaves it in `dist-android/`. Then, from `infra/`, `npm run apk:publish -- ../dist-android/<file>.apk` puts it at `https://sumaclara.org/downloads/sumaclara.apk` (always the newest, `no-cache`) and at its own versioned address.
+
+- **The release key** is `~/.config/sumaclara/android-release.jks`, with its passwords in `android-release.properties` beside it (or the file `SUMACLARA_SIGNING` names), never in the repository. Keep a copy somewhere safe: every APK must be signed with this key, or phones that have the app refuse the update. Certificate SHA-256: `03:66:E6:4D:F1:A7:3D:F4:0B:62:52:EF:E8:DE:92:F5:E2:25:B6:4A:E6:31:31:5E:54:AA:D5:CE:2F:E9:B6:F3`.
+- **Bump `versionCode`** in `android/app/build.gradle` for each APK handed out.
+- **Needs** JDK 21 (Homebrew's `openjdk@21` is found by itself) and the Android SDK (`ANDROID_HOME`, or `~/Library/Android/sdk`).
+
 ## Day to day
 
 | Command (in `infra/`) | Does |
@@ -79,6 +87,7 @@ Builds made earlier against the CloudFront address (`https://<distribution>.clou
 | `npm test` | The Lambda's tests and the stacks' assertions |
 | `npm run synth` | Synthesises the templates (needs `npm run build` in the root first for the site upload) |
 | `npx cdk diff TraceStack` | What a deploy would change (needs credentials) |
+| `npm run apk:publish -- <apk>` | Puts a signed APK on the site (see The Android APK) |
 | `npm run requests` | What people have asked us to trace, most asked first (`-- --csv` for a spreadsheet; needs credentials) |
 | `npx cdk destroy TraceStack` | Removes the stack; the saves and requests tables are kept on purpose |
 

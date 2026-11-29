@@ -40,3 +40,6 @@ public/bundles/
 dist-e2e/
 test-results/
 playwright-report/
+
+# Signed APKs from npm run apk
+dist-android/

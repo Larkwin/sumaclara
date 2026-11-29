@@ -314,7 +314,7 @@
   "pv.processors.aws.where": "United States; pages are delivered from the point of AWS’s network nearest you",
   "pv.processors.anthropic.what": "Recognising photos (Claude)",
   "pv.processors.anthropic.where": "United States",
-  "pv.processors.stores": "The App Store and Google Play deliver the apps under their own privacy policies.",
+  "pv.processors.stores": "The App Store delivers the iPhone app under its own privacy policy. The Android app is downloaded from this site, like any other page.",
   "pv.transfers.title": "Data sent outside your country",
   "pv.transfers.text": "Our servers are in the United States. When data leaves the European Economic Area, the United Kingdom or Switzerland, it is protected by the European Commission’s standard contractual clauses, which are part of our agreements with Amazon Web Services and with Anthropic. Amazon Web Services also takes part in the EU–US Data Privacy Framework and its UK and Swiss extensions.",
   "pv.rights.title": "Your rights",

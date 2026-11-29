@@ -30,7 +30,7 @@ Every outside figure links to the page it came from, next to the figure, and aga
 
 ## The privacy page
 
-`privacy.html` is the privacy policy, served at `/privacy` on every host. The App Store and Google Play link to it, and so do the app's home screen and the site's footer. It is in both languages, like the rest of the site (`pv.*` keys), and names Larkwin as the controller, with ian@larkwin.co as the contact.
+`privacy.html` is the privacy policy, served at `/privacy` on every host. The App Store links to it, and so do the app's home screen and the site's footer. It is in both languages, like the rest of the site (`pv.*` keys), and names Larkwin as the controller, with ian@larkwin.co as the contact.
 
 ### What the policy rests on
 
