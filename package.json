@@ -16,10 +16,12 @@
     "check": "npm run lint && npm test && npm run build",
     "sync": "npm run build && cap sync",
     "apk": "node tools/android-release.ts",
+    "aab": "node tools/android-release.ts --bundle",
     "ios": "cap open ios",
     "android": "cap open android",
     "build:e2e": "npm run data && tsc -b && VITE_SYNC_URL=http://127.0.0.1:4175 VITE_SHARE_URL=http://127.0.0.1:4174 vite build --outDir dist-e2e",
     "e2e": "playwright test",
+    "store:assets": "playwright test -c playwright.store.config.ts",
     "sync:dev": "node tools/sync-dev-server.ts --port 4175"
   },
   "dependencies": {

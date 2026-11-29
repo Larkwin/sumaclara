@@ -43,3 +43,5 @@ playwright-report/
 
 # Signed APKs from npm run apk
 dist-android/
+# Store screenshots from npm run store:assets
+dist-store/

@@ -28,6 +28,8 @@
     "src/**/*.test.ts",
     "site/**/*.test.ts",
     "e2e",
-    "playwright.config.ts"
+    "store",
+    "playwright.config.ts",
+    "playwright.store.config.ts"
   ]
 }

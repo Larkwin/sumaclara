@@ -1,9 +1,13 @@
-// A signed Android APK for handing out (no Play Store): builds the web app
-// against the live API, copies it into the Android project, builds the release
-// APK, checks its signature, and leaves it in dist-android/.
+// A signed Android build: builds the web app against the live API, copies it
+// into the Android project, builds the release, checks its signature, and
+// leaves it in dist-android/.
 //
-//   npm run apk
-//   then, from infra/: npm run apk:publish -- ../dist-android/<file>.apk
+//   npm run apk     an APK, to hand out from the site
+//                   then, from infra/: npm run apk:publish -- ../dist-android/<file>.apk
+//   npm run aab     an app bundle, for Google Play (uploaded in Play Console)
+//
+// Both are signed with the same release key, which Google Play also uses to
+// sign the app (Play App Signing with our own key), so the two can update each other.
 //
 // The release key is outside the repository (see android/app/build.gradle).
 // Bump versionCode in android/app/build.gradle for every APK handed out, or
@@ -15,6 +19,7 @@ import { homedir } from 'node:os'
 import { join } from 'node:path'
 
 const root = new URL('..', import.meta.url).pathname
+const bundle = process.argv.includes('--bundle')
 const signing = process.env.SUMACLARA_SIGNING ?? join(homedir(), '.config/sumaclara/android-release.properties')
 if (!existsSync(signing)) throw new Error(`no release key: ${signing} is missing (see android/app/build.gradle)`)
 
@@ -35,22 +40,31 @@ const run = (cmd: string, args: string[], cwd = root) => execFileSync(cmd, args,
 console.log(`Building against ${env.VITE_SYNC_URL}`)
 run('npm', ['run', 'build'])
 run('npx', ['cap', 'sync', 'android'])
-run('./gradlew', ['--quiet', 'assembleRelease'], join(root, 'android'))
+run('./gradlew', ['--quiet', bundle ? 'bundleRelease' : 'assembleRelease'], join(root, 'android'))
 
-const built = join(root, 'android/app/build/outputs/apk/release/app-release.apk')
-if (!existsSync(built)) throw new Error('no signed APK was built (app-release.apk is missing)')
+const built = join(root, bundle ? 'android/app/build/outputs/bundle/release/app-release.aab' : 'android/app/build/outputs/apk/release/app-release.apk')
+if (!existsSync(built)) throw new Error(`nothing signed was built (${built} is missing)`)
 
-// Check the signature with the SDK's own tool, newest build-tools first.
-const tools = readdirSync(join(sdk, 'build-tools')).sort().reverse()[0]
-const verify = execFileSync(join(sdk, 'build-tools', tools, 'apksigner'), ['verify', '--print-certs', built], { env }).toString()
-const cert = verify.match(/certificate SHA-256 digest: (\w+)/)?.[1]
-if (!cert) throw new Error(`apksigner could not verify the APK:\n${verify}`)
+// Check the signature: apksigner for an APK (newest build-tools first), jarsigner for a bundle.
+let cert: string | undefined
+if (bundle) {
+  const jarsigner = javaHome ? join(javaHome, 'bin/jarsigner') : 'jarsigner'
+  const verify = execFileSync(jarsigner, ['-verify', '-verbose', '-certs', built], { env }).toString()
+  if (!verify.includes('jar verified.')) throw new Error(`jarsigner could not verify the bundle:\n${verify.slice(-2000)}`)
+  const keytool = javaHome ? join(javaHome, 'bin/keytool') : 'keytool'
+  cert = execFileSync(keytool, ['-printcert', '-jarfile', built], { env }).toString().match(/SHA256: ([\dA-F:]+)/)?.[1]?.replace(/:/g, '').toLowerCase()
+} else {
+  const tools = readdirSync(join(sdk, 'build-tools')).sort().reverse()[0]
+  const verify = execFileSync(join(sdk, 'build-tools', tools, 'apksigner'), ['verify', '--print-certs', built], { env }).toString()
+  cert = verify.match(/certificate SHA-256 digest: (\w+)/)?.[1]
+}
+if (!cert) throw new Error('the signature could not be checked')
 
 const gradle = readFileSync(join(root, 'android/app/build.gradle'), 'utf8')
 const code = gradle.match(/versionCode (\d+)/)?.[1]
 const name = gradle.match(/versionName "([^"]+)"/)?.[1]
 mkdirSync(join(root, 'dist-android'), { recursive: true })
-const out = join(root, 'dist-android', `sumaclara-${name}-${code}.apk`)
+const out = join(root, 'dist-android', `sumaclara-${name}-${code}.${bundle ? 'aab' : 'apk'}`)
 copyFileSync(built, out)
 
 const sha = createHash('sha256')
