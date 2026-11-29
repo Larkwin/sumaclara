@@ -103,5 +103,13 @@ npm run android
 
 `sync` builds the web app and copies it into both native projects. `ios` and `android` open the projects in Xcode and Android Studio, where you run them on a device or simulator.
 
-- **iOS:** TestFlight through the existing Apple Developer account.
-- **Android:** a signed release APK, shared directly. Not published on the Play Store.
+- **iOS:** TestFlight, then the App Store.
+- **Android:** Google Play (internal testing for now), and a signed APK on the site.
+
+The steps for a new version of either are in `docs/releasing.md`.
+
+## Licence
+
+Copyright (c) 2026 Larkwin Group Limited. All rights reserved. The repository is public so Sumaclara can be read and evaluated; `LICENSE` says what that permits. "Sumaclara" and its mark are trademarks of Larkwin Group Limited.
+
+Third-party components keep their own licences: `THIRD_PARTY_NOTICES.md` lists them, and their full texts ship in the app as `third-party-licenses.txt` (`npm run notices`).
