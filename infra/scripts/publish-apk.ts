@@ -6,7 +6,8 @@
 //   npm run apk:publish -- ~/Downloads/<the signed universal APK from Play Console>.apk
 //
 // It only takes an APK that Google Play signed (our certificate below), for
-// org.sumaclara.app, with a higher version code than the one on the site:
+// org.sumaclara.app, without Play's install check, with a higher version code
+// than the one on the site:
 // anything else would make phones refuse the next update. It reads the
 // version from the APK itself, so the file can have any name.
 //
@@ -41,6 +42,15 @@ const pkg = badging.match(/^package: name='([^']+)' versionCode='(\d+)' versionN
 if (!pkg) throw new Error('could not read the package name and version from the APK')
 const [, name, code, version] = pkg
 if (name !== PACKAGE) throw new Error(`this APK is ${name}, not ${PACKAGE}`)
+
+// Play's Automatic protection adds an install check that sends anyone who didn't
+// install from Google Play to Play instead: such an APK is useless on the site.
+const manifest = execFileSync(join(tools, 'aapt2'), ['dump', 'xmltree', file, '--file', 'AndroidManifest.xml']).toString()
+if (manifest.includes('com.pairip.licensecheck'))
+  throw new Error(
+    "this APK carries Google Play's install check (Automatic protection), so it would only send people to Play. " +
+      'Turn Automatic protection off in Play Console (App integrity), upload a new version, and download its APK.',
+  )
 
 const certs = execFileSync(join(tools, 'apksigner'), ['verify', '--print-certs', file], { env }).toString()
 const cert = certs.match(/certificate SHA-256 digest: (\w+)/)?.[1]

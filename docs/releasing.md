@@ -8,11 +8,13 @@ Both apps carry the web app inside them, built at release time. A change to the 
 
 Google Play holds the key that phones see (Play App Signing). Our release key in `~/.config/sumaclara/` is only the **upload key**. The APK on the site comes from Google Play too, so every copy is signed alike and each can update the others.
 
+**Automatic protection must stay off** (Play Console → App integrity). When it is on, Play adds an install check to every APK it makes, the downloadable one included, and a phone that installs it from anywhere but Google Play is sent to Play instead of opening the app (seen on 29 November with 1.0.1 (2)). It applies to builds processed after it changes, so turning it off needs a new upload.
+
 1. **Raise the version** in `android/app/build.gradle`: `versionCode` by one (Play and phones take each code once, and only upwards) and `versionName` as people should see it (`1.0.1`, `1.1`).
 2. **Build the bundle**, in the root: `npm run aab`. It builds the web app against `app.sumaclara.org`, signs the bundle with the upload key, checks the signature, and leaves `dist-android/sumaclara-<versionName>-<versionCode>.aab`.
 3. **Upload it** in Play Console: Test and release → Internal testing (or the track in use) → Create new release → upload the `.aab` → Next → roll out. The warnings about a deobfuscation file and native debug symbols can be ignored (tracker #32).
 4. **Download the APK Google signed**: Test and release → App bundle explorer → choose the new version → Downloads → *Signed, universal APK*. It appears once Play has processed the bundle, a few minutes after the upload.
-5. **Put it on the site**, from `infra/` (needs AWS credentials for the account): `npm run apk:publish -- ~/Downloads/<that file>.apk`. The script refuses an APK not signed by Google Play, for another app, or with a version code no higher than the one already on the site, and it reads the version from the APK itself, so the file can keep Play's name. The site links `/downloads/sumaclara.apk`, so nothing else changes.
+5. **Put it on the site**, from `infra/` (needs AWS credentials for the account): `npm run apk:publish -- ~/Downloads/<that file>.apk`. The script refuses an APK not signed by Google Play, for another app, carrying Play's install check, or with a version code no higher than the one already on the site, and it reads the version from the APK itself, so the file can keep Play's name. The site links `/downloads/sumaclara.apk`, so nothing else changes.
 6. **Check it**: open https://sumaclara.org/downloads/sumaclara.apk on an Android phone, install it over the previous version, and open a saved trace (saves survive an update). Note the version in `STATUS.md` and the tracker.
 
 `npm run apk` still builds an APK signed with the upload key, for a quick test on a phone or the emulator. Don't hand those out: phones that have the Play-signed app won't take them as updates, and the publish script won't put them on the site.
