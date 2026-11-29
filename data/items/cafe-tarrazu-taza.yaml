@@ -18,13 +18,13 @@ item:
 nodes:
   taza-de-cafe:    { name: Taza de café de Tarrazú, form: liquid, made_by: preparar }
   cafe-molido:     { name: "Café molido, [18] g", form: powder, made_by: moler }
-  granos-tostados: { name: Granos tostados, form: grains, made_by: tostar }
-  cafe-verde:      { name: Café verde lavado, form: grains, made_by: beneficiar, commodity: coffee }
+  granos-tostados: { name: Granos tostados, form: grains, drawing: coffee-beans, made_by: tostar }
+  cafe-verde:      { name: Café verde lavado, form: grains, drawing: coffee-beans, made_by: beneficiar, commodity: coffee }
   cerezas:         { name: Cerezas de café, form: fruit, made_by: fincas-los-santos }
   agua:            { name: Agua municipal, form: liquid }
   taza:            { name: Taza de cerámica, form: container }
-  calor-tueste:    { name: Calor de tueste, form: energy }
-  bolsa:           { name: Bolsa con válvula, form: container }
+  calor-tueste:    { name: Calor de tueste, form: energy, drawing: flame }
+  bolsa:           { name: Bolsa con válvula, form: container, drawing: bag }
 
 steps:
   preparar:                        # level 1: the cup

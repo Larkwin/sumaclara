@@ -26,6 +26,24 @@ export type Form =
   | 'service'
   | 'other'
 
+/**
+ * A drawing from the library, for a part its form's generic drawing doesn't
+ * fit (coffee beans are grains, but not every grain is a bean). Hand-drawn in
+ * src/trace/glyphs.tsx; the design doc's drawing_id.
+ */
+export type Drawing =
+  | 'coffee-beans'
+  | 'granules'
+  | 'briquettes'
+  | 'bottle'
+  | 'box'
+  | 'bag'
+  | 'can'
+  | 'pineapple'
+  | 'shoot'
+  | 'hop-cone'
+  | 'flame'
+
 export type Mode = 'road' | 'sea' | 'air' | 'rail' | 'grid' | 'pipe' | 'unknown'
 
 export interface Value {
@@ -66,6 +84,8 @@ export interface Claim {
 export interface BNode {
   name: Text
   form: Form
+  /** A library drawing; without one, the form's generic drawing. */
+  drawing?: Drawing
   /** The step that made this node. Opening the node shows that step. */
   step?: string
 }

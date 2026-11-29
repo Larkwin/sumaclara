@@ -120,7 +120,7 @@ export function compileItem(ds: Dataset, report: ItemReport, untranslated?: Untr
   const nodes: Record<string, BNode> = {}
   for (const nid of r.nodes) {
     const n = ds.nodes[nid]
-    nodes[nid] = { name: str.t(`node.${nid}.name`, n.name), form: n.form, step: n.made_by }
+    nodes[nid] = { name: str.t(`node.${nid}.name`, n.name), form: n.form, ...(n.drawing && { drawing: n.drawing }), step: n.made_by }
   }
 
   const steps: Record<string, BStep> = {}

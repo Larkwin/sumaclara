@@ -1,7 +1,7 @@
 // The trace screen's view of any bundle. Nothing here knows which item it is:
 // coffee and the battery go through the same functions.
 import { lineStyle, weakest, type LineStyle } from '../bundle/grades.ts'
-import type { Bundle, Claim, Form, Grade, Stop } from '../bundle/types.ts'
+import type { Bundle, Claim, Drawing, Form, Grade, Stop } from '../bundle/types.ts'
 import { t, tf, type Locale } from '../i18n/index.ts'
 import { formatValue, pick, placeName } from './format.ts'
 
@@ -12,6 +12,7 @@ export interface Part {
   node: string
   name: string
   form: Form
+  drawing?: Drawing
   /** The origin claim's grade: it sets the leader line. */
   grade: Grade
   line: LineStyle
@@ -58,6 +59,7 @@ export function levelFor(bundle: Bundle, node: string, locale: Locale): Level {
       node: input.node,
       name: pick(child.name, locale),
       form: child.form,
+      drawing: child.drawing,
       grade: origin.grade,
       line: lineStyle(origin.grade),
       origin: input.origin,

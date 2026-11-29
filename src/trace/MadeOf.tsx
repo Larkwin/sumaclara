@@ -28,10 +28,10 @@ export function MadeOf(props: {
         <line className="c" x1={AXIS} y1="8" x2={AXIS} y2={H - 8} />
         {placed.map((p) => (
           <g key={p.n} className="ex" style={{ ['--dy' as string]: `${420 - p.y}px` }}>
-            <Glyph form={p.form} x={AXIS} y={p.y} scale={p.scale} />
+            <Glyph form={p.form} drawing={p.drawing} x={AXIS} y={p.y} scale={p.scale} />
           </g>
         ))}
-        <Glyph form={self.form} x={AXIS} y={420} scale={0.9} />
+        <Glyph form={self.form} drawing={self.drawing} x={AXIS} y={420} scale={0.9} />
         <g className="late">
           {placed.map((p) => (
             <g key={p.n}>

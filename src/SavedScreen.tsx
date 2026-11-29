@@ -113,7 +113,7 @@ export function SavedScreen(props: {
                   <button type="button" className="saved-open" aria-label={tf(locale, 'saved.open', { title })} onClick={() => onOpen(s)}>
                     {b && (
                       <svg className="drw saved-thumb" viewBox="0 0 96 96" aria-hidden="true">
-                        <Glyph form={b.nodes[b.root].form} x={48} y={52} scale={0.55} />
+                        <Glyph form={b.nodes[b.root].form} drawing={b.nodes[b.root].drawing} x={48} y={52} scale={0.55} />
                       </svg>
                     )}
                     <span className="saved-open-text">

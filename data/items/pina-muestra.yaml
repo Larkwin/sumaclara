@@ -23,12 +23,12 @@ item:
     source: s-muestra-tienda
 
 nodes:
-  pina:         { name: Una piña BRAND2, form: fruit, made_by: empacar-pina }
-  pina-fresca:  { name: Piña recién cosechada, form: fruit, made_by: cosechar-pina }
+  pina:         { name: Una piña BRAND2, form: fruit, drawing: pineapple, made_by: empacar-pina }
+  pina-fresca:  { name: Piña recién cosechada, form: fruit, drawing: pineapple, made_by: cosechar-pina }
   cera-pina:    { name: Recubrimiento de cera, form: liquid }
-  caja-carton:  { name: Caja de cartón, form: container }
-  hijuelos:     { name: Hijuelos de piña, form: other }
-  fertilizante: { name: Fertilizante, form: grains }
+  caja-carton:  { name: Caja de cartón, form: container, drawing: box }
+  hijuelos:     { name: Hijuelos de piña, form: other, drawing: shoot }
+  fertilizante: { name: Fertilizante, form: grains, drawing: granules }
   plaguicidas:  { name: Plaguicidas, form: liquid }
 
 steps:

@@ -142,7 +142,7 @@ The live list, with who owns each task and where it stands, is the [Sumaclara Tr
 
 ## Known gaps
 
-- **Drawings are the stand-in shapes, by choice**, one simple shape per form.
+- **Drawings are hand-drawn line shapes, by choice**: a generic one per form, and since 29 November a small library (coffee beans, granules, briquettes, bottle, box, bag, can, pineapple, shoot, hop cone, flame) that a node names with `drawing:` when its form's drawing would mislead (before, nickel and cobalt, fertiliser and malt all showed coffee beans, and a bottle, a box and a bag all showed a cup). The design doc's resolution order, minus generation: the node's own drawing, then its form's. Power plants still show the lightning bolt of electricity.
 - **Map limits.**
   - Los Santos is a dashed ring at its centre point, not its canton outlines. Those need geoBoundaries and a licence check.
   - Country and sea names show only where the whole name fits in the view.

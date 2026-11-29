@@ -21,7 +21,7 @@ nodes:
   dioxido-manganeso:   { name: Dióxido de manganeso, form: powder }
   zinc-polvo:          { name: Zinc en polvo, form: powder }
   electrolito-alcalino: { name: Hidróxido de potasio, form: liquid }
-  carcasa-pila:        { name: Carcasa de acero, form: container }
+  carcasa-pila:        { name: Carcasa de acero, form: container, drawing: can }
 
 steps:
   fabricar-pila-tipica:

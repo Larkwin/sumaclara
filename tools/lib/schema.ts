@@ -21,6 +21,21 @@ export const Form = z.enum([
   'other',
 ])
 
+// Library drawings (src/trace/glyphs.tsx), for parts whose form's generic drawing doesn't fit.
+export const Drawing = z.enum([
+  'coffee-beans',
+  'granules',
+  'briquettes',
+  'bottle',
+  'box',
+  'bag',
+  'can',
+  'pineapple',
+  'shoot',
+  'hop-cone',
+  'flame',
+])
+
 // A coordinate may still be a bracketed placeholder such as "[##]".
 const coord = z.union([z.number(), z.string()])
 
@@ -75,6 +90,7 @@ export const NodeIn = z
   .object({
     name: z.string(),
     form: Form,
+    drawing: Drawing.optional(),
     made_by: z.string().optional(),
     commodity: z.string().optional(),
   })

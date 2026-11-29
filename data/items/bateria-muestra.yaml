@@ -28,8 +28,8 @@ nodes:
   metales-catodo:  { name: Metales del cátodo, form: sheet, made_by: recubrir }
   anodo:           { name: Ánodo, form: powder }
   electrolito:     { name: Electrolito, form: liquid }
-  carcasa:         { name: Carcasa de acero, form: container }
-  niquel-cobalto:  { name: Níquel y cobalto, form: grains, made_by: refinar, commodity: cobalt }
+  carcasa:         { name: Carcasa de acero, form: container, drawing: can }
+  niquel-cobalto:  { name: Níquel y cobalto, form: solid, drawing: briquettes, made_by: refinar, commodity: cobalt }
   litio:           { name: Litio, form: powder }
   lamina:          { name: Lámina de aluminio, form: sheet }
   masa-negra:      { name: Masa negra, form: powder, made_by: procesar }

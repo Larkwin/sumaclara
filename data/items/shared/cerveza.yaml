@@ -4,6 +4,6 @@
 
 nodes:
   malta-cebada:   { name: Malta de cebada, form: grains }
-  lupulo:         { name: Lúpulo, form: other }
+  lupulo:         { name: Lúpulo, form: other, drawing: hop-cone }
   agua-cerveza:   { name: Agua, form: liquid }
-  botella-vidrio: { name: Botella de vidrio, form: container }
+  botella-vidrio: { name: Botella de vidrio, form: container, drawing: bottle }
