@@ -20,8 +20,8 @@ test('the home page reads in English, with the sample route drawn from its data'
   await expect(page.locator('#route .map-label').first()).toBeVisible()
 
   // The signed Android app, from the site itself.
-  await expect(page.locator('.hero').getByRole('link', { name: 'Get the Android app' })).toHaveAttribute('href', 'https://play.google.com/store/apps/details?id=org.sumaclara.app')
-  await expect(page.locator('.foot').getByRole('link', { name: 'Android app' })).toHaveAttribute('href', 'https://play.google.com/store/apps/details?id=org.sumaclara.app')
+  await expect(page.locator('.hero').getByRole('link', { name: 'Get the Android app' })).toHaveAttribute('href', 'https://play.google.com/apps/testing/org.sumaclara.app')
+  await expect(page.locator('.foot').getByRole('link', { name: 'Android app' })).toHaveAttribute('href', 'https://play.google.com/apps/testing/org.sumaclara.app')
 })
 
 test('the words and figures are in the page before its script runs', async ({ browser }) => {

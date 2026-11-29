@@ -86,8 +86,8 @@ describe('site structure', () => {
     expect(pages.home).toContain('id="end-title"')
   })
 
-  // The one outside link that isn't a source: the app's own listing on Google Play.
-  const STORE = 'https://play.google.com/store/apps/details?id=org.sumaclara.app'
+  // The one outside link that isn't a source: the app's open test on Google Play.
+  const STORE = 'https://play.google.com/apps/testing/org.sumaclara.app'
   const sourceLinks = (html: string) => outsideLinks(html).filter((href) => href !== STORE)
 
   it('links each figure on the home page to its source, and lists every source on the details page', () => {
