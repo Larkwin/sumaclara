@@ -5,6 +5,7 @@
 // The speaker notes travel in the presenter's link, after the #, which browsers
 // never send to a server: deflated JSON, base64url-encoded. It runs in browsers
 // too, so nothing here may need Node.
+
 /** More slides than the deck will ever have; anything past it is refused. */
 export const MAX_SLIDES = 50
 
