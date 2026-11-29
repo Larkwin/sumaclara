@@ -86,18 +86,22 @@ describe('site structure', () => {
     expect(pages.home).toContain('id="end-title"')
   })
 
+  // The one outside link that isn't a source: the app's own listing on Google Play.
+  const STORE = 'https://play.google.com/store/apps/details?id=org.sumaclara.app'
+  const sourceLinks = (html: string) => outsideLinks(html).filter((href) => href !== STORE)
+
   it('links each figure on the home page to its source, and lists every source on the details page', () => {
     const figures = section(pages.home, 'why').split('<li').slice(1)
     expect(figures).toHaveLength(3)
     for (const figure of figures) expect(outsideLinks(figure)).toHaveLength(1)
     const listed = new Set(outsideLinks(section(pages.details, 'sources')))
-    for (const href of outsideLinks(pages.home)) expect(listed, href).toContain(href)
+    for (const href of sourceLinks(pages.home)) expect(listed, href).toContain(href)
     expect(listed.size).toBeGreaterThanOrEqual(18)
   })
 
   it('keeps every outside link the details page makes in its sources list', () => {
     const listed = new Set(outsideLinks(section(pages.details, 'sources')))
-    for (const href of outsideLinks(pages.details)) expect(listed, href).toContain(href)
+    for (const href of sourceLinks(pages.details)) expect(listed, href).toContain(href)
   })
 
   it('reaches every section of the details page from the nav menu on each page', () => {
@@ -118,7 +122,7 @@ describe('site structure', () => {
   })
 
   it('links the Android app on Google Play from the hero and the footers', () => {
-    const apk = 'href="https://play.google.com/store/apps/details?id=org.sumaclara.app"'
+    const apk = `href="${STORE}"`
     expect(pages.home.slice(pages.home.indexOf('class="hero-copy"'), pages.home.indexOf('class="demo"'))).toContain(apk)
     expect(pages.home.slice(pages.home.indexOf('<footer'))).toContain(apk)
     expect(pages.details.slice(pages.details.indexOf('<footer'))).toContain(apk)
