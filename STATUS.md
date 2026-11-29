@@ -97,6 +97,8 @@ Account `040211217890`, region `us-east-1`. Set `AWS_REGION=us-east-1` for any l
 
 ## Next, in order
 
+The live list, with who owns each task and where it stands, is the [Sumaclara Tracker](https://claude.ai/artifact/YcU3VPm19q7Tri6BDUP4jm). The notes below are the detail behind its rows.
+
 1. **Photo matching: the Anthropic key.** Deployed and checked live on Bedrock (see Verified). Store a longer-lived key, in a workspace with a spend limit: `aws secretsmanager put-secret-value --secret-id sdg-trace/anthropic-api-key --secret-string file://$HOME/.config/trace/anthropic-key --region us-east-1`, then a live match should name `claude-haiku-5-5`. Then try phone photos of the demo objects. From the comparison on 28 November:
     - Most models read the real brand ("DURACELL") and still picked the sample, even Sonnet 4.6, and two invented a "BRAND2" sticker on plain pineapples. So the honesty rule is enforced in code (`infra/lambda/match-core.ts`): a product counts only if its `mustRead` words are in the label text the model read.
     - With that check: Claude Haiku 4.5 12/12 right, labels 8/8, 0.9 s median, about $0.0019 a call; Claude Sonnet 4.6 12/12, 1.3 s, $0.0055; Nova 2 Lite 12/12 but weaker label reading (6/8), 1.2 s, $0.0003; Ministral 3 14B 11/12; Gemma 3 12B 10/12 (invented stickers); Nemotron Nano 12B VL 9/12.

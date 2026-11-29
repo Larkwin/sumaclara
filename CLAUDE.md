@@ -6,6 +6,8 @@ Read the technical design doc before changing data shapes or drawings: https://c
 
 Read `STATUS.md` for where the build stands, what hasn't been verified, and what comes next. Keep it current when you finish a piece of work.
 
+What is left to do is tracked in the [Sumaclara Tracker](https://claude.ai/artifact/YcU3VPm19q7Tri6BDUP4jm), a shared sheet the team edits: one row per task, with its status, owner and group. When you start or finish a task, update its row (Status, and Updated with the date) through the Claude Docs connector's Sheets calls; add a row for new work, and never delete one. STATUS.md keeps the detail behind each row.
+
 ## Non-negotiables
 
 - **One trace screen renders any item from data.** No screens or components special-cased for a product.
