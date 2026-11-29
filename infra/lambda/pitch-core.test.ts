@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { checkSlide, decodeNotes, encodeNotes, MAX_SLIDES } from './pitch-core.ts'
+import { checkSlide, deckTitles, decodeNotes, encodeNotes, linkNotes, MAX_SLIDES } from './pitch-core.ts'
 
 describe('pitch remote core', () => {
   it('accepts a slide number from 0 to the last slide, and nothing else', () => {
@@ -21,5 +21,19 @@ describe('pitch remote core', () => {
     await expect(decodeNotes(await encodeNotes([['ok']]).then((s) => s.slice(0, 5)))).rejects.toThrow()
     const notArrays = Buffer.from(JSON.stringify({ a: 1 })).toString('base64url')
     await expect(decodeNotes(notArrays)).rejects.toThrow()
+  })
+
+  it('reads the deck’s slide titles from its page', () => {
+    expect(deckTitles("const S=[\n {t:'Title',sec:15,cap:'x'},\n {t:'Local isn’t local',sec:20}]")).toEqual(['Title', 'Local isn’t local'])
+  })
+
+  it('turns the private notes into the link’s: <b> as **bold**, other tags dropped', () => {
+    const notes = linkNotes([{ t: 'A', notes: ['Hi <b>you</b>, <i>really</i>'] }, { t: 'B', notes: [] }], ['A', 'B'])
+    expect(notes).toEqual([['Hi **you**, really'], []])
+  })
+
+  it('refuses notes written for another version of the deck', () => {
+    expect(() => linkNotes([{ t: 'A', notes: [] }], ['A', 'B'])).toThrow(/1 slides of notes, but the deck has 2/)
+    expect(() => linkNotes([{ t: 'A', notes: [] }, { t: 'C', notes: [] }], ['A', 'B'])).toThrow(/slide 2.*"C".*"B"/)
   })
 })

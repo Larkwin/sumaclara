@@ -11,6 +11,7 @@
     "bootstrap": "cdk bootstrap",
     "deploy:github-role": "cdk deploy GithubDeployStack",
     "requests": "node scripts/requests.ts",
+    "pitch:link": "node scripts/pitch-link.ts",
     "apk:publish": "node scripts/publish-apk.ts"
   },
   "engines": {
