@@ -122,6 +122,7 @@ Right after `trace-requests` is merged and deployed: ask for a trace on `app.sum
     - Photos or Videos: collected (Anthropic keeps them up to 30 days), for App Functionality, not linked to you (sent without the device ID).
     - Identifiers, Device ID: the random code made at the first save, for App Functionality. Apple counts data tied to a device identifier as linked to you, so answer linked.
     - User Content, Other User Content: the saved trace (which trace, where in it, when), for App Functionality, linked through that code.
+    - The name sent when someone asks for a trace we don't have: collected, not linked to you (no device ID; kept only as a count per name, two years after the last ask). Which category and purpose fit (Search History or Other User Content; App Functionality or Analytics) is yours to check against Apple's definitions.
     - Nothing else: no contact info, location, usage data, diagnostics or purchases.
 6. **Erasure without email** (optional): a Remove button in Saved that deletes the save on the phone and, through a `DELETE /api/saves/{id}` checked against the device ID, on the server. Today deletion on the server is by email, which the policy describes. Also optional: setting Bedrock's data retention to none, so the fallback model keeps nothing; the policy would then say so.
 
