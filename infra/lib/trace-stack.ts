@@ -7,7 +7,8 @@
 //   https://<site>/privacy     its privacy policy (site/privacy.html)
 //   https://<site>/api/*       the API: saves (API Gateway → Lambda → DynamoDB),
 //                              photo matching (API Gateway → Lambda → Claude), and
-//                              requests for traces we don't have (→ Lambda → DynamoDB)
+//                              requests for traces we don't have (→ Lambda → DynamoDB),
+//                              and the pitch remote until the hackathon is over
 //
 // With a domain (sumaclara.org), the same distribution also answers the domain:
 // the site at its root, the app at app.<domain>, www redirected to the root.
@@ -235,6 +236,51 @@ export class TraceStack extends Stack {
     // A person asks now and then; anything faster is scripted.
     cfnStage.routeSettings = { ...cfnStage.routeSettings, 'POST /api/requests': { ThrottlingRateLimit: 1, ThrottlingBurstLimit: 3 } }
     for (const route of requestRoutes) cfnStage.node.addDependency(route)
+
+    // The pitch remote (lambda/pitch.ts): the presenter's phone sets the slide the
+    // big screen at /pitch#present shows. One row, and a generated key that
+    // scripts/pitch-link.ts reads to build the presenter's link. Temporary:
+    // removed after the hackathon, so everything here goes with the stack.
+    const pitchTable = new TableV2(this, 'Pitch', {
+      partitionKey: { name: 'id', type: AttributeType.STRING },
+      billing: Billing.onDemand(),
+      removalPolicy: RemovalPolicy.DESTROY,
+    })
+    const pitchKey = new Secret(this, 'PitchKey', {
+      secretName: 'sdg-trace/pitch-remote-key',
+      description: "The presenter's key for the pitch remote (/api/pitch). Read by scripts/pitch-link.ts.",
+      generateSecretString: { passwordLength: 32, excludePunctuation: true, includeSpace: false },
+      removalPolicy: RemovalPolicy.DESTROY,
+    })
+    const pitchFn = new NodejsFunction(this, 'PitchRemote', {
+      entry: fileURLToPath(new URL('../lambda/pitch.ts', import.meta.url)),
+      handler: 'handler',
+      runtime: Runtime.NODEJS_22_X,
+      architecture: Architecture.ARM_64,
+      memorySize: 128,
+      timeout: Duration.seconds(5),
+      environment: { TABLE_NAME: pitchTable.tableName, KEY_SECRET_ID: pitchKey.secretArn },
+      logGroup: new LogGroup(this, 'PitchRemoteLogs', {
+        retention: RetentionDays.ONE_MONTH,
+        removalPolicy: RemovalPolicy.DESTROY,
+      }),
+      bundling: { format: OutputFormat.ESM, minify: true, sourceMap: true, target: 'node22', externalModules: ['@aws-sdk/*'] },
+    })
+    // Read and write the one row; read the key.
+    pitchTable.grant(pitchFn, 'dynamodb:GetItem', 'dynamodb:PutItem')
+    pitchKey.grantRead(pitchFn)
+    const pitchRoutes = api.addRoutes({
+      path: '/api/pitch',
+      methods: [HttpMethod.GET, HttpMethod.POST],
+      integration: new HttpLambdaIntegration('PitchIntegration', pitchFn),
+    })
+    // The big screen polls about three times a second; the phone posts on each tap.
+    cfnStage.routeSettings = {
+      ...cfnStage.routeSettings,
+      'GET /api/pitch': { ThrottlingRateLimit: 10, ThrottlingBurstLimit: 20 },
+      'POST /api/pitch': { ThrottlingRateLimit: 5, ThrottlingBurstLimit: 10 },
+    }
+    for (const route of pitchRoutes) cfnStage.node.addDependency(route)
 
     // Which page each address serves, by host and path: lib/routing.ts.
     const spaRoutes = new cloudfront.Function(this, 'SpaRoutes', {

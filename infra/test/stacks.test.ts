@@ -65,15 +65,17 @@ describe('sync function', () => {
 })
 
 describe('sync API', () => {
-  it('has exactly the four routes the app calls, and their CORS preflights', () => {
+  it('has exactly the routes the app and the pitch remote call, and the app\'s CORS preflights', () => {
     const keys = Object.values(template.findResources('AWS::ApiGatewayV2::Route')).map((r) => r.Properties.RouteKey)
     expect(keys.sort()).toEqual([
+      'GET /api/pitch',
       'GET /api/saves/{id}',
       'OPTIONS /api/match',
       'OPTIONS /api/requests',
       'OPTIONS /api/saves',
       'OPTIONS /api/saves/{id}',
       'POST /api/match',
+      'POST /api/pitch',
       'POST /api/requests',
       'POST /api/saves',
     ])
@@ -106,9 +108,9 @@ describe('photo matching', () => {
 
   it('keeps the Anthropic key in Secrets Manager, never in the template', () => {
     const secrets = Object.values(template.findResources('AWS::SecretsManager::Secret')).map((r) => r.Properties)
-    expect(secrets).toHaveLength(1)
-    expect(secrets[0].Name).toBe('sdg-trace/anthropic-api-key')
-    expect(secrets[0].SecretString).toBeUndefined()
+    const anthropic = secrets.filter((s) => s.Name === 'sdg-trace/anthropic-api-key')
+    expect(anthropic).toHaveLength(1)
+    expect(anthropic[0].SecretString).toBeUndefined()
     expect(JSON.stringify(template.toJSON())).not.toMatch(/sk-ant-/)
     template.hasResourceProperties('AWS::Lambda::Function', {
       Environment: { Variables: Match.objectLike({ ANTHROPIC_MODEL: 'claude-haiku-5-5', KEY_SECRET_ID: Match.anyValue(), BEDROCK_MODEL: 'us.anthropic.claude-haiku-4-5-20251001-v1:0' }) },
@@ -158,6 +160,40 @@ describe('trace requests', () => {
   it('throttles the request route tighter than anything else', () => {
     template.hasResourceProperties('AWS::ApiGatewayV2::Stage', {
       RouteSettings: Match.objectLike({ 'POST /api/requests': { ThrottlingRateLimit: 1, ThrottlingBurstLimit: 3 } }),
+    })
+  })
+})
+
+// Temporary: removed after the hackathon, with lambda/pitch.ts.
+describe('pitch remote', () => {
+  it('keeps the slide in its own table, removed with the stack', () => {
+    template.hasResource('AWS::DynamoDB::GlobalTable', {
+      DeletionPolicy: 'Delete',
+      Properties: Match.objectLike({ BillingMode: 'PAY_PER_REQUEST', KeySchema: [{ AttributeName: 'id', KeyType: 'HASH' }] }),
+    })
+  })
+
+  it('has a generated key in Secrets Manager, never in the template', () => {
+    template.hasResourceProperties('AWS::SecretsManager::Secret', {
+      Name: 'sdg-trace/pitch-remote-key',
+      GenerateSecretString: Match.objectLike({ PasswordLength: 32, ExcludePunctuation: true }),
+    })
+    template.hasResourceProperties('AWS::Lambda::Function', {
+      MemorySize: 128,
+      Environment: { Variables: { TABLE_NAME: Match.anyValue(), KEY_SECRET_ID: Match.anyValue() } },
+    })
+  })
+
+  it('may only read and write the one row', () => {
+    expect(dynamoActions('PitchRemote')).toEqual(['dynamodb:GetItem', 'dynamodb:PutItem'])
+  })
+
+  it('throttles both routes', () => {
+    template.hasResourceProperties('AWS::ApiGatewayV2::Stage', {
+      RouteSettings: Match.objectLike({
+        'GET /api/pitch': { ThrottlingRateLimit: 10, ThrottlingBurstLimit: 20 },
+        'POST /api/pitch': { ThrottlingRateLimit: 5, ThrottlingBurstLimit: 10 },
+      }),
     })
   })
 })

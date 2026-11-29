@@ -13,6 +13,7 @@ The AWS set-up for Sumaclara (working title Trace), as code (AWS CDK, TypeScript
 | `…/api/saves` | The sync API, on every host | API Gateway (HTTP API, throttled) → Lambda (Node 22, arm64) → DynamoDB |
 | `…/api/match` | Photo matching | API Gateway (2 a second) → Lambda → Claude (Anthropic API, then Bedrock) |
 | `…/api/requests` | Asking for a trace we don't have | API Gateway (1 a second) → Lambda → DynamoDB (counts only) |
+| `…/api/pitch` | The pitch remote, until the hackathon is over: the presenter's phone sets the big screen's slide | API Gateway → Lambda → DynamoDB (one row); the key in Secrets Manager |
 
 The CloudFront address (`*.cloudfront.net`) keeps serving the app at `/` and the site at `/about`, so builds that point at it keep working. `lib/routing.ts` holds the routing rules, and `test/routing.test.ts` checks them for every host.
 
@@ -92,6 +93,7 @@ Android ships through Google Play and as an APK on the site; the steps for a new
 | `npm run synth` | Synthesises the templates (needs `npm run build` in the root first for the site upload) |
 | `npx cdk diff TraceStack` | What a deploy would change (needs credentials) |
 | `npm run apk:publish -- <apk>` | Puts the APK Google Play signed on the site (`docs/releasing.md`) |
+| `npm run pitch:link` | The presenter's private link for the pitch remote, from the key and `../Claude outputs/pitch-notes.json`; copied to the clipboard (needs credentials) |
 | `npm run requests` | What people have asked us to trace, most asked first (`-- --csv` for a spreadsheet; needs credentials) |
 | `npx cdk destroy TraceStack` | Removes the stack; the saves and requests tables are kept on purpose |
 
