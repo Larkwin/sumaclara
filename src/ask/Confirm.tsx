@@ -2,9 +2,12 @@
 // product are listed together as possibly the same; the category traces that
 // fit come last, marked Typical. A search that finds nothing says so; the
 // category offer for an unlisted object comes with photo matching, which names it.
+// When no product's own trace was found, the person can ask for one (request.ts).
+import { useState } from 'react'
 import type { CatalogueEntry } from '../bundle/types.ts'
 import { t, tf, type Locale } from '../i18n/index.ts'
 import type { PhotoMatch } from './photo.ts'
+import { alreadyAsked, markAsked, requestText, type Via } from './request.ts'
 import type { Results } from './search.ts'
 import { TraceCard } from './TraceCard.tsx'
 
@@ -15,8 +18,10 @@ export function Confirm(props: {
   photo?: { url: string; match: PhotoMatch }
   onOpen: (entry: CatalogueEntry) => void
   onBack: () => void
+  /** Ask for a trace of this name. Unset without the server, or offline. */
+  onRequest?: (text: string, via: Via) => Promise<void>
 }) {
-  const { locale, results, photo, onOpen, onBack } = props
+  const { locale, results, photo, onOpen, onBack, onRequest } = props
   const none = results.products.length === 0 && results.categories.length === 0
   const q = results.query.trim()
 
@@ -87,7 +92,44 @@ export function Confirm(props: {
         ) : (
           <p className="muted">{t(locale, 'confirm.notHere')}</p>
         )}
+        {results.products.length === 0 && onRequest && (
+          <AskForTrace locale={locale} text={requestText(q, photo?.match)} via={photo ? 'photo' : 'search'} onRequest={onRequest} />
+        )}
       </main>
     </div>
+  )
+}
+
+/** Ask for a trace we don't have: the name only, shown before it is sent. */
+function AskForTrace(props: { locale: Locale; text: string | null; via: Via; onRequest: (text: string, via: Via) => Promise<void> }) {
+  const { locale, text, via, onRequest } = props
+  const [state, setState] = useState<'idle' | 'sending' | 'sent' | 'failed'>(() => (text && alreadyAsked(text) ? 'sent' : 'idle'))
+  if (!text) return null
+  const send = async () => {
+    setState('sending')
+    try {
+      await onRequest(text, via)
+      markAsked(text)
+      setState('sent')
+    } catch {
+      setState('failed')
+    }
+  }
+  return (
+    <section className="ask-request" aria-labelledby="ask-request-h">
+      <h2 id="ask-request-h">{t(locale, 'request.heading')}</h2>
+      {state === 'sent' ? (
+        <p role="status">{tf(locale, 'request.sent', { text })}</p>
+      ) : (
+        <>
+          <p className="muted">{t(locale, 'request.lead')}</p>
+          <button type="button" className="tap-outline" disabled={state === 'sending'} onClick={() => void send()}>
+            {state === 'sending' ? t(locale, 'request.sending') : tf(locale, 'request.button', { text })}
+          </button>
+          {state === 'failed' && <p role="alert">{t(locale, 'request.failed')}</p>}
+          <p className="ask-note">{t(locale, 'request.keeps')}</p>
+        </>
+      )}
+    </section>
   )
 }

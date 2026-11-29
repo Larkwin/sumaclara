@@ -8,7 +8,8 @@
     "synth": "cdk synth --quiet",
     "deploy": "cdk deploy TraceStack --require-approval never",
     "bootstrap": "cdk bootstrap",
-    "deploy:github-role": "cdk deploy GithubDeployStack"
+    "deploy:github-role": "cdk deploy GithubDeployStack",
+    "requests": "node scripts/requests.ts"
   },
   "engines": {
     "node": ">=22"

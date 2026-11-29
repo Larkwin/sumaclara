@@ -379,6 +379,33 @@
   color: var(--ink-3);
 }
 
+/* Asking for a trace we don't have, at the foot of Confirm. */
+.ask-request {
+  margin: 28px 0 0;
+  padding: 16px 0 0;
+  border-top: 1px solid var(--rule);
+}
+
+.ask-request h2 {
+  margin: 0 0 6px;
+  font-size: 17px;
+}
+
+.ask-request p {
+  margin: 0 0 12px;
+}
+
+.ask-request .tap-outline {
+  width: 100%;
+  margin: 0 0 12px;
+  padding: 10px 16px;
+  text-align: left;
+}
+
+.ask-request .ask-note {
+  margin: 0;
+}
+
 /* The privacy policy, reachable from inside the app as the stores require. */
 .home-legal {
   margin: 8px 0 0;

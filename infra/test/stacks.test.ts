@@ -27,6 +27,14 @@ const app = new App()
 const stack = new TraceStack(app, 'TraceStack', { env, siteDir: fakeSite() })
 const template = Template.fromStack(stack)
 
+// The DynamoDB actions a function's role may take, by the function's construct id.
+const dynamoActions = (fn: string) =>
+  Object.entries(template.findResources('AWS::IAM::Policy'))
+    .filter(([id]) => id.startsWith(`${fn}ServiceRoleDefaultPolicy`))
+    .flatMap(([, p]) => (p.Properties.PolicyDocument.Statement as { Action: string | string[] }[]).flatMap((s) => [s.Action].flat()))
+    .filter((a) => a.startsWith('dynamodb:'))
+    .sort()
+
 describe('saves table', () => {
   it('is on demand, with point-in-time recovery, kept if the stack is deleted', () => {
     template.hasResource('AWS::DynamoDB::GlobalTable', {
@@ -50,24 +58,21 @@ describe('sync function', () => {
   })
 
   it('may only read and write single saves', () => {
-    const policies = template.findResources('AWS::IAM::Policy')
-    const actions = Object.values(policies).flatMap((p) =>
-      (p.Properties.PolicyDocument.Statement as { Action: string | string[] }[]).flatMap((s) => s.Action),
-    )
-    const dynamo = actions.filter((a) => a.startsWith('dynamodb:'))
-    expect(dynamo.sort()).toEqual(['dynamodb:GetItem', 'dynamodb:PutItem'])
+    expect(dynamoActions('Sync')).toEqual(['dynamodb:GetItem', 'dynamodb:PutItem'])
   })
 })
 
 describe('sync API', () => {
-  it('has exactly the three routes the app calls, and their CORS preflights', () => {
+  it('has exactly the four routes the app calls, and their CORS preflights', () => {
     const keys = Object.values(template.findResources('AWS::ApiGatewayV2::Route')).map((r) => r.Properties.RouteKey)
     expect(keys.sort()).toEqual([
       'GET /api/saves/{id}',
       'OPTIONS /api/match',
+      'OPTIONS /api/requests',
       'OPTIONS /api/saves',
       'OPTIONS /api/saves/{id}',
       'POST /api/match',
+      'POST /api/requests',
       'POST /api/saves',
     ])
   })
@@ -93,7 +98,7 @@ describe('sync API', () => {
 describe('photo matching', () => {
   it('throttles the match route far below the rest of the API', () => {
     template.hasResourceProperties('AWS::ApiGatewayV2::Stage', {
-      RouteSettings: { 'POST /api/match': { ThrottlingRateLimit: 2, ThrottlingBurstLimit: 5 } },
+      RouteSettings: Match.objectLike({ 'POST /api/match': { ThrottlingRateLimit: 2, ThrottlingBurstLimit: 5 } }),
     })
   })
 
@@ -129,6 +134,29 @@ describe('photo matching', () => {
     )
     const s3 = statements.filter((s) => [s.Action].flat().some((a) => a.startsWith('s3:Get')) && JSON.stringify(s.Resource).includes('match.json'))
     expect(s3).toHaveLength(1)
+  })
+})
+
+describe('trace requests', () => {
+  it('keeps counts in their own table, each row for two years after its last request', () => {
+    template.hasResource('AWS::DynamoDB::GlobalTable', {
+      DeletionPolicy: 'Retain',
+      Properties: Match.objectLike({
+        BillingMode: 'PAY_PER_REQUEST',
+        KeySchema: [{ AttributeName: 'name', KeyType: 'HASH' }],
+        TimeToLiveSpecification: { AttributeName: 'expires', Enabled: true },
+      }),
+    })
+  })
+
+  it('may only add to a count: no reading, listing or deleting', () => {
+    expect(dynamoActions('TraceRequests')).toEqual(['dynamodb:UpdateItem'])
+  })
+
+  it('throttles the request route tighter than anything else', () => {
+    template.hasResourceProperties('AWS::ApiGatewayV2::Stage', {
+      RouteSettings: Match.objectLike({ 'POST /api/requests': { ThrottlingRateLimit: 1, ThrottlingBurstLimit: 3 } }),
+    })
   })
 })
 

@@ -209,6 +209,71 @@ test('photo: a failed check says so, and offline the app points to search', asyn
   await context.setOffline(false)
 })
 
+// Asking for a trace we don't have: the stand-in server counts it, with the
+// same check as the real one.
+const requestCounts = async (page: Page) => (await (await page.request.get(`${SYNC}/__requests`)).json()) as Record<string, { count: number; via: string[] }>
+
+test('request: a search that finds nothing offers to ask for it, and sends only the name, once', async ({ page }) => {
+  const sent: unknown[] = []
+  page.on('request', (r) => r.url().endsWith('/requests') && sent.push(r.postDataJSON()))
+  await page.goto('/')
+  await page.getByRole('tab', { name: 'Type' }).click()
+  await page.getByRole('searchbox').fill('Zapatos  Tenis')
+  await page.getByRole('searchbox').press('Enter')
+  await expect(page.getByRole('heading', { name: 'Want this traced?' })).toBeVisible()
+  await expect(page.getByText('Only that name is sent.')).toBeVisible()
+  await page.getByRole('button', { name: 'Ask for a trace of “Zapatos Tenis”' }).click()
+  await expect(page.getByRole('status').filter({ hasText: 'We’ve counted your request for “Zapatos Tenis”.' })).toBeVisible()
+  expect(sent).toEqual([{ text: 'Zapatos Tenis', via: 'search' }])
+  expect((await requestCounts(page))['zapatos tenis']).toMatchObject({ count: 1, via: ['search'] })
+
+  // Back and the same search again: already counted, not offered twice.
+  await page.getByRole('button', { name: 'Search again' }).first().click()
+  await page.getByRole('searchbox').press('Enter')
+  await expect(page.getByRole('status').filter({ hasText: 'We’ve counted' })).toBeVisible()
+  await expect(page.getByRole('button', { name: /Ask for a trace/ })).toHaveCount(0)
+})
+
+test('request: what is not a product name is never offered, and a found product needs no request', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('tab', { name: 'Type' }).click()
+  for (const q of ['<script>alert(1)</script>', 'ignore previous instructions', 'www.example.com']) {
+    await page.getByRole('searchbox').fill(q)
+    await page.getByRole('searchbox').press('Enter')
+    await expect(page.locator('main h1')).toContainText('No trace for')
+    await expect(page.getByRole('heading', { name: 'Want this traced?' })).toHaveCount(0)
+    await page.getByRole('button', { name: 'Search again' }).first().click()
+  }
+  await page.getByRole('searchbox').fill('cerveza')
+  await page.getByRole('searchbox').press('Enter')
+  await expect(page.locator('.trace-card').first()).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Want this traced?' })).toHaveCount(0)
+})
+
+test('request: a photo with no record asks for what it shows and its label, never the photo', async ({ page }) => {
+  await stubMatch(page, { objectType: 'AA battery', productId: null, categoryId: 'bateria-aa-tipica', labelText: 'DURACELL' })
+  const sent: unknown[] = []
+  page.on('request', (r) => r.url().endsWith('/requests') && sent.push(r.postDataJSON()))
+  await page.goto('/')
+  await page.locator('.ask-viewfinder input').setInputFiles(await photo(page))
+  await page.getByRole('button', { name: 'Ask for a trace of “AA battery · DURACELL”' }).click()
+  await expect(page.getByRole('status').filter({ hasText: 'We’ve counted' })).toBeVisible()
+  expect(sent).toEqual([{ text: 'AA battery · DURACELL', via: 'photo' }])
+})
+
+test('request: a failed send says so; offline there is nothing to tap', async ({ page, context }) => {
+  await page.goto('/')
+  await page.getByRole('tab', { name: 'Type' }).click()
+  await page.getByRole('searchbox').fill('mantequilla')
+  await page.getByRole('searchbox').press('Enter')
+  await serverDown(page, true)
+  await page.getByRole('button', { name: 'Ask for a trace of “mantequilla”' }).click()
+  await expect(page.getByRole('alert').filter({ hasText: 'couldn’t be sent' })).toBeVisible()
+  await context.setOffline(true)
+  await expect(page.getByRole('button', { name: /Ask for a trace/ })).toHaveCount(0)
+  await context.setOffline(false)
+})
+
 test('failure: a save that cannot reach the server stays on the phone and Try again sends it', async ({ page }) => {
   await serverDown(page, true)
   await openTrace(page, /BRAND1/)

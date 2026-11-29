@@ -45,6 +45,8 @@ Each statement in it is true because of something in the code. Change the policy
 | We don't store or log the photo; logs keep the product, model and time for 30 days | `infra/lambda/match.ts` logs `{ model, ms, productId, categoryId, failures }`; both log groups keep one month |
 | Anthropic deletes within 30 days; not used for training; SCCs | Anthropic's Privacy Center, Commercial Terms and DPA, read on 28 November 2026 |
 | On Bedrock, AWS may keep it up to 30 days for abuse detection; not shared with Anthropic | Bedrock's data protection and retention pages and the AWS Service Terms, read on 28 November 2026 |
+| Asking for a trace sends only the name shown on the button; anything not product-shaped is refused | `requestText()` and `sendRequest()` in `src/ask/request.ts` send `{ text, via }`; `checkRequest()` in `infra/lambda/request-core.ts` runs in the app and again in `infra/lambda/requests.ts` |
+| Requests are counts per name, nothing about who asked; deleted two years after the last ask; text never logged | `infra/lambda/requests.ts` (`dynamoRequests`, `KEEP_DAYS`, logs `{ kept, via }` or `{ refused }` only); the Requests table's time to live on `expires` and an UpdateItem-only role (`infra/lib/trace-stack.ts`) |
 | No access logs | No CloudFront standard logging and no API Gateway access logs in the stack |
 | No cookies; the site's only storage is `sumaclara-language`, when tapped | `site/lang.ts` (`STORE_KEY`; tested against the policy's text in `site.test.ts`); no analytics, embeds or third-party requests; fonts and maps are bundled |
 

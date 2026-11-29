@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Confirm } from './ask/Confirm.tsx'
 import { matchPhoto, photoResults, shrink, type PhotoMatch } from './ask/photo.ts'
+import { sendRequest } from './ask/request.ts'
 import { search } from './ask/search.ts'
 import type { Tab } from './BottomNav.tsx'
 import type { Bundle, CatalogueEntry } from './bundle/types.ts'
@@ -216,6 +217,7 @@ export default function App() {
         photo={view.photo}
         onOpen={(entry) => void openEntry(entry, 'confirm')}
         onBack={() => go('home')}
+        onRequest={API_BASE && online ? (text, via) => sendRequest(API_BASE, text, via) : undefined}
       />
     )
   } else if (view.kind === 'guide') {
