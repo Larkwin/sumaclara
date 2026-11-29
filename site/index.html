@@ -1,9 +1,14 @@
 <!doctype html>
 <!--
-  The one-page site, served at /about. Words live in site/i18n (Spanish first);
-  elements carrying a data-t key are written empty here and filled with English
-  at build time (tools/site-html.ts). site/main.ts switches language and draws the
-  parts that come from the trace data: the battery's route and the grade counts.
+  The site's home page, served at sumaclara.org and at /about on every host.
+  Short scenes, one idea each, after docs/design/site-reimagined.html. What it
+  leaves out is on /details (site/details.html), linked from the nav and footer.
+
+  Words live in site/i18n (Spanish first); elements carrying a data-t key are
+  written empty here and filled with English at build time (tools/site-html.ts),
+  so the page reads in full before any script runs. site/main.ts switches
+  language, makes the drawing's labels tappable, and draws the battery's route
+  and its figures from the trace data.
 -->
 <html lang="en">
   <head>
@@ -23,561 +28,360 @@
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
+    <script>
+      // Animate only for visitors who haven't asked for less motion, set before the
+      // first paint. If the page's script never arrives, show everything after 3 s.
+      if (matchMedia('(prefers-reduced-motion: no-preference)').matches && 'IntersectionObserver' in window) {
+        document.documentElement.classList.add('motion')
+        setTimeout(function () {
+          if (!document.documentElement.classList.contains('ready')) document.documentElement.classList.remove('motion')
+        }, 3000)
+      }
+    </script>
   </head>
   <body>
-    <a class="skip" href="#idea" data-t="skip"></a>
+    <a class="skip" href="#top" data-t="skip"></a>
 
-    <header class="masthead">
-      <div class="masthead-inner">
+    <header class="nav sheet">
+      <div class="wrap nav-inner">
         <a class="brand" href="#top" data-t-aria-label="brand.home">
-          <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
-            <line x1="12" y1="3" x2="12" y2="29" class="mark-centre" />
-            <ellipse cx="12" cy="9" rx="7" ry="2" class="mark-part" />
-            <path d="M5 17 L7 25 Q12 27 17 25 L19 17" class="mark-part" />
-            <ellipse cx="12" cy="17" rx="7" ry="2" class="mark-part" />
-            <path d="M19 9 H27" class="mark-tap" />
-          </svg>
+          <img class="brand-mark" src="/favicon.svg" width="30" height="30" alt="" />
           <span class="brand-word">Sumaclara</span>
         </a>
-        <nav class="nav" data-t-aria-label="nav.label">
-          <a href="#idea" data-t="nav.idea"></a>
-          <a href="#how" data-t="nav.how"></a>
-          <a href="#journey" data-t="nav.journey"></a>
-          <a href="#grades" data-t="nav.grades"></a>
-          <a href="#goal" data-t="nav.goal"></a>
-          <a href="#try" data-t="nav.try"></a>
+        <nav class="nav-links" data-t-aria-label="nav.label">
+          <a class="nav-link" href="#down" data-t="nav.down"></a>
+          <a class="nav-link" href="#route" data-t="nav.route"></a>
+          <a class="nav-link" href="#sure" data-t="nav.sure"></a>
+          <a class="nav-link" href="#why" data-t="nav.why"></a>
+          <details class="menu">
+            <summary class="menu-button">
+              <span class="menu-wide" data-t="nav.details"></span>
+              <span class="menu-narrow vh" data-t="nav.menu"></span>
+              <svg class="menu-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+              <svg class="menu-chevron" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4" /></svg>
+            </summary>
+            <div class="menu-panel">
+              <p class="menu-head menu-home" data-t="menu.home"></p>
+              <ul class="menu-list menu-home">
+                <li><a href="#down" data-t="nav.down"></a></li>
+                <li><a href="#route" data-t="nav.route"></a></li>
+                <li><a href="#sure" data-t="nav.sure"></a></li>
+                <li><a href="#why" data-t="nav.why"></a></li>
+              </ul>
+              <p class="menu-head" data-t="nav.details"></p>
+              <ul class="menu-list">
+                <li><a href="/details" data-t="menu.all"></a></li>
+                <li><a href="/details#idea" data-t="idea.kicker"></a></li>
+                <li><a href="/details#figures" data-t="why.kicker"></a></li>
+                <li><a href="/details#how" data-t="how.kicker"></a></li>
+                <li><a href="/details#journey" data-t="journey.kicker"></a></li>
+                <li><a href="/details#grades" data-t="grades.kicker"></a></li>
+                <li><a href="/details#goal" data-t="nav.goal"></a></li>
+                <li><a href="/details#principles" data-t="principles.kicker"></a></li>
+                <li><a href="/details#records" data-t="try.kicker"></a></li>
+                <li><a href="/details#free" data-t="free.kicker"></a></li>
+                <li><a href="/details#sources" data-t="sources.kicker"></a></li>
+              </ul>
+            </div>
+          </details>
         </nav>
-        <div class="masthead-actions">
-          <button type="button" class="btn btn-quiet btn-small" id="lang" lang="es" data-t-aria-label="lang.button">
-            <span class="wide-only" data-t="lang.button"></span><span class="narrow-only" aria-hidden="true" data-t="lang.short"></span>
-          </button>
-          <a class="btn btn-small" href="/app"><span class="wide-only" data-t="nav.open"></span><span class="narrow-only" data-t="nav.openShort"></span></a>
-        </div>
+        <button type="button" class="btn btn-quiet btn-small lang" id="lang" lang="es" data-t-aria-label="lang.button">
+          <span class="wide-only" data-t="lang.button"></span><span class="narrow-only" aria-hidden="true" data-t="lang.short"></span>
+        </button>
+        <a class="btn btn-small" href="/app"><span class="wide-only" data-t="nav.open"></span><span class="narrow-only" data-t="nav.openShort"></span></a>
       </div>
     </header>
 
     <main id="top">
-      <!-- Hero: the one navy band at the top, with the app's grid. -->
-      <section class="band band-navy hero" aria-labelledby="hero-title">
-        <div class="wrap hero-grid">
+      <!-- The hero: a cup of coffee taken apart. Each part's name opens what is known about it. -->
+      <section class="sheet hero-band" aria-labelledby="hero-title">
+        <div class="wrap hero">
           <div class="hero-copy">
-            <p class="eyebrow" data-t="hero.eyebrow"></p>
             <h1 id="hero-title" data-t="hero.title"></h1>
             <p class="lede" data-t="hero.lede"></p>
-            <p class="actions">
+            <p class="ctas">
               <a class="btn" href="/app" data-t="hero.open"></a>
-              <a class="btn btn-quiet" href="#how" data-t="hero.how"></a>
+              <a class="btn btn-quiet" href="#down" data-t="hero.watch"></a>
             </p>
-            <p class="hero-note" data-t="hero.note"></p>
+            <p class="small" data-t="hero.note"></p>
+            <p class="small apk"><a class="hit" href="/downloads/sumaclara.apk" type="application/vnd.android.package-archive" data-t="apk.link"></a> · <span data-t="apk.note"></span></p>
           </div>
 
-          <figure class="hero-figure">
-            <svg class="exploded" viewBox="0 0 460 470" role="img" data-t-aria-label="draw.aria">
-              <line class="centre" x1="120" y1="14" x2="120" y2="372" />
-              <line class="centre faint" x1="120" y1="372" x2="120" y2="430" />
+          <figure class="demo" id="demo" aria-labelledby="demo-label">
+            <figcaption class="vh" id="demo-label" data-t="demo.label"></figcaption>
+            <div class="stage">
+              <svg class="exploded" viewBox="0 0 390 450" role="img" data-t-aria-label="draw.aria">
+                <line class="centre" x1="110" y1="8" x2="110" y2="442" />
 
-              <g class="part" style="--from: 250px; --i: 0">
-                <g transform="translate(120 62) scale(0.62)">
-                  <polygon class="f" points="6,-46 -20,4 -2,4 -10,46 22,-8 4,-8 14,-46" />
-                </g>
-              </g>
-              <g class="part" style="--from: 170px; --i: 1">
-                <g transform="translate(120 150) scale(0.95)">
-                  <ellipse class="f" cx="0" cy="0" rx="45" ry="13" />
-                  <path class="l" d="M-42 0 q10.5 -6 21 0 t21 0 t21 0 t21 0" />
-                </g>
-              </g>
-              <g class="part" style="--from: 90px; --i: 2">
-                <g transform="translate(120 236) scale(0.95)">
-                  <path class="f" d="M-45 16 Q0 -34 45 16" />
-                  <ellipse class="f" cx="0" cy="16" rx="45" ry="10" />
-                  <g class="d">
-                    <circle cx="-18" cy="0" r="1.8" />
-                    <circle cx="-4" cy="-9" r="1.8" />
-                    <circle cx="12" cy="-4" r="1.8" />
-                    <circle cx="24" cy="6" r="1.8" />
-                    <circle cx="-28" cy="10" r="1.8" />
-                    <circle cx="4" cy="6" r="1.8" />
+                <g class="part" style="--from: 280px">
+                  <g transform="translate(110 56) scale(0.62)">
+                    <polygon class="f" points="6,-46 -20,4 -2,4 -10,46 22,-8 4,-8 14,-46" />
                   </g>
                 </g>
-              </g>
-              <g class="part" style="--from: 0px; --i: 3">
-                <g transform="translate(120 334) scale(1.15)">
-                  <path class="f" d="M-40 -24 L-32 28 Q0 40 32 28 L40 -24" />
-                  <ellipse class="f" cx="0" cy="-24" rx="40" ry="10" />
+                <g class="part" style="--from: 200px">
+                  <g transform="translate(110 140) scale(0.95)">
+                    <ellipse class="f" cx="0" cy="0" rx="45" ry="13" />
+                    <path class="l" d="M-42 0 q10.5 -6 21 0 t21 0 t21 0 t21 0" />
+                  </g>
                 </g>
-              </g>
+                <g class="part" style="--from: 110px">
+                  <g transform="translate(110 226) scale(0.95)">
+                    <path class="f" d="M-45 16 Q0 -34 45 16" />
+                    <ellipse class="f" cx="0" cy="16" rx="45" ry="10" />
+                    <g class="d">
+                      <circle cx="-18" cy="0" r="1.8" />
+                      <circle cx="-4" cy="-9" r="1.8" />
+                      <circle cx="12" cy="-4" r="1.8" />
+                      <circle cx="24" cy="6" r="1.8" />
+                      <circle cx="-28" cy="10" r="1.8" />
+                      <circle cx="4" cy="6" r="1.8" />
+                    </g>
+                  </g>
+                </g>
+                <g class="part" style="--from: 0px">
+                  <g transform="translate(110 346) scale(1.15)">
+                    <path class="f" d="M-40 -24 L-32 28 Q0 40 32 28 L40 -24" />
+                    <ellipse class="f" cx="0" cy="-24" rx="40" ry="10" />
+                  </g>
+                </g>
 
-              <!-- Leaders: solid for proven, dashed for not proven, a cut for unknown. -->
-              <g class="callout" style="--i: 0">
-                <circle class="dot" cx="134" cy="62" r="2.5" />
-                <path class="leader dashed" d="M134 62 H248" />
-                <circle class="balloon" cx="262" cy="62" r="13" />
-                <text class="balloon-n" x="262" y="67">1</text>
-                <text class="part-name" x="286" y="60" data-t="draw.p1"></text>
-                <text class="part-grade" x="286" y="82" data-t="grade.typical"></text>
-              </g>
-              <g class="callout" style="--i: 1">
-                <circle class="dot" cx="163" cy="150" r="2.5" />
-                <path class="leader dashed" d="M163 150 H248" />
-                <circle class="balloon" cx="262" cy="150" r="13" />
-                <text class="balloon-n" x="262" y="155">2</text>
-                <text class="part-name" x="286" y="148" data-t="draw.p2"></text>
-                <text class="part-grade" x="286" y="170" data-t="grade.typical"></text>
-              </g>
-              <g class="callout" style="--i: 2">
-                <circle class="dot" cx="150" cy="240" r="2.5" />
-                <path class="leader" d="M150 240 H248" />
-                <circle class="balloon" cx="262" cy="240" r="13" />
-                <text class="balloon-n" x="262" y="245">3</text>
-                <text class="part-name" x="286" y="238" data-t="draw.p3"></text>
-                <text class="part-grade" x="286" y="260" data-t="grade.documented"></text>
-              </g>
-              <g class="callout" style="--i: 3">
-                <circle class="dot" cx="164" cy="330" r="2.5" />
-                <path class="leader dashed" d="M164 330 H248" />
-                <circle class="balloon" cx="262" cy="330" r="13" />
-                <text class="balloon-n" x="262" y="335">4</text>
-                <text class="part-name" x="286" y="328" data-t="draw.p4"></text>
-                <text class="part-grade" x="286" y="350" data-t="grade.modelled"></text>
-              </g>
-              <g class="callout" style="--i: 4">
-                <path class="leader" d="M120 430 H190 L196 421 L206 439 L212 430" />
-                <text class="part-name" x="232" y="428" data-t="draw.end"></text>
-                <text class="part-grade" x="232" y="450" data-t="grade.unknown"></text>
-              </g>
-            </svg>
-            <figcaption class="title-block">
-              <span class="tb-title" data-t="draw.title"></span>
-              <span data-t="draw.level"></span>
-              <span data-t="draw.status"></span>
-            </figcaption>
+                <!-- Leaders: solid for proven, dashed for the middle grades, as in the app. -->
+                <g class="leaders">
+                  <circle class="dot" cx="124" cy="56" r="2.5" />
+                  <path class="leader dashed" d="M124 56 H178" />
+                  <circle class="dot" cx="153" cy="140" r="2.5" />
+                  <path class="leader dashed" d="M153 140 H178" />
+                  <circle class="dot" cx="150" cy="226" r="2.5" />
+                  <path class="leader" d="M150 226 H178" />
+                  <circle class="dot" cx="156" cy="318" r="2.5" />
+                  <path class="leader dashed" d="M156 318 L164 312 H178" />
+                </g>
+              </svg>
+              <div class="pills">
+                <button type="button" class="pill" style="--y: 12.44%; --i: 0" data-part="electricity" aria-pressed="false" aria-controls="peek" data-t="draw.p1"></button>
+                <button type="button" class="pill" style="--y: 31.11%; --i: 1" data-part="water" aria-pressed="false" aria-controls="peek" data-t="draw.p2"></button>
+                <button type="button" class="pill deep" style="--y: 50.22%; --i: 2" data-part="coffee" aria-pressed="false" aria-controls="peek">
+                  <span data-t="draw.p3"></span><span aria-hidden="true">&nbsp;›</span>
+                </button>
+                <button type="button" class="pill" style="--y: 69.33%; --i: 3" data-part="cup" aria-pressed="false" aria-controls="peek" data-t="draw.p4"></button>
+              </div>
+            </div>
+            <div class="peek" id="peek" aria-live="polite">
+              <div class="peek-item" data-peek="intro">
+                <p class="peek-title"><b data-t="draw.title"></b></p>
+                <p data-t="peek.intro"></p>
+              </div>
+              <div class="peek-item" data-peek="electricity" hidden>
+                <p class="peek-title"><b data-t="draw.p1"></b><span class="peek-word" data-t="grade.typical"></span></p>
+                <p data-t="peek.electricity"></p>
+              </div>
+              <div class="peek-item" data-peek="water" hidden>
+                <p class="peek-title"><b data-t="draw.p2"></b><span class="peek-word" data-t="grade.typical"></span></p>
+                <p data-t="peek.water"></p>
+              </div>
+              <div class="peek-item" data-peek="coffee" hidden>
+                <p class="peek-title"><b data-t="draw.p3"></b><span class="peek-word" data-t="grade.documented"></span></p>
+                <p data-t="peek.coffee"></p>
+                <p><a href="#down"><span data-t="peek.follow"></span><span aria-hidden="true">&nbsp;›</span></a></p>
+              </div>
+              <div class="peek-item" data-peek="cup" hidden>
+                <p class="peek-title"><b data-t="draw.p4"></b><span class="peek-word" data-t="grade.modelled"></span></p>
+                <p data-t="peek.cup"></p>
+              </div>
+            </div>
           </figure>
         </div>
       </section>
 
-      <!-- 01 The idea -->
-      <section class="band band-paper" id="idea" aria-labelledby="idea-title">
-        <div class="wrap two-col">
+      <!-- Follow it down: the coffee's levels, with the line styles its record gives each link. -->
+      <section class="band" id="down" aria-labelledby="down-title">
+        <div class="wrap scene">
+          <div class="copy">
+            <h2 id="down-title" data-t="down.title"></h2>
+            <p data-t="down.text"></p>
+            <p class="small" data-t="down.note"></p>
+          </div>
+          <figure class="fig trail watch">
+            <!-- Wide: left to right. -->
+            <svg class="trail-wide" viewBox="0 0 640 210" role="img" data-t-aria-label="down.aria">
+              <mask id="tw-1" maskUnits="userSpaceOnUse" x="0" y="0" width="640" height="210"><path class="draw" pathLength="1" d="M40 110 H148" /></mask>
+              <mask id="tw-2" maskUnits="userSpaceOnUse" x="0" y="0" width="640" height="210"><path class="draw" style="--d: 0.3s" pathLength="1" d="M148 110 H256" /></mask>
+              <mask id="tw-3" maskUnits="userSpaceOnUse" x="0" y="0" width="640" height="210"><path class="draw" style="--d: 0.6s" pathLength="1" d="M256 110 H364" /></mask>
+              <mask id="tw-4" maskUnits="userSpaceOnUse" x="0" y="0" width="640" height="210"><path class="draw" style="--d: 0.9s" pathLength="1" d="M364 110 H452" /></mask>
+              <path class="tl" mask="url(#tw-1)" d="M40 110 H148" />
+              <path class="tl dashed" mask="url(#tw-2)" d="M148 110 H256" />
+              <path class="tl" mask="url(#tw-3)" d="M256 110 H364" />
+              <path class="tl" mask="url(#tw-4)" d="M364 110 H452" />
+              <path class="tl cut pop" style="--d: 1.2s" d="M452 110 l10 -18 l14 36 l10 -18" />
+              <g class="pop" style="--d: 0s"><circle class="here" cx="40" cy="110" r="11" /><text class="tn" x="40" y="80" data-t="down.cup"></text></g>
+              <g class="pop" style="--d: 0.28s"><circle class="node" cx="148" cy="110" r="9" /><text class="tn" x="148" y="80" data-t="down.coffee"></text></g>
+              <g class="pop" style="--d: 0.56s"><circle class="node" cx="256" cy="110" r="9" /><text class="tn" x="256" y="80" data-t="down.roast"></text></g>
+              <g class="pop" style="--d: 0.84s"><circle class="node" cx="364" cy="110" r="9" /><text class="tn" x="364" y="80" data-t="down.mill"></text></g>
+              <g class="pop" style="--d: 1.6s">
+                <circle class="farm" cx="566" cy="110" r="18" />
+                <text class="tn" x="566" y="74" data-t="down.farm"></text>
+                <rect class="badge" x="496" y="140" width="140" height="30" rx="15" />
+                <text class="tb" x="566" y="161" data-t="grade.unknown"></text>
+                <text class="tq" x="566" y="194" data-t="down.notPublished"></text>
+              </g>
+            </svg>
+            <!-- Narrow: top to bottom, so the words stay readable on a phone. -->
+            <svg class="trail-tall" viewBox="0 0 300 540" role="img" data-t-aria-label="down.aria">
+              <mask id="tt-1" maskUnits="userSpaceOnUse" x="0" y="0" width="300" height="540"><path class="draw" pathLength="1" d="M44 36 V126" /></mask>
+              <mask id="tt-2" maskUnits="userSpaceOnUse" x="0" y="0" width="300" height="540"><path class="draw" style="--d: 0.3s" pathLength="1" d="M44 126 V216" /></mask>
+              <mask id="tt-3" maskUnits="userSpaceOnUse" x="0" y="0" width="300" height="540"><path class="draw" style="--d: 0.6s" pathLength="1" d="M44 216 V306" /></mask>
+              <mask id="tt-4" maskUnits="userSpaceOnUse" x="0" y="0" width="300" height="540"><path class="draw" style="--d: 0.9s" pathLength="1" d="M44 306 V370" /></mask>
+              <path class="tl" mask="url(#tt-1)" d="M44 36 V126" />
+              <path class="tl dashed" mask="url(#tt-2)" d="M44 126 V216" />
+              <path class="tl" mask="url(#tt-3)" d="M44 216 V306" />
+              <path class="tl" mask="url(#tt-4)" d="M44 306 V370" />
+              <path class="tl cut pop" style="--d: 1.2s" d="M44 370 l-18 10 l36 14 l-18 10" />
+              <g class="pop" style="--d: 0s"><circle class="here" cx="44" cy="36" r="11" /><text class="tn start" x="76" y="43" data-t="down.cup"></text></g>
+              <g class="pop" style="--d: 0.28s"><circle class="node" cx="44" cy="126" r="9" /><text class="tn start" x="76" y="133" data-t="down.coffee"></text></g>
+              <g class="pop" style="--d: 0.56s"><circle class="node" cx="44" cy="216" r="9" /><text class="tn start" x="76" y="223" data-t="down.roast"></text></g>
+              <g class="pop" style="--d: 0.84s"><circle class="node" cx="44" cy="306" r="9" /><text class="tn start" x="76" y="313" data-t="down.mill"></text></g>
+              <g class="pop" style="--d: 1.6s">
+                <circle class="farm" cx="44" cy="462" r="18" />
+                <text class="tn start" x="76" y="452" data-t="down.farm"></text>
+                <rect class="badge" x="72" y="466" width="150" height="32" rx="16" />
+                <text class="tb" x="147" y="488" data-t="grade.unknown"></text>
+                <text class="tq start" x="76" y="526" data-t="down.notPublished"></text>
+              </g>
+            </svg>
+          </figure>
+        </div>
+      </section>
+
+      <!-- Local isn't always local: the battery sample's cathode route, drawn from its bundle by main.ts. -->
+      <section class="band" id="route" aria-labelledby="route-title">
+        <div class="wrap scene flip">
+          <div class="copy">
+            <h2 id="route-title" data-t="route.title"></h2>
+            <p data-t="route.text"></p>
+            <ul class="tallies watch" id="tallies">
+              <li class="tally" id="tally-distance" hidden></li>
+              <li class="tally" id="tally-borders" hidden></li>
+              <li class="tally">
+                <span class="tally-n" data-count data-t="route.pacific.figure"></span>
+                <span class="tally-label" data-t="route.pacific"></span>
+              </li>
+            </ul>
+            <p class="small" data-t="route.note"></p>
+          </div>
+          <figure class="fig map-card sheet watch" id="map-card">
+            <p class="stamp" data-t="sample.stamp"></p>
+            <div class="route-map" id="route-map">
+              <p class="route-status" data-t="journey.loading"></p>
+            </div>
+          </figure>
+        </div>
+      </section>
+
+      <!-- How sure: three lines on drawings, five words everywhere else. -->
+      <section class="band" id="sure" aria-labelledby="sure-title">
+        <div class="wrap scene watch">
+          <div class="copy">
+            <h2 id="sure-title" data-t="sure.title"></h2>
+            <p data-t="sure.text"></p>
+            <ul class="chips" data-t-aria-label="sure.words">
+              <li class="chip" data-t="grade.documented"></li>
+              <li class="chip" data-t="grade.disclosed"></li>
+              <li class="chip" data-t="grade.typical"></li>
+              <li class="chip" data-t="grade.modelled"></li>
+              <li class="chip" data-t="grade.unknown"></li>
+            </ul>
+          </div>
+          <figure class="fig">
+            <ul class="line-key">
+              <li>
+                <svg viewBox="0 0 200 24" aria-hidden="true">
+                  <mask id="lk-1" maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="24"><path class="draw" pathLength="1" d="M2 12 H198" /></mask>
+                  <path class="kl" mask="url(#lk-1)" d="M2 12 H198" />
+                </svg>
+                <p><span class="lk-word" data-t="grade.documented"></span><span class="lk-says" data-t="sure.provenSays"></span></p>
+              </li>
+              <li>
+                <svg viewBox="0 0 200 24" aria-hidden="true">
+                  <mask id="lk-2" maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="24"><path class="draw" style="--d: 0.5s" pathLength="1" d="M2 12 H198" /></mask>
+                  <path class="kl dashed" mask="url(#lk-2)" d="M2 12 H198" />
+                </svg>
+                <p><span class="lk-word" data-t="sure.notProven"></span><span class="lk-says" data-t="sure.notProvenSays"></span></p>
+              </li>
+              <li>
+                <svg viewBox="0 0 200 24" aria-hidden="true">
+                  <mask id="lk-3" maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="24"><path class="draw" style="--d: 1s" pathLength="1" d="M2 12 H120" /></mask>
+                  <path class="kl" mask="url(#lk-3)" d="M2 12 H120" />
+                  <path class="kl cut pop" style="--d: 1.8s" d="M120 12 l8 -9 l12 18 l8 -9" />
+                </svg>
+                <p><span class="lk-word" data-t="grade.unknown"></span><span class="lk-says" data-t="sure.unknownSays"></span></p>
+              </li>
+            </ul>
+          </figure>
+        </div>
+      </section>
+
+      <!-- Why bother: three outside figures, each linked to the page it came from. -->
+      <section class="band" id="why" aria-labelledby="why-title">
+        <div class="wrap">
+          <h2 id="why-title" data-t="bother.title"></h2>
+          <ul class="bother watch">
+            <li class="pop">
+              <p class="bother-n"><span class="mk" data-count data-t="bother.materials.figure"></span></p>
+              <p>
+                <span data-t="bother.materials.text"></span>
+                <a href="https://unstats.un.org/sdgs/report/2026/Goal-12/"><span data-t="bother.materials.src"></span><span class="vh">: </span><span class="vh" data-t="src.sdgReport"></span></a>
+              </p>
+            </li>
+            <li class="pop" style="--d: 0.15s">
+              <p class="bother-n"><span class="mk" data-count data-t="bother.claims.figure"></span></p>
+              <p>
+                <span data-t="bother.claims.text"></span>
+                <a href="https://op.europa.eu/en/publication-detail/-/publication/f7c4cb8b-f877-11ee-a251-01aa75ed71a1/language-en"><span data-t="bother.claims.src"></span><span class="vh">: </span><span class="vh" data-t="src.euClaims"></span></a>
+              </p>
+            </li>
+            <li class="pop" style="--d: 0.3s">
+              <p class="bother-n"><span class="mk" data-count data-t="bother.phone.figure"></span></p>
+              <p>
+                <span data-t="bother.phone.text"></span>
+                <a href="https://sistemas.inec.cr/nada5.4/index.php/catalog/373/related-materials"><span data-t="bother.phone.src"></span><span class="vh">: </span><span class="vh" data-t="src.inec"></span></a>
+              </p>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- SDG target 12.8, in the UN's words. -->
+      <section class="band sheet goal-band" aria-labelledby="goal-title">
+        <div class="wrap goal">
+          <h2 class="goal-num" id="goal-title"><span class="vh" data-t="band.title"></span><span aria-hidden="true">12.8</span></h2>
           <div>
-            <p class="kicker"><span class="balloon-tag">01</span><span data-t="idea.kicker"></span></p>
-            <h2 id="idea-title" data-t="idea.title"></h2>
-            <p class="lede-dark" data-t="idea.p1"></p>
-            <p data-t="idea.p2"></p>
-          </div>
-          <aside class="idea-aside">
-            <blockquote class="pull">
-              <p data-t="idea.quote"></p>
-              <footer data-t="idea.quoteCite"></footer>
-            </blockquote>
-            <div class="note-card">
-              <svg class="roundtrip" viewBox="0 0 240 70" aria-hidden="true">
-                <path class="rt-line" d="M14 52 C 60 -8, 180 -8, 226 52" />
-                <path class="rt-line dashed" d="M226 52 C 180 30, 60 30, 30 52" />
-                <circle class="rt-dot" cx="14" cy="52" r="4.5" />
-                <circle class="rt-dot" cx="226" cy="52" r="4.5" />
-                <path class="rt-arrow" d="M30 52 l9 -6 l-1 9 z" />
-              </svg>
-              <h3 data-t="idea.lessonTitle"></h3>
-              <p data-t="idea.lesson"></p>
-            </div>
-          </aside>
-        </div>
-      </section>
-
-      <!-- 02 Why it matters. Every figure links to a page that was opened and checked. -->
-      <section class="band band-graph" id="why" aria-labelledby="why-title">
-        <div class="wrap">
-          <p class="kicker"><span class="balloon-tag">02</span><span data-t="why.kicker"></span></p>
-          <h2 id="why-title" class="narrow" data-t="why.title"></h2>
-          <p class="narrow" data-t="why.lede"></p>
-          <ul class="stats">
-            <li class="stat">
-              <p class="stat-figure" data-t="why.materials.figure"></p>
-              <p class="stat-text" data-t="why.materials.text"></p>
-              <p class="stat-source"><a href="https://unstats.un.org/sdgs/report/2026/Goal-12/" data-t="src.sdgReport"></a></p>
-            </li>
-            <li class="stat">
-              <p class="stat-figure" data-t="why.claims.figure"></p>
-              <p class="stat-text" data-t="why.claims.text"></p>
-              <p class="stat-source"><a href="https://op.europa.eu/en/publication-detail/-/publication/f7c4cb8b-f877-11ee-a251-01aa75ed71a1/language-en" data-t="src.euClaims"></a></p>
-            </li>
-            <li class="stat">
-              <p class="stat-figure" data-t="why.labels.figure"></p>
-              <p class="stat-text" data-t="why.labels.text"></p>
-              <p class="stat-source"><a href="https://www.ecolabelindex.com/" data-t="src.ecolabels"></a></p>
-            </li>
-            <li class="stat">
-              <p class="stat-figure" data-t="why.ewaste.figure"></p>
-              <p class="stat-text" data-t="why.ewaste.text"></p>
-              <p class="stat-source"><a href="https://ewastemonitor.info/the-global-e-waste-monitor-2024/" data-t="src.ewaste"></a></p>
-            </li>
-          </ul>
-
-          <h3 class="sub" data-t="cr.title"></h3>
-          <ul class="stats stats-cr">
-            <li class="stat">
-              <p class="stat-figure" data-t="cr.phone.figure"></p>
-              <p class="stat-text" data-t="cr.phone.text"></p>
-              <p class="stat-source">
-                <a href="https://sistemas.inec.cr/nada5.4/index.php/catalog/373/related-materials" data-t="src.inec"></a> ·
-                <a href="https://www.sutel.go.cr/sites/default/files/informeestadisticas2026julio2026.pdf" data-t="src.sutel"></a>
-              </p>
-            </li>
-            <li class="stat">
-              <p class="stat-figure" data-t="cr.grid.figure"></p>
-              <p class="stat-text" data-t="cr.grid.text"></p>
-              <p class="stat-source">
-                <a href="https://apps.grupoice.com/CenceWeb/documentos/3/3008/23/INFORME%20GENERACION%20RENOVABLE%202024.pdf" data-t="src.ice2024"></a> ·
-                <a href="https://apps.grupoice.com/CenceWeb/documentos/3/3008/27/R01-PDOCSE-07%20Informe_Atenci%C3%B3n%20demanda%20y%20producci%C3%B3n_2025_v2_firmado.pdf" data-t="src.ice2025"></a>
-              </p>
-            </li>
-            <li class="stat">
-              <p class="stat-figure" data-t="cr.label.figure"></p>
-              <p class="stat-text" data-t="cr.label.text"></p>
-              <p class="stat-source"><a href="https://delfino.cr/2025/09/minae-presenta-etiqueta-que-informa-sobre-el-impacto-ambiental-de-los-productos" data-t="src.etiqueta"></a></p>
-            </li>
-          </ul>
-          <p class="small-note"><span data-t="why.note"></span> <a href="#sources" data-t="why.noteLink"></a></p>
-        </div>
-      </section>
-
-      <!-- 03 How it works -->
-      <section class="band band-paper" id="how" aria-labelledby="how-title">
-        <div class="wrap">
-          <p class="kicker"><span class="balloon-tag">03</span><span data-t="how.kicker"></span></p>
-          <h2 id="how-title" data-t="how.title"></h2>
-          <ol class="steps">
-            <li>
-              <svg class="step-icon" viewBox="0 0 64 64" aria-hidden="true">
-                <rect x="18" y="6" width="28" height="52" rx="4" />
-                <path d="M24 24 h16 M24 30 h16 M24 36 h10" />
-                <path class="tap" d="M40 46 h10" />
-              </svg>
-              <h3 data-t="how.ask.title"></h3>
-              <p data-t="how.ask.text"></p>
-            </li>
-            <li>
-              <svg class="step-icon" viewBox="0 0 64 64" aria-hidden="true">
-                <circle cx="14" cy="32" r="5" />
-                <circle cx="32" cy="32" r="5" />
-                <circle cx="50" cy="32" r="5" class="open" />
-                <path d="M19 32 h8" />
-                <path d="M37 32 h8" class="dash" />
-              </svg>
-              <h3 data-t="how.trace.title"></h3>
-              <p data-t="how.trace.text"></p>
-            </li>
-            <li>
-              <svg class="step-icon" viewBox="0 0 64 64" aria-hidden="true">
-                <rect x="10" y="14" width="44" height="36" rx="2" />
-                <path d="M10 24 h44" />
-                <path d="M18 34 h20 M18 41 h14" />
-              </svg>
-              <h3 data-t="how.save.title"></h3>
-              <p data-t="how.save.text"></p>
-            </li>
-          </ol>
-
-          <h3 class="sub" data-t="lenses.title"></h3>
-          <div class="lenses">
-            <article class="lens">
-              <p class="lens-name" data-t="lens.made.name"></p>
-              <p class="lens-q" data-t="lens.made.q"></p>
-              <p data-t="lens.made.text"></p>
-            </article>
-            <article class="lens">
-              <p class="lens-name" data-t="lens.journey.name"></p>
-              <p class="lens-q" data-t="lens.journey.q"></p>
-              <p data-t="lens.journey.text"></p>
-            </article>
-            <article class="lens">
-              <p class="lens-name" data-t="lens.took.name"></p>
-              <p class="lens-q" data-t="lens.took.q"></p>
-              <p data-t="lens.took.text"></p>
-            </article>
+            <blockquote class="goal-quote"><p data-t="goal.quote"></p></blockquote>
+            <p class="small goal-cite"><a href="https://sdgs.un.org/goals/goal12" data-t-href="href.goal" data-t="band.cite"></a></p>
+            <ul class="promises">
+              <li data-t="band.p1"></li>
+              <li data-t="band.p2"></li>
+              <li data-t="band.p3"></li>
+            </ul>
           </div>
         </div>
       </section>
 
-      <!-- 04 A journey: drawn from the battery sample's bundle by main.ts -->
-      <section class="band band-navy" id="journey" aria-labelledby="journey-title">
-        <div class="wrap">
-          <p class="kicker"><span class="balloon-tag">04</span><span data-t="journey.kicker"></span></p>
-          <h2 id="journey-title" data-t="journey.title"></h2>
-          <p class="lede" data-t="journey.lede"></p>
-
-          <div class="journey-grid">
-            <div class="journey-map">
-              <p class="stamp" data-t="sample.stamp"></p>
-              <div class="route-map" id="route-map">
-                <p class="route-status" id="route-status" data-t="journey.loading"></p>
-              </div>
-              <ul class="legend">
-                <li><svg viewBox="0 0 48 12" aria-hidden="true"><path class="lg solid" d="M2 6 H46" /></svg><span data-t="legend.solid"></span></li>
-                <li><svg viewBox="0 0 48 12" aria-hidden="true"><path class="lg dashed" d="M2 6 H46" /></svg><span data-t="legend.dashed"></span></li>
-                <li><svg viewBox="0 0 48 12" aria-hidden="true"><path class="lg" d="M2 6 H18 L21 1 L27 11 L30 6" /></svg><span data-t="legend.cut"></span></li>
-              </ul>
-            </div>
-            <div class="journey-side">
-              <dl class="figures" id="route-figures"></dl>
-              <p class="roundtrip-line" id="route-roundtrip" hidden></p>
-              <p class="journey-note" data-t="journey.note"></p>
-              <p><a class="btn" href="/app" data-t="journey.open"></a></p>
-            </div>
-          </div>
-          <h3 class="sub" data-t="journey.listTitle"></h3>
-          <ol class="stops" id="route-stops"></ol>
-        </div>
-      </section>
-
-      <!-- 05 Evidence grades -->
-      <section class="band band-paper" id="grades" aria-labelledby="grades-title">
-        <div class="wrap">
-          <p class="kicker"><span class="balloon-tag">05</span><span data-t="grades.kicker"></span></p>
-          <h2 id="grades-title" class="narrow" data-t="grades.title"></h2>
-          <p class="narrow" data-t="grades.lede"></p>
-
-          <div class="grades-grid">
-            <dl class="grade-list">
-              <div><dt data-t="grade.documented"></dt><dd data-t="means.documented"></dd></div>
-              <div><dt data-t="grade.disclosed"></dt><dd data-t="means.disclosed"></dd></div>
-              <div><dt data-t="grade.typical"></dt><dd data-t="means.typical"></dd></div>
-              <div><dt data-t="grade.modelled"></dt><dd data-t="means.modelled"></dd></div>
-              <div><dt data-t="grade.unknown"></dt><dd data-t="means.unknown"></dd></div>
-            </dl>
-
-            <div class="grades-side">
-              <h3 class="sub" data-t="grades.linesTitle"></h3>
-              <ul class="lines">
-                <li><svg viewBox="0 0 120 16" aria-hidden="true"><path class="ln" d="M0 8 H120" /></svg><span data-t="grade.documented"></span></li>
-                <li><svg viewBox="0 0 120 16" aria-hidden="true"><path class="ln dashed" d="M0 8 H120" /></svg><span data-t="lines.dashed"></span></li>
-                <li><svg viewBox="0 0 120 16" aria-hidden="true"><path class="ln" d="M0 8 H46 L52 1 L62 15 L68 8" /></svg><span data-t="lines.cut"></span></li>
-              </ul>
-
-              <div class="unknown-card">
-                <p class="stamp stamp-paper" data-t="sample.stamp"></p>
-                <p class="uk-measure" data-t="unknown.measure"></p>
-                <p class="uk-value" data-t="grade.unknown"></p>
-                <p class="uk-need" data-t="unknown.wouldNeed"></p>
-              </div>
-            </div>
-          </div>
-
-          <div class="unknown-row">
-            <div>
-              <h3 data-t="unknown.title"></h3>
-              <p data-t="unknown.text"></p>
-            </div>
-            <figure class="counts" aria-labelledby="count-title">
-              <figcaption>
-                <h3 id="count-title" class="sub" data-t="count.title"></h3>
-                <p id="count-text" data-t="count.loading"></p>
-              </figcaption>
-              <ol class="count-bars" id="count-bars"></ol>
-              <p class="small-note" data-t="count.note"></p>
-            </figure>
-          </div>
-        </div>
-      </section>
-
-      <!-- 06 The goal: SDG 12.8 -->
-      <section class="band band-graph" id="goal" aria-labelledby="goal-title">
-        <div class="wrap">
-          <p class="kicker"><span class="balloon-tag">06</span><span data-t="goal.kicker"></span></p>
-          <h2 id="goal-title" data-t="goal.title"></h2>
-          <div class="two-col goal-cols">
-            <blockquote class="target">
-              <p class="target-number">12.8</p>
-              <p class="target-text" data-t="goal.quote"></p>
-              <footer><a href="https://sdgs.un.org/goals/goal12" data-t-href="href.goal" data-t="goal.cite"></a></footer>
-            </blockquote>
-            <div>
-              <p class="goal-indicator" data-t="goal.indicator"></p>
-              <p class="goal-status"><span data-t="goal.status"></span> <a href="https://unstats.un.org/sdgs/files/report/2026/E_2026_73_Statistical_Annex_I_and_II.pdf" data-t="src.annex"></a></p>
-            </div>
-          </div>
-
-          <h3 class="sub" data-t="unep.title"></h3>
-          <p class="narrow" data-t="unep.lede"></p>
-          <table class="unep">
-            <thead>
-              <tr><th scope="col" data-t="unep.head1"></th><th scope="col" data-t="unep.head2"></th></tr>
-            </thead>
-            <tbody>
-              <tr><th scope="row" data-t="unep.reliability.name"></th><td data-t="unep.reliability.text"></td></tr>
-              <tr><th scope="row" data-t="unep.relevance.name"></th><td data-t="unep.relevance.text"></td></tr>
-              <tr><th scope="row" data-t="unep.clarity.name"></th><td data-t="unep.clarity.text"></td></tr>
-              <tr><th scope="row" data-t="unep.transparency.name"></th><td data-t="unep.transparency.text"></td></tr>
-              <tr><th scope="row" data-t="unep.accessibility.name"></th><td data-t="unep.accessibility.text"></td></tr>
-            </tbody>
-          </table>
-          <p class="small-note"><a href="https://wedocs.unep.org/20.500.11822/22180" data-t-href="href.unep" data-t="unep.cite"></a></p>
-        </div>
-      </section>
-
-      <!-- 07 Principles -->
-      <section class="band band-paper" id="principles" aria-labelledby="principles-title">
-        <div class="wrap">
-          <p class="kicker"><span class="balloon-tag">07</span><span data-t="principles.kicker"></span></p>
-          <h2 id="principles-title" data-t="principles.title"></h2>
-          <ol class="principles">
-            <li><h3 data-t="pr.1.title"></h3><p data-t="pr.1.text"></p></li>
-            <li><h3 data-t="pr.2.title"></h3><p data-t="pr.2.text"></p></li>
-            <li><h3 data-t="pr.3.title"></h3><p data-t="pr.3.text"></p></li>
-            <li><h3 data-t="pr.4.title"></h3><p data-t="pr.4.text"></p></li>
-            <li><h3 data-t="pr.5.title"></h3><p data-t="pr.5.text"></p></li>
-            <li><h3 data-t="pr.6.title"></h3><p data-t="pr.6.text"></p></li>
-            <li><h3 data-t="pr.7.title"></h3><p data-t="pr.7.text"></p></li>
-            <li><h3 data-t="pr.8.title"></h3><p data-t="pr.8.text"></p></li>
-          </ol>
-        </div>
-      </section>
-
-      <!-- 08 Try it -->
-      <section class="band band-graph" id="try" aria-labelledby="try-title">
-        <div class="wrap">
-          <p class="kicker"><span class="balloon-tag">08</span><span data-t="try.kicker"></span></p>
-          <h2 id="try-title" data-t="try.title"></h2>
-          <p class="narrow" data-t="try.lede"></p>
-          <ul class="records">
-            <li class="record record-real">
-              <p class="tag" data-t="try.real"></p>
-              <h3 data-t="try.coffee.title"></h3>
-              <p data-t="try.coffee.text"></p>
-              <p class="record-fact"><span data-t="try.coffee.fact"></span> <a href="https://www.icafe.cr/wp-content/uploads/informacion_mercado/informes_actividad/actual/Informe%20Actividad%20Cafetalera.pdf" data-t="src.icafe"></a></p>
-            </li>
-            <li class="record record-real">
-              <p class="tag" data-t="try.real"></p>
-              <h3 data-t="try.category.title"></h3>
-              <p data-t="try.category.text"></p>
-            </li>
-            <li class="record">
-              <p class="stamp stamp-paper" data-t="sample.stamp"></p>
-              <h3 data-t="try.battery.title"></h3>
-              <p data-t="try.battery.text"></p>
-              <p class="record-fact"><span data-t="try.battery.fact"></span> <a href="https://iea.blob.core.windows.net/assets/ef5e9b70-3374-4caa-ba9d-19c72253bfc4/GlobalCriticalMineralsOutlook2025.pdf" data-t="src.iea"></a></p>
-            </li>
-            <li class="record">
-              <p class="stamp stamp-paper" data-t="sample.stamp"></p>
-              <h3 data-t="try.pineapple.title"></h3>
-              <p data-t="try.pineapple.text"></p>
-              <p class="record-fact"><span data-t="try.pineapple.fact"></span> <a href="https://www.fao.org/3/ce1971en/ce1971en.pdf" data-t="src.fao"></a></p>
-            </li>
-            <li class="record">
-              <p class="stamp stamp-paper" data-t="sample.stamp"></p>
-              <h3 data-t="try.beer.title"></h3>
-              <p data-t="try.beer.text"></p>
-            </li>
-          </ul>
-          <p><a class="btn" href="/app" data-t="try.open"></a></p>
-
-          <h3 class="sub" data-t="who.title"></h3>
-          <div class="who">
-            <article>
-              <h4 data-t="who.people.title"></h4>
-              <p data-t="who.people.text"></p>
-            </article>
-            <article>
-              <h4 data-t="who.producers.title"></h4>
-              <p data-t="who.producers.text"></p>
-            </article>
-          </div>
-        </div>
-      </section>
-
-      <!-- 09 How it stays free -->
-      <section class="band band-paper" id="free" aria-labelledby="free-title">
-        <div class="wrap">
-          <p class="kicker"><span class="balloon-tag">09</span><span data-t="free.kicker"></span></p>
-          <h2 id="free-title" class="narrow" data-t="free.title"></h2>
-          <p class="narrow" data-t="free.lede"></p>
-          <ol class="plans">
-            <li><p data-t="free.1.text"></p><p class="plan-test"><strong data-t="free.wrong"></strong> <span data-t="free.1.test"></span></p></li>
-            <li><p data-t="free.2.text"></p><p class="plan-test"><strong data-t="free.wrong"></strong> <span data-t="free.2.test"></span></p></li>
-            <li><p data-t="free.3.text"></p><p class="plan-test"><strong data-t="free.wrong"></strong> <span data-t="free.3.test"></span></p></li>
-            <li><p data-t="free.4.text"></p><p class="plan-test"><strong data-t="free.wrong"></strong> <span data-t="free.4.test"></span></p></li>
-          </ol>
-          <h3 class="sub" data-t="rules.title"></h3>
-          <p class="narrow" data-t="rules.lede"></p>
-          <ul class="rules">
-            <li>
-              <p class="rule-date" data-t="rule.eudr.date"></p>
-              <p data-t="rule.eudr.text"></p>
-              <p class="stat-source"><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:02023R1115-20260918" data-t-href="href.eudr" data-t="src.eudr"></a></p>
-            </li>
-            <li>
-              <p class="rule-date" data-t="rule.batteries.date"></p>
-              <p data-t="rule.batteries.text"></p>
-              <p class="stat-source"><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:02023R1542-20260813" data-t-href="href.batteries" data-t="src.batteries"></a></p>
-            </li>
-            <li>
-              <p class="rule-date" data-t="rule.claims.date"></p>
-              <p data-t="rule.claims.text"></p>
-              <p class="stat-source"><a href="https://eur-lex.europa.eu/eli/dir/2024/825/oj/eng" data-t-href="href.claimsDirective" data-t="src.claimsDirective"></a></p>
-            </li>
-          </ul>
-
-          <p class="never" data-t="free.never"></p>
-        </div>
-      </section>
-
-      <section class="band band-navy cta" aria-labelledby="cta-title">
-        <div class="wrap cta-inner">
-          <h2 id="cta-title" data-t="cta.title"></h2>
-          <p class="lede" data-t="cta.text"></p>
-          <p><a class="btn btn-large" href="/app" data-t="cta.open"></a></p>
-        </div>
-      </section>
-
-      <!-- 10 Sources: every outside page the site cites, opened and checked. -->
-      <section class="band band-paper" id="sources" aria-labelledby="sources-title">
-        <div class="wrap">
-          <p class="kicker"><span class="balloon-tag">10</span><span data-t="sources.kicker"></span></p>
-          <h2 id="sources-title" data-t="sources.title"></h2>
-          <p class="narrow" data-t="sources.lede"></p>
-          <ol class="sources">
-            <li><a href="https://sdgs.un.org/goals/goal12" data-t-href="href.goal" data-t="goal.cite"></a></li>
-            <li><a href="https://unstats.un.org/sdgs/report/2026/Goal-12/" data-t="src.sdgReport"></a></li>
-            <li><a href="https://unstats.un.org/sdgs/files/report/2026/E_2026_73_Statistical_Annex_I_and_II.pdf" data-t="src.annex"></a></li>
-            <li><a href="https://wedocs.unep.org/20.500.11822/22180" data-t-href="href.unep" data-t="unep.cite"></a></li>
-            <li><a href="https://op.europa.eu/en/publication-detail/-/publication/f7c4cb8b-f877-11ee-a251-01aa75ed71a1/language-en" data-t="src.euClaims"></a></li>
-            <li><a href="https://www.ecolabelindex.com/" data-t="src.ecolabels"></a></li>
-            <li><a href="https://ewastemonitor.info/the-global-e-waste-monitor-2024/" data-t="src.ewaste"></a></li>
-            <li><a href="https://sistemas.inec.cr/nada5.4/index.php/catalog/373/related-materials" data-t="src.inec"></a></li>
-            <li><a href="https://www.sutel.go.cr/sites/default/files/informeestadisticas2026julio2026.pdf" data-t="src.sutel"></a></li>
-            <li><a href="https://apps.grupoice.com/CenceWeb/documentos/3/3008/23/INFORME%20GENERACION%20RENOVABLE%202024.pdf" data-t="src.ice2024"></a></li>
-            <li><a href="https://apps.grupoice.com/CenceWeb/documentos/3/3008/27/R01-PDOCSE-07%20Informe_Atenci%C3%B3n%20demanda%20y%20producci%C3%B3n_2025_v2_firmado.pdf" data-t="src.ice2025"></a></li>
-            <li><a href="https://delfino.cr/2025/09/minae-presenta-etiqueta-que-informa-sobre-el-impacto-ambiental-de-los-productos" data-t="src.etiqueta"></a></li>
-            <li><a href="https://www.icafe.cr/wp-content/uploads/informacion_mercado/informes_actividad/actual/Informe%20Actividad%20Cafetalera.pdf" data-t="src.icafe"></a></li>
-            <li><a href="https://www.fao.org/3/ce1971en/ce1971en.pdf" data-t="src.fao"></a></li>
-            <li><a href="https://iea.blob.core.windows.net/assets/ef5e9b70-3374-4caa-ba9d-19c72253bfc4/GlobalCriticalMineralsOutlook2025.pdf" data-t="src.iea"></a></li>
-            <li><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:02023R1115-20260918" data-t-href="href.eudr" data-t="src.eudr"></a></li>
-            <li><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:02023R1542-20260813" data-t-href="href.batteries" data-t="src.batteries"></a></li>
-            <li><a href="https://eur-lex.europa.eu/eli/dir/2024/825/oj/eng" data-t-href="href.claimsDirective" data-t="src.claimsDirective"></a></li>
-          </ol>
-          <p class="small-note" data-t="sources.note"></p>
+      <section class="band end" aria-labelledby="end-title">
+        <div class="wrap end-inner">
+          <h2 id="end-title" data-t="end.title"></h2>
+          <p data-t="end.text"></p>
+          <p><a class="btn btn-large" href="/app" data-t="hero.open"></a></p>
         </div>
       </section>
     </main>
 
     <footer class="foot">
-      <div class="wrap foot-grid">
-        <div class="foot-copy">
-          <p data-t="foot.about"></p>
-          <p data-t="foot.un"></p>
-          <p data-t="foot.samples"></p>
-          <p data-t="foot.credits"></p>
-          <p><a href="#sources" data-t="foot.sources"></a> · <a href="/privacy" data-t="foot.privacy"></a> · <a href="#top" data-t="foot.top"></a></p>
+      <div class="wrap foot-inner">
+        <div>
+          <p data-t="foot.line1"></p>
+          <p data-t="foot.line2"></p>
         </div>
-        <dl class="title-block foot-block">
-          <div><dt data-t="tb.project"></dt><dd>Sumaclara</dd></div>
-          <div><dt data-t="tb.target"></dt><dd data-t="tb.targetValue"></dd></div>
-          <div><dt data-t="tb.drawn"></dt><dd>Costa Rica</dd></div>
-          <div><dt data-t="tb.scale"></dt><dd data-t="tb.scaleValue"></dd></div>
-          <div><dt data-t="tb.revised"></dt><dd data-t="tb.revisedValue"></dd></div>
-          <div><dt data-t="tb.sheet"></dt><dd data-t="tb.sheetValue"></dd></div>
-        </dl>
+        <p class="foot-links"><a href="/details" data-t="nav.details"></a> · <a href="/details#sources" data-t="foot.sources"></a> · <a href="/downloads/sumaclara.apk" type="application/vnd.android.package-archive" data-t="apk.footer"></a> · <a href="/privacy" data-t="foot.privacy"></a></p>
       </div>
     </footer>
 

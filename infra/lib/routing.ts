@@ -2,13 +2,14 @@
 // One distribution answers several host names, so the host decides.
 //
 // With a domain (sumaclara.org):
-//   sumaclara.org/            the one-page site; any page path shows it too
+//   sumaclara.org/            the site's home page; any other page path shows it too
 //   sumaclara.org/t/<id>      a share link: redirected (301) to app.sumaclara.org/t/<id>
 //   www.sumaclara.org/...     redirected (301) to sumaclara.org/...
 //   app.sumaclara.org/...     the app, as below
 //
 // Every host, including the *.cloudfront.net address the first phone builds use:
-//   /about                    the one-page site
+//   /about                    the site's home page
+//   /details                  its long version: the details, the principles, all the sources
 //   /privacy                  its privacy policy (linked from the app and the stores)
 //   /app                      where the site's buttons point: app.<domain>/ from the
 //                             site's own host, / everywhere else
@@ -16,7 +17,7 @@
 //   a file                    served as it is (assets, bundles, the favicon)
 //
 // Files keep their own paths on every host, and /api/* never reaches this function.
-// The rewritten path is the cache key, so the two index pages never share a cache entry.
+// The rewritten path is the cache key, so the site's pages and the app's never share a cache entry.
 
 /** The function's code. With no domain, it routes the CloudFront address only. */
 export function routingCode(domain?: string): string {
@@ -53,6 +54,10 @@ function handler(event) {
   if (uri === '/app' || uri === '/app/') return redirect(site ? 'https://' + APP + '/' : '/', 302);
   if (uri === '/about' || uri === '/about/') {
     request.uri = '/site/index.html';
+    return request;
+  }
+  if (uri === '/details' || uri === '/details/') {
+    request.uri = '/site/details.html';
     return request;
   }
   if (uri === '/privacy' || uri === '/privacy/') {

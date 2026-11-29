@@ -1,0 +1,541 @@
+<!doctype html>
+<!--
+  Sumaclara in detail, served at /details on every host: everything the home
+  page leaves out, in full. The idea, every outside figure with its source, how
+  it works, the battery's stops, the five grades with the live counts, SDG target
+  12.8 and UNEP's principles, the principles, the demo records, how it stays
+  free, and the numbered sources. Linked from the home page's nav and footer.
+
+  Words live in site/i18n (Spanish first), filled in at build time like the home
+  page. site/details.ts switches language and fills the parts that come from the
+  trace data: the battery's figures and stops, and the grade counts.
+-->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0E2A47" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <title data-t="det.meta.title"></title>
+    <meta name="description" data-t-content="det.meta.description" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" data-t-content="det.meta.title" />
+    <meta property="og:description" data-t-content="det.meta.description" />
+    <meta property="og:image" content="https://sumaclara.org/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script>
+      // Animate only for visitors who haven't asked for less motion, set before the
+      // first paint. If the page's script never arrives, show everything after 3 s.
+      if (matchMedia('(prefers-reduced-motion: no-preference)').matches && 'IntersectionObserver' in window) {
+        document.documentElement.classList.add('motion')
+        setTimeout(function () {
+          if (!document.documentElement.classList.contains('ready')) document.documentElement.classList.remove('motion')
+        }, 3000)
+      }
+    </script>
+  </head>
+  <body class="details">
+    <a class="skip" href="#top" data-t="skip"></a>
+
+    <header class="nav sheet">
+      <div class="wrap nav-inner">
+        <a class="brand" href="/about" data-t-aria-label="brand.home">
+          <img class="brand-mark" src="/favicon.svg" width="30" height="30" alt="" />
+          <span class="brand-word">Sumaclara</span>
+        </a>
+        <nav class="nav-links" data-t-aria-label="nav.label">
+          <a class="nav-link" href="/about#down" data-t="nav.down"></a>
+          <a class="nav-link" href="/about#route" data-t="nav.route"></a>
+          <a class="nav-link" href="/about#sure" data-t="nav.sure"></a>
+          <a class="nav-link" href="/about#why" data-t="nav.why"></a>
+          <details class="menu">
+            <summary class="menu-button">
+              <span class="menu-wide" data-t="nav.details"></span>
+              <span class="menu-narrow vh" data-t="nav.menu"></span>
+              <svg class="menu-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+              <svg class="menu-chevron" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4" /></svg>
+            </summary>
+            <div class="menu-panel">
+              <p class="menu-head menu-home" data-t="menu.home"></p>
+              <ul class="menu-list menu-home">
+                <li><a href="/about#down" data-t="nav.down"></a></li>
+                <li><a href="/about#route" data-t="nav.route"></a></li>
+                <li><a href="/about#sure" data-t="nav.sure"></a></li>
+                <li><a href="/about#why" data-t="nav.why"></a></li>
+              </ul>
+              <p class="menu-head" data-t="nav.details"></p>
+              <ul class="menu-list">
+                <li><a href="#top" data-t="menu.all"></a></li>
+                <li><a href="#idea" data-t="idea.kicker"></a></li>
+                <li><a href="#figures" data-t="why.kicker"></a></li>
+                <li><a href="#how" data-t="how.kicker"></a></li>
+                <li><a href="#journey" data-t="journey.kicker"></a></li>
+                <li><a href="#grades" data-t="grades.kicker"></a></li>
+                <li><a href="#goal" data-t="nav.goal"></a></li>
+                <li><a href="#principles" data-t="principles.kicker"></a></li>
+                <li><a href="#records" data-t="try.kicker"></a></li>
+                <li><a href="#free" data-t="free.kicker"></a></li>
+                <li><a href="#sources" data-t="sources.kicker"></a></li>
+              </ul>
+            </div>
+          </details>
+        </nav>
+        <button type="button" class="btn btn-quiet btn-small lang" id="lang" lang="es" data-t-aria-label="lang.button">
+          <span class="wide-only" data-t="lang.button"></span><span class="narrow-only" aria-hidden="true" data-t="lang.short"></span>
+        </button>
+        <a class="btn btn-small" href="/app"><span class="wide-only" data-t="nav.open"></span><span class="narrow-only" data-t="nav.openShort"></span></a>
+      </div>
+    </header>
+
+    <main id="top">
+      <section class="sheet det-hero" aria-labelledby="det-title">
+        <div class="wrap">
+          <p class="eyebrow" data-t="hero.eyebrow"></p>
+          <h1 id="det-title" data-t="det.title"></h1>
+          <p class="lede" data-t="det.lede"></p>
+          <nav class="toc" aria-labelledby="toc-title">
+            <h2 class="toc-title" id="toc-title" data-t="det.contents"></h2>
+            <ol>
+              <li><a href="#idea" data-t="idea.kicker"></a></li>
+              <li><a href="#figures" data-t="why.kicker"></a></li>
+              <li><a href="#how" data-t="how.kicker"></a></li>
+              <li><a href="#journey" data-t="journey.kicker"></a></li>
+              <li><a href="#grades" data-t="grades.kicker"></a></li>
+              <li><a href="#goal" data-t="nav.goal"></a></li>
+              <li><a href="#principles" data-t="principles.kicker"></a></li>
+              <li><a href="#records" data-t="try.kicker"></a></li>
+              <li><a href="#free" data-t="free.kicker"></a></li>
+              <li><a href="#sources" data-t="sources.kicker"></a></li>
+            </ol>
+          </nav>
+        </div>
+      </section>
+
+      <!-- 01 The idea -->
+      <section class="band" id="idea" aria-labelledby="idea-title">
+        <div class="wrap two-col">
+          <div>
+            <p class="kicker"><span class="balloon-tag">01</span><span data-t="idea.kicker"></span></p>
+            <h2 id="idea-title" data-t="idea.title"></h2>
+            <p class="lede-dark" data-t="idea.p1"></p>
+            <p data-t="idea.p2"></p>
+          </div>
+          <aside class="idea-aside">
+            <blockquote class="pull">
+              <p data-t="idea.quote"></p>
+              <footer data-t="idea.quoteCite"></footer>
+            </blockquote>
+            <div class="note-card">
+              <svg class="roundtrip" viewBox="0 0 240 70" aria-hidden="true">
+                <path class="rt-line" d="M14 52 C 60 -8, 180 -8, 226 52" />
+                <path class="rt-line dashed" d="M226 52 C 180 30, 60 30, 30 52" />
+                <circle class="rt-dot" cx="14" cy="52" r="4.5" />
+                <circle class="rt-dot" cx="226" cy="52" r="4.5" />
+                <path class="rt-arrow" d="M30 52 l9 -6 l-1 9 z" />
+              </svg>
+              <h3 data-t="idea.lessonTitle"></h3>
+              <p data-t="idea.lesson"></p>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- 02 Why it matters. Every figure links to a page that was opened and checked. -->
+      <section class="band" id="figures" aria-labelledby="why-title">
+        <div class="wrap">
+          <p class="kicker"><span class="balloon-tag">02</span><span data-t="why.kicker"></span></p>
+          <h2 id="why-title" class="narrow" data-t="why.title"></h2>
+          <p class="narrow" data-t="why.lede"></p>
+          <ul class="stats">
+            <li class="stat">
+              <p class="stat-figure" data-t="why.materials.figure"></p>
+              <p class="stat-text" data-t="why.materials.text"></p>
+              <p class="stat-source"><a href="https://unstats.un.org/sdgs/report/2026/Goal-12/" data-t="src.sdgReport"></a></p>
+            </li>
+            <li class="stat">
+              <p class="stat-figure" data-t="why.claims.figure"></p>
+              <p class="stat-text" data-t="why.claims.text"></p>
+              <p class="stat-source"><a href="https://op.europa.eu/en/publication-detail/-/publication/f7c4cb8b-f877-11ee-a251-01aa75ed71a1/language-en" data-t="src.euClaims"></a></p>
+            </li>
+            <li class="stat">
+              <p class="stat-figure" data-t="why.labels.figure"></p>
+              <p class="stat-text" data-t="why.labels.text"></p>
+              <p class="stat-source"><a href="https://www.ecolabelindex.com/" data-t="src.ecolabels"></a></p>
+            </li>
+            <li class="stat">
+              <p class="stat-figure" data-t="why.ewaste.figure"></p>
+              <p class="stat-text" data-t="why.ewaste.text"></p>
+              <p class="stat-source"><a href="https://ewastemonitor.info/the-global-e-waste-monitor-2024/" data-t="src.ewaste"></a></p>
+            </li>
+          </ul>
+
+          <h3 class="sub" data-t="cr.title"></h3>
+          <ul class="stats stats-cr">
+            <li class="stat">
+              <p class="stat-figure" data-t="cr.phone.figure"></p>
+              <p class="stat-text" data-t="cr.phone.text"></p>
+              <p class="stat-source">
+                <a href="https://sistemas.inec.cr/nada5.4/index.php/catalog/373/related-materials" data-t="src.inec"></a> ·
+                <a href="https://www.sutel.go.cr/sites/default/files/informeestadisticas2026julio2026.pdf" data-t="src.sutel"></a>
+              </p>
+            </li>
+            <li class="stat">
+              <p class="stat-figure" data-t="cr.grid.figure"></p>
+              <p class="stat-text" data-t="cr.grid.text"></p>
+              <p class="stat-source">
+                <a href="https://apps.grupoice.com/CenceWeb/documentos/3/3008/23/INFORME%20GENERACION%20RENOVABLE%202024.pdf" data-t="src.ice2024"></a> ·
+                <a href="https://apps.grupoice.com/CenceWeb/documentos/3/3008/27/R01-PDOCSE-07%20Informe_Atenci%C3%B3n%20demanda%20y%20producci%C3%B3n_2025_v2_firmado.pdf" data-t="src.ice2025"></a>
+              </p>
+            </li>
+            <li class="stat">
+              <p class="stat-figure" data-t="cr.label.figure"></p>
+              <p class="stat-text" data-t="cr.label.text"></p>
+              <p class="stat-source"><a href="https://delfino.cr/2025/09/minae-presenta-etiqueta-que-informa-sobre-el-impacto-ambiental-de-los-productos" data-t="src.etiqueta"></a></p>
+            </li>
+          </ul>
+          <p class="small-note"><span data-t="why.note"></span> <a href="#sources" data-t="why.noteLink"></a></p>
+        </div>
+      </section>
+
+      <!-- 03 How it works -->
+      <section class="band" id="how" aria-labelledby="how-title">
+        <div class="wrap">
+          <p class="kicker"><span class="balloon-tag">03</span><span data-t="how.kicker"></span></p>
+          <h2 id="how-title" data-t="how.title"></h2>
+          <ol class="steps">
+            <li>
+              <svg class="step-icon" viewBox="0 0 64 64" aria-hidden="true">
+                <rect x="18" y="6" width="28" height="52" rx="4" />
+                <path d="M24 24 h16 M24 30 h16 M24 36 h10" />
+                <path class="tap" d="M40 46 h10" />
+              </svg>
+              <h3 data-t="how.ask.title"></h3>
+              <p data-t="how.ask.text"></p>
+            </li>
+            <li>
+              <svg class="step-icon" viewBox="0 0 64 64" aria-hidden="true">
+                <circle cx="14" cy="32" r="5" />
+                <circle cx="32" cy="32" r="5" />
+                <circle cx="50" cy="32" r="5" class="open" />
+                <path d="M19 32 h8" />
+                <path d="M37 32 h8" class="dash" />
+              </svg>
+              <h3 data-t="how.trace.title"></h3>
+              <p data-t="how.trace.text"></p>
+            </li>
+            <li>
+              <svg class="step-icon" viewBox="0 0 64 64" aria-hidden="true">
+                <rect x="10" y="14" width="44" height="36" rx="2" />
+                <path d="M10 24 h44" />
+                <path d="M18 34 h20 M18 41 h14" />
+              </svg>
+              <h3 data-t="how.save.title"></h3>
+              <p data-t="how.save.text"></p>
+            </li>
+          </ol>
+
+          <h3 class="sub" data-t="lenses.title"></h3>
+          <div class="lenses">
+            <article class="lens">
+              <p class="lens-name" data-t="lens.made.name"></p>
+              <p class="lens-q" data-t="lens.made.q"></p>
+              <p data-t="lens.made.text"></p>
+            </article>
+            <article class="lens">
+              <p class="lens-name" data-t="lens.journey.name"></p>
+              <p class="lens-q" data-t="lens.journey.q"></p>
+              <p data-t="lens.journey.text"></p>
+            </article>
+            <article class="lens">
+              <p class="lens-name" data-t="lens.took.name"></p>
+              <p class="lens-q" data-t="lens.took.q"></p>
+              <p data-t="lens.took.text"></p>
+            </article>
+          </div>
+        </div>
+      </section>
+      <!-- 04 A journey: the battery sample's figures and stops, from its bundle (details.ts). The map is on the home page. -->
+      <section class="band" id="journey" aria-labelledby="journey-title">
+        <div class="wrap">
+          <p class="kicker"><span class="balloon-tag">04</span><span data-t="journey.kicker"></span></p>
+          <h2 id="journey-title" data-t="journey.title"></h2>
+          <p class="lede" data-t="journey.lede"></p>
+          <p><a href="/about#route" data-t="journey.map"></a></p>
+
+          <div class="journey-grid">
+            <div class="journey-side">
+              <p class="stamp" data-t="sample.stamp"></p>
+              <p class="route-wait" id="route-status" data-t="journey.loading"></p>
+              <dl class="figures" id="route-figures"></dl>
+              <p class="roundtrip-line" id="route-roundtrip" hidden></p>
+            </div>
+            <div>
+              <ul class="legend">
+                <li><svg viewBox="0 0 48 12" aria-hidden="true"><path class="lg solid" d="M2 6 H46" /></svg><span data-t="legend.solid"></span></li>
+                <li><svg viewBox="0 0 48 12" aria-hidden="true"><path class="lg dashed" d="M2 6 H46" /></svg><span data-t="legend.dashed"></span></li>
+                <li><svg viewBox="0 0 48 12" aria-hidden="true"><path class="lg" d="M2 6 H18 L21 1 L27 11 L30 6" /></svg><span data-t="legend.cut"></span></li>
+              </ul>
+              <p class="journey-note" data-t="journey.note"></p>
+              <p><a class="btn" href="/app" data-t="journey.open"></a></p>
+            </div>
+          </div>
+          <h3 class="sub" data-t="journey.listTitle"></h3>
+          <ol class="stops" id="route-stops"></ol>
+        </div>
+      </section>
+
+      <!-- 05 Evidence grades -->
+      <section class="band" id="grades" aria-labelledby="grades-title">
+        <div class="wrap">
+          <p class="kicker"><span class="balloon-tag">05</span><span data-t="grades.kicker"></span></p>
+          <h2 id="grades-title" class="narrow" data-t="grades.title"></h2>
+          <p class="narrow" data-t="grades.lede"></p>
+
+          <div class="grades-grid">
+            <dl class="grade-list">
+              <div><dt data-t="grade.documented"></dt><dd data-t="means.documented"></dd></div>
+              <div><dt data-t="grade.disclosed"></dt><dd data-t="means.disclosed"></dd></div>
+              <div><dt data-t="grade.typical"></dt><dd data-t="means.typical"></dd></div>
+              <div><dt data-t="grade.modelled"></dt><dd data-t="means.modelled"></dd></div>
+              <div><dt data-t="grade.unknown"></dt><dd data-t="means.unknown"></dd></div>
+            </dl>
+
+            <div class="grades-side">
+              <h3 class="sub" data-t="grades.linesTitle"></h3>
+              <ul class="lines">
+                <li><svg viewBox="0 0 120 16" aria-hidden="true"><path class="ln" d="M0 8 H120" /></svg><span data-t="grade.documented"></span></li>
+                <li><svg viewBox="0 0 120 16" aria-hidden="true"><path class="ln dashed" d="M0 8 H120" /></svg><span data-t="lines.dashed"></span></li>
+                <li><svg viewBox="0 0 120 16" aria-hidden="true"><path class="ln" d="M0 8 H46 L52 1 L62 15 L68 8" /></svg><span data-t="lines.cut"></span></li>
+              </ul>
+
+              <div class="unknown-card">
+                <p class="stamp stamp-paper" data-t="sample.stamp"></p>
+                <p class="uk-measure" data-t="unknown.measure"></p>
+                <p class="uk-value" data-t="grade.unknown"></p>
+                <p class="uk-need" data-t="unknown.wouldNeed"></p>
+              </div>
+            </div>
+          </div>
+
+          <div class="unknown-row">
+            <div>
+              <h3 data-t="unknown.title"></h3>
+              <p data-t="unknown.text"></p>
+            </div>
+            <figure class="counts" aria-labelledby="count-title">
+              <figcaption>
+                <h3 id="count-title" class="sub" data-t="count.title"></h3>
+                <p id="count-text" data-t="count.loading"></p>
+              </figcaption>
+              <ol class="count-bars" id="count-bars"></ol>
+              <p class="small-note" data-t="count.note"></p>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <!-- 06 The goal: SDG 12.8 -->
+      <section class="band" id="goal" aria-labelledby="goal-title">
+        <div class="wrap">
+          <p class="kicker"><span class="balloon-tag">06</span><span data-t="goal.kicker"></span></p>
+          <h2 id="goal-title" data-t="goal.title"></h2>
+          <div class="two-col goal-cols">
+            <blockquote class="target">
+              <p class="target-number">12.8</p>
+              <p class="target-text" data-t="goal.quote"></p>
+              <footer><a href="https://sdgs.un.org/goals/goal12" data-t-href="href.goal" data-t="goal.cite"></a></footer>
+            </blockquote>
+            <div>
+              <p class="goal-indicator" data-t="goal.indicator"></p>
+              <p class="goal-status"><span data-t="goal.status"></span> <a href="https://unstats.un.org/sdgs/files/report/2026/E_2026_73_Statistical_Annex_I_and_II.pdf" data-t="src.annex"></a></p>
+            </div>
+          </div>
+
+          <h3 class="sub" data-t="unep.title"></h3>
+          <p class="narrow" data-t="unep.lede"></p>
+          <table class="unep">
+            <thead>
+              <tr><th scope="col" data-t="unep.head1"></th><th scope="col" data-t="unep.head2"></th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row" data-t="unep.reliability.name"></th><td data-t="unep.reliability.text"></td></tr>
+              <tr><th scope="row" data-t="unep.relevance.name"></th><td data-t="unep.relevance.text"></td></tr>
+              <tr><th scope="row" data-t="unep.clarity.name"></th><td data-t="unep.clarity.text"></td></tr>
+              <tr><th scope="row" data-t="unep.transparency.name"></th><td data-t="unep.transparency.text"></td></tr>
+              <tr><th scope="row" data-t="unep.accessibility.name"></th><td data-t="unep.accessibility.text"></td></tr>
+            </tbody>
+          </table>
+          <p class="small-note"><a href="https://wedocs.unep.org/20.500.11822/22180" data-t-href="href.unep" data-t="unep.cite"></a></p>
+        </div>
+      </section>
+
+      <!-- 07 Principles -->
+      <section class="band" id="principles" aria-labelledby="principles-title">
+        <div class="wrap">
+          <p class="kicker"><span class="balloon-tag">07</span><span data-t="principles.kicker"></span></p>
+          <h2 id="principles-title" data-t="principles.title"></h2>
+          <ol class="principles">
+            <li><h3 data-t="pr.1.title"></h3><p data-t="pr.1.text"></p></li>
+            <li><h3 data-t="pr.2.title"></h3><p data-t="pr.2.text"></p></li>
+            <li><h3 data-t="pr.3.title"></h3><p data-t="pr.3.text"></p></li>
+            <li><h3 data-t="pr.4.title"></h3><p data-t="pr.4.text"></p></li>
+            <li><h3 data-t="pr.5.title"></h3><p data-t="pr.5.text"></p></li>
+            <li><h3 data-t="pr.6.title"></h3><p data-t="pr.6.text"></p></li>
+            <li><h3 data-t="pr.7.title"></h3><p data-t="pr.7.text"></p></li>
+            <li><h3 data-t="pr.8.title"></h3><p data-t="pr.8.text"></p></li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- 08 Try it -->
+      <section class="band" id="records" aria-labelledby="try-title">
+        <div class="wrap">
+          <p class="kicker"><span class="balloon-tag">08</span><span data-t="try.kicker"></span></p>
+          <h2 id="try-title" data-t="try.title"></h2>
+          <p class="narrow" data-t="try.lede"></p>
+          <ul class="records">
+            <li class="record record-real">
+              <p class="tag" data-t="try.real"></p>
+              <h3 data-t="try.coffee.title"></h3>
+              <p data-t="try.coffee.text"></p>
+              <p class="record-fact"><span data-t="try.coffee.fact"></span> <a href="https://www.icafe.cr/wp-content/uploads/informacion_mercado/informes_actividad/actual/Informe%20Actividad%20Cafetalera.pdf" data-t="src.icafe"></a></p>
+            </li>
+            <li class="record record-real">
+              <p class="tag" data-t="try.real"></p>
+              <h3 data-t="try.category.title"></h3>
+              <p data-t="try.category.text"></p>
+            </li>
+            <li class="record">
+              <p class="stamp stamp-paper" data-t="sample.stamp"></p>
+              <h3 data-t="try.battery.title"></h3>
+              <p data-t="try.battery.text"></p>
+              <p class="record-fact"><span data-t="try.battery.fact"></span> <a href="https://iea.blob.core.windows.net/assets/ef5e9b70-3374-4caa-ba9d-19c72253bfc4/GlobalCriticalMineralsOutlook2025.pdf" data-t="src.iea"></a></p>
+            </li>
+            <li class="record">
+              <p class="stamp stamp-paper" data-t="sample.stamp"></p>
+              <h3 data-t="try.pineapple.title"></h3>
+              <p data-t="try.pineapple.text"></p>
+              <p class="record-fact"><span data-t="try.pineapple.fact"></span> <a href="https://www.fao.org/3/ce1971en/ce1971en.pdf" data-t="src.fao"></a></p>
+            </li>
+            <li class="record">
+              <p class="stamp stamp-paper" data-t="sample.stamp"></p>
+              <h3 data-t="try.beer.title"></h3>
+              <p data-t="try.beer.text"></p>
+            </li>
+          </ul>
+          <p><a class="btn" href="/app" data-t="try.open"></a></p>
+
+          <h3 class="sub" data-t="who.title"></h3>
+          <div class="who">
+            <article>
+              <h4 data-t="who.people.title"></h4>
+              <p data-t="who.people.text"></p>
+            </article>
+            <article>
+              <h4 data-t="who.producers.title"></h4>
+              <p data-t="who.producers.text"></p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- 09 How it stays free -->
+      <section class="band" id="free" aria-labelledby="free-title">
+        <div class="wrap">
+          <p class="kicker"><span class="balloon-tag">09</span><span data-t="free.kicker"></span></p>
+          <h2 id="free-title" class="narrow" data-t="free.title"></h2>
+          <p class="narrow" data-t="free.lede"></p>
+          <ol class="plans">
+            <li><p data-t="free.1.text"></p><p class="plan-test"><strong data-t="free.wrong"></strong> <span data-t="free.1.test"></span></p></li>
+            <li><p data-t="free.2.text"></p><p class="plan-test"><strong data-t="free.wrong"></strong> <span data-t="free.2.test"></span></p></li>
+            <li><p data-t="free.3.text"></p><p class="plan-test"><strong data-t="free.wrong"></strong> <span data-t="free.3.test"></span></p></li>
+            <li><p data-t="free.4.text"></p><p class="plan-test"><strong data-t="free.wrong"></strong> <span data-t="free.4.test"></span></p></li>
+          </ol>
+          <h3 class="sub" data-t="rules.title"></h3>
+          <p class="narrow" data-t="rules.lede"></p>
+          <ul class="rules">
+            <li>
+              <p class="rule-date" data-t="rule.eudr.date"></p>
+              <p data-t="rule.eudr.text"></p>
+              <p class="stat-source"><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:02023R1115-20260918" data-t-href="href.eudr" data-t="src.eudr"></a></p>
+            </li>
+            <li>
+              <p class="rule-date" data-t="rule.batteries.date"></p>
+              <p data-t="rule.batteries.text"></p>
+              <p class="stat-source"><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:02023R1542-20260813" data-t-href="href.batteries" data-t="src.batteries"></a></p>
+            </li>
+            <li>
+              <p class="rule-date" data-t="rule.claims.date"></p>
+              <p data-t="rule.claims.text"></p>
+              <p class="stat-source"><a href="https://eur-lex.europa.eu/eli/dir/2024/825/oj/eng" data-t-href="href.claimsDirective" data-t="src.claimsDirective"></a></p>
+            </li>
+          </ul>
+
+          <p class="never" data-t="free.never"></p>
+        </div>
+      </section>
+
+      <section class="band sheet cta" aria-labelledby="cta-title">
+        <div class="wrap cta-inner">
+          <h2 id="cta-title" data-t="cta.title"></h2>
+          <p class="lede" data-t="cta.text"></p>
+          <p class="ctas"><a class="btn btn-large" href="/app" data-t="cta.open"></a><a class="btn btn-quiet btn-large" href="/downloads/sumaclara.apk" type="application/vnd.android.package-archive" data-t="apk.link"></a></p>
+        </div>
+      </section>
+
+      <!-- 10 Sources: every outside page the site cites, opened and checked. -->
+      <section class="band" id="sources" aria-labelledby="sources-title">
+        <div class="wrap">
+          <p class="kicker"><span class="balloon-tag">10</span><span data-t="sources.kicker"></span></p>
+          <h2 id="sources-title" data-t="sources.title"></h2>
+          <p class="narrow" data-t="sources.lede"></p>
+          <ol class="sources">
+            <li><a href="https://sdgs.un.org/goals/goal12" data-t-href="href.goal" data-t="goal.cite"></a></li>
+            <li><a href="https://unstats.un.org/sdgs/report/2026/Goal-12/" data-t="src.sdgReport"></a></li>
+            <li><a href="https://unstats.un.org/sdgs/files/report/2026/E_2026_73_Statistical_Annex_I_and_II.pdf" data-t="src.annex"></a></li>
+            <li><a href="https://wedocs.unep.org/20.500.11822/22180" data-t-href="href.unep" data-t="unep.cite"></a></li>
+            <li><a href="https://op.europa.eu/en/publication-detail/-/publication/f7c4cb8b-f877-11ee-a251-01aa75ed71a1/language-en" data-t="src.euClaims"></a></li>
+            <li><a href="https://www.ecolabelindex.com/" data-t="src.ecolabels"></a></li>
+            <li><a href="https://ewastemonitor.info/the-global-e-waste-monitor-2024/" data-t="src.ewaste"></a></li>
+            <li><a href="https://sistemas.inec.cr/nada5.4/index.php/catalog/373/related-materials" data-t="src.inec"></a></li>
+            <li><a href="https://www.sutel.go.cr/sites/default/files/informeestadisticas2026julio2026.pdf" data-t="src.sutel"></a></li>
+            <li><a href="https://apps.grupoice.com/CenceWeb/documentos/3/3008/23/INFORME%20GENERACION%20RENOVABLE%202024.pdf" data-t="src.ice2024"></a></li>
+            <li><a href="https://apps.grupoice.com/CenceWeb/documentos/3/3008/27/R01-PDOCSE-07%20Informe_Atenci%C3%B3n%20demanda%20y%20producci%C3%B3n_2025_v2_firmado.pdf" data-t="src.ice2025"></a></li>
+            <li><a href="https://delfino.cr/2025/09/minae-presenta-etiqueta-que-informa-sobre-el-impacto-ambiental-de-los-productos" data-t="src.etiqueta"></a></li>
+            <li><a href="https://www.icafe.cr/wp-content/uploads/informacion_mercado/informes_actividad/actual/Informe%20Actividad%20Cafetalera.pdf" data-t="src.icafe"></a></li>
+            <li><a href="https://www.fao.org/3/ce1971en/ce1971en.pdf" data-t="src.fao"></a></li>
+            <li><a href="https://iea.blob.core.windows.net/assets/ef5e9b70-3374-4caa-ba9d-19c72253bfc4/GlobalCriticalMineralsOutlook2025.pdf" data-t="src.iea"></a></li>
+            <li><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:02023R1115-20260918" data-t-href="href.eudr" data-t="src.eudr"></a></li>
+            <li><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:02023R1542-20260813" data-t-href="href.batteries" data-t="src.batteries"></a></li>
+            <li><a href="https://eur-lex.europa.eu/eli/dir/2024/825/oj/eng" data-t-href="href.claimsDirective" data-t="src.claimsDirective"></a></li>
+          </ol>
+          <p class="small-note" data-t="sources.note"></p>
+        </div>
+      </section>    </main>
+
+    <footer class="foot">
+      <div class="wrap foot-inner">
+        <div>
+          <p data-t="foot.line1"></p>
+          <p data-t="foot.line2"></p>
+          <p class="foot-links"><a href="/about" data-t="pv.foot.site"></a> · <a href="/downloads/sumaclara.apk" type="application/vnd.android.package-archive" data-t="apk.footer"></a> · <a href="/privacy" data-t="foot.privacy"></a> · <a href="#top" data-t="foot.top"></a></p>
+        </div>
+        <dl class="title-block foot-block">
+          <div><dt data-t="tb.project"></dt><dd>Sumaclara</dd></div>
+          <div><dt data-t="tb.target"></dt><dd data-t="tb.targetValue"></dd></div>
+          <div><dt data-t="tb.drawn"></dt><dd>Costa Rica</dd></div>
+          <div><dt data-t="tb.scale"></dt><dd data-t="tb.scaleValue"></dd></div>
+          <div><dt data-t="tb.revised"></dt><dd data-t="tb.revisedValue"></dd></div>
+          <div><dt data-t="tb.sheet"></dt><dd data-t="tb.sheetValue"></dd></div>
+        </dl>
+      </div>
+    </footer>
+
+    <script type="module" src="./details.ts"></script>
+  </body>
+</html>

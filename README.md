@@ -19,7 +19,7 @@ Name: Sumaclara (first called Trace). The site is at https://sumaclara.org and t
 | `ios/`, `android/` | Capacitor native projects. Generated; edit only for native settings such as permissions and icons. |
 | `data/` | Traces and shared records as YAML: the source of truth. |
 | `tools/` | Scripts that check and compile `data/` into the bundles the app reads. |
-| `site/` | The one-page public website, served at `/about`. See `site/README.md`. |
+| `site/` | The public website: a short home page at `/about` (and the domain's root), its long version at `/details`, and the privacy policy. See `site/README.md`. |
 | `infra/` | The AWS set-up as code (CDK): hosting, the sync API, the saves table, the GitHub deploy role. See `infra/README.md`. |
 
 ## Run it
