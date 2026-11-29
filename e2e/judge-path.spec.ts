@@ -88,7 +88,7 @@ test('journey: the route draws on the map, and a stop label opens its details', 
   await expect(page.locator('.stop[aria-pressed="true"]')).toContainText('Ontario')
 })
 
-test('missing data: a draft shows gaps as "not recorded yet" and unknowns as findings', async ({ page }) => {
+test('missing data: the coffee shows gaps as "not recorded yet" and unknowns as findings', async ({ page }) => {
   await openTrace(page, /Tarrazú/)
   await page.getByRole('tab', { name: 'What it took' }).click()
   await expect(page.locator('.tile', { hasText: 'Distance travelled' })).toContainText('Not recorded yet')

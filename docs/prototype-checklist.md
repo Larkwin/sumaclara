@@ -10,7 +10,7 @@ Done, as in the prototype: Ask's hero ("What's behind this?"), the Photo / Type 
 
 Kept different on purpose (decided 28 November): Confirm opens a trace on one tap (no radio and "Trace it" step), and saving stays on the trace and says whether the save reached the server.
 
-Still open: the producer sheet's "Leave my contact" needs a contact address to send to; until there is one the sheet offers Not now only. The bottom bar's first tab still says "Trace" (the prototype's "Ask").
+Changed since, decided 28 November: "Add your record" and the producer sheet are gone (producers adding records comes later), and the first tab stays "Trace" rather than the prototype's "Ask".
 
 ## Gaps found, in the order a demo user would notice them
 

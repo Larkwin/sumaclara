@@ -39,9 +39,9 @@ function card(bundle: Bundle, locale: Locale) {
   }
 }
 
-/** Sample, Sourced or Draft: what kind of record this is. */
-function kind(s: Save, bundle: Bundle | undefined, locale: Locale): string {
-  return t(locale, s.sample ? 'saved.kind.sample' : bundle?.status === 'draft' ? 'saved.kind.draft' : 'saved.kind.sourced')
+/** Sample or Sourced: what kind of record this is. */
+function kind(s: Save, locale: Locale): string {
+  return t(locale, s.sample ? 'saved.kind.sample' : 'saved.kind.sourced')
 }
 
 function status(s: Save, locale: Locale): string {
@@ -135,7 +135,7 @@ export function SavedScreen(props: {
                     </dl>
                   )}
                   <div className={`saved-status ${s.sync}`}>
-                    <span>{s.sync === 'failed' ? status(s, locale) : `${kind(s, b, locale)} · ${status(s, locale)}`}</span>
+                    <span>{s.sync === 'failed' ? status(s, locale) : `${kind(s, locale)} · ${status(s, locale)}`}</span>
                     {s.sync === 'failed' && (
                       <button type="button" className="tap-outline small" onClick={() => saves.retry(s.id)}>
                         {t(locale, 'saved.retry')}
@@ -164,7 +164,7 @@ export function SavedScreen(props: {
                             <span className="trace-row-title">{title}</span>
                             <span className="trace-row-sub">{status(s, locale)}</span>
                           </span>
-                          {s.sample ? <span className="stamp-sm">{t(locale, 'sample.short')}</span> : <span className="trace-row-word">{kind(s, bundles[s.hash], locale)}</span>}
+                          {s.sample ? <span className="stamp-sm">{t(locale, 'sample.short')}</span> : <span className="trace-row-word">{kind(s, locale)}</span>}
                           <span className="chev" aria-hidden="true">
                             ›
                           </span>

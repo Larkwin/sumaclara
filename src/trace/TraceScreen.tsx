@@ -13,7 +13,6 @@ import { peekFor, type Selection } from './peek.ts'
 import { Took } from './Took.tsx'
 import { TrailEnd } from './TrailEnd.tsx'
 import { Toast, TOAST_MS } from '../Toast.tsx'
-import { Sheet } from '../Sheet.tsx'
 import { Tips } from './Tips.tsx'
 import { setTipsSeen, shouldShowTips } from './tips.ts'
 import './trace.css'
@@ -69,7 +68,6 @@ export function TraceScreen(props: {
     bundle.steps[bundle.nodes[bundle.root].step ?? '']?.inputs.find((i) => i.principal)?.node ?? firstRoute
   const [route, setRoute] = useState<string>(principalRoute)
   const [toast, setToast] = useState<string | null>(null)
-  const [producer, setProducer] = useState(false)
   // The first-run tips: on the first trace opened, at its top level, in Made of.
   const [tipsOn, setTipsOn] = useState(() => !props.savedCopy && shouldShowTips(Boolean(props.hasSaves)))
   const endTips = () => {
@@ -269,9 +267,6 @@ export function TraceScreen(props: {
       <section className="info" aria-live="polite">
         {level.isEnd ? (
           <div className="end-actions">
-            <button type="button" className="btn-secondary" onClick={() => setProducer(true)}>
-              {t(locale, 'end.addRecord')}
-            </button>
             <button type="button" className="btn-primary" onClick={save}>
               {t(locale, saved ? 'trace.saved' : 'trace.save')}
             </button>
@@ -323,16 +318,6 @@ export function TraceScreen(props: {
       )}
 
       {toast && <Toast text={toast} />}
-      {producer && (
-        <Sheet
-          kicker={t(locale, 'producer.kicker')}
-          title={t(locale, 'producer.title')}
-          body={t(locale, 'producer.body')}
-          closeLabel={t(locale, 'sheet.close')}
-          onClose={() => setProducer(false)}
-          actions={[{ label: t(locale, 'producer.notNow'), primary: true, run: () => setProducer(false) }]}
-        />
-      )}
       {tipsOn && path.length === 1 && lens === 'made' && !sel && !level.isEnd && <Tips locale={locale} onDone={endTips} />}
     </div>
   )
