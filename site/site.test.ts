@@ -117,6 +117,13 @@ describe('site structure', () => {
     expect(foot).toContain('href="/privacy"')
   })
 
+  it('links the Android app from the hero and the footers', () => {
+    const apk = 'href="/downloads/sumaclara.apk"'
+    expect(pages.home.slice(pages.home.indexOf('class="hero-copy"'), pages.home.indexOf('class="demo"'))).toContain(apk)
+    expect(pages.home.slice(pages.home.indexOf('<footer'))).toContain(apk)
+    expect(pages.details.slice(pages.details.indexOf('<footer'))).toContain(apk)
+  })
+
   it('writes every figure that counts up into the page, so it reads without a script', () => {
     for (const m of pages.home.matchAll(/<[^>]*\sdata-count\b[^>]*>/g)) expect(m[0]).toMatch(/data-t="[^"]+"/)
   })

@@ -18,6 +18,10 @@ test('the home page reads in English, with the sample route drawn from its data'
   await expect(distance.locator('.tally-grade')).toHaveText('Estimate')
   await expect(page.locator('#tally-borders .tally-grade')).toHaveText('Company says')
   await expect(page.locator('#route .map-label').first()).toBeVisible()
+
+  // The signed Android app, from the site itself.
+  await expect(page.locator('.hero').getByRole('link', { name: 'Get the Android app' })).toHaveAttribute('href', '/downloads/sumaclara.apk')
+  await expect(page.locator('.foot').getByRole('link', { name: 'Android app' })).toHaveAttribute('href', '/downloads/sumaclara.apk')
 })
 
 test('the words and figures are in the page before its script runs', async ({ browser }) => {

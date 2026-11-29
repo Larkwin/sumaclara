@@ -5,7 +5,7 @@ The public website for Sumaclara, in two pages and a privacy policy:
 - **The home page** (`index.html`): short scenes, one idea each, with the drawing doing the talking. The coffee taken apart (tap a part's name to see what is known about it), following it down until the record stops, the battery's route across the Pacific drawn leg by leg from its data, how sure each fact is (three lines, five words), three sourced figures, SDG target 12.8, and Open. Its design reference is `docs/design/site-reimagined.html`.
 - **In detail** (`details.html`, at `/details`): everything the home page leaves out, in full. The idea, all seven outside figures with their sources, how it works, the battery's figures and stops, the five grades with what each means and a live count of the demo records' facts by grade, SDG target 12.8 with UNEP's five principles, the principles, the demo records, who it's for, how it stays free and the EU rules behind it, and the numbered list of every source. The nav's In detail menu and the footer link to it.
 
-Both open in English with Español one tap away, and carry the map credit.
+Both link the signed Android app (`/downloads/sumaclara.apk`, published from `infra/`; see "The Android APK" in `infra/README.md`): under the home page's buttons, in the footers, and beside Open at the end of the details page. Both open in English with Español one tap away, and carry the map credit.
 
 The site is served at `sumaclara.org` once the domain is attached, and at `/about` on every host; the details page at `/details` on every host. Its Open buttons point at `/app`, which goes to `app.sumaclara.org` from the site's host and to `/` everywhere else (`infra/lib/routing.ts`; the dev and preview servers do the same).
 

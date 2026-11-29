@@ -209,7 +209,6 @@ h2.narrow {
   font: 600 1rem/1.2 var(--font-text);
   text-align: center;
   text-decoration: none;
-  white-space: nowrap;
   cursor: pointer;
   transition: background-color 0.15s ease;
 }
@@ -440,6 +439,11 @@ main .sheet a:not(.btn):hover {
   border-color: var(--fg-3);
 }
 
+/* The nav's buttons stay on one line; the ones in the page may wrap. */
+.nav .btn {
+  white-space: nowrap;
+}
+
 .narrow-only {
   display: none;
 }
@@ -572,6 +576,10 @@ main .sheet a:not(.btn):hover {
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
+}
+
+.cta .ctas {
+  justify-content: center;
 }
 
 .demo {
@@ -1037,12 +1045,15 @@ main .sheet a:not(.btn):hover {
   transition: background-size 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) 0.4s;
 }
 
-/* A source link: short words, a full-height place to tap. */
-.bother a {
+/* Short links in small text get a full-height place to tap: the figures'
+   sources, and the Android download under the hero. */
+.bother a,
+.hit {
   position: relative;
 }
 
-.bother a::after {
+.bother a::after,
+.hit::after {
   content: '';
   position: absolute;
   inset: -12px -8px;
@@ -2308,6 +2319,7 @@ h3.sub {
 }
 
 .cta h2 {
+  margin-bottom: 0.45em;
   font-size: clamp(2.2rem, 5vw, 3.8rem);
   max-width: 16em;
 }
