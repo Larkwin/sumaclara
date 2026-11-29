@@ -4,7 +4,8 @@ The AWS set-up for Sumaclara (working title Trace), as code (AWS CDK, TypeScript
 
 | Address | What | AWS |
 | --- | --- | --- |
-| `sumaclara.org/` | The one-page site | Private S3 bucket behind CloudFront (origin access control, security headers) |
+| `sumaclara.org/` | The site's home page | Private S3 bucket behind CloudFront (origin access control, security headers) |
+| `…/details` | The site's long version, on every host | The CloudFront function |
 | `…/privacy` | The privacy policy, on every host | The CloudFront function |
 | `www.sumaclara.org/…` | Redirects to `sumaclara.org/…` | The CloudFront function |
 | `app.sumaclara.org/` | The web app | Same bucket and distribution |

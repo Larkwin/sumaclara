@@ -1,4 +1,4 @@
-// The one-page site (site/index.html) keeps its words in site/i18n, Spanish
+// The site's pages (site/*.html) keep their words in site/i18n, Spanish
 // first, like the app. Its HTML is written with empty elements carrying
 // data-t="key"; this fills them with English when Vite serves or builds the
 // page, so the page reads in full before any script runs. The site's script
@@ -8,8 +8,8 @@
 // data-t-content="key" writes content (for <meta>), data-t-href="key" writes a
 // link that differs by language (a source's Spanish edition).
 //
-// It also answers /about and /privacy in dev and preview, as CloudFront does in
-// production (infra/lib/routing.ts).
+// It also answers /about, /details and /privacy in dev and preview, as
+// CloudFront does in production (infra/lib/routing.ts).
 import { readFileSync } from 'node:fs'
 import type { Connect, Plugin } from 'vite'
 
@@ -46,17 +46,20 @@ export function keysIn(html: string): string[] {
   return [...keys]
 }
 
-const SITE_PAGE = /[\\/]site[\\/](index|privacy)\.html$/
+const SITE_PAGE = /[\\/]site[\\/](index|details|privacy)\.html$/
 const ABOUT = /^\/about\/?(\?.*)?$/
+const DETAILS = /^\/details\/?(\?.*)?$/
 const PRIVACY = /^\/privacy\/?(\?.*)?$/
 const APP = /^\/app\/?(\?.*)?$/
 
-// /about serves the site, /privacy its privacy page; /app, where the site's
-// buttons point, goes to the app.
+// /about serves the site, /details its long version, /privacy its privacy
+// page; /app, where the site's buttons point, goes to the app.
 // In production the app has its own host (app.<domain>); locally it is /.
 const rewriteAbout: Connect.NextHandleFunction = (req, res, next) => {
   const about = req.url?.match(ABOUT)
   if (about) req.url = `/site/index.html${about[1] ?? ''}`
+  const details = req.url?.match(DETAILS)
+  if (details) req.url = `/site/details.html${details[1] ?? ''}`
   const privacy = req.url?.match(PRIVACY)
   if (privacy) req.url = `/site/privacy.html${privacy[1] ?? ''}`
   if (APP.test(req.url ?? '')) {

@@ -46,7 +46,7 @@ test('the policy reads before its script runs, and fits a small phone', async ({
 
 test('the site links to the policy and sets no cookies', async ({ page, context }) => {
   await page.goto('/about')
-  await expect(page.locator('#route-figures')).toContainText('Distance travelled')
+  await expect(page.locator('#tally-distance')).toContainText('km, at least')
   await page.getByRole('button', { name: 'Español' }).click()
   expect(await context.cookies()).toEqual([])
   await page.locator('.foot').getByRole('link', { name: 'Privacidad' }).click()
