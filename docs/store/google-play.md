@@ -20,7 +20,7 @@ The screenshots are the real app at phone size, in order: Ask, Confirm, Made of,
 
 - **App name:** Sumaclara. **Default language:** English (United States). **App or game:** App. **Free.**
 - **Play App Signing: Google's key** (decided 29 November). Play Console generated the app signing key when the app was made (certificate SHA-256 `70:1C:55:96:00:06:0C:42:E1:3A:00:F6:5F:A0:CB:84:E4:63:E2:DB:E0:48:F9:4B:73:A4:2E:83:3D:D0:A8:66`). Our release key (`~/.config/sumaclara/`) is the **upload key**: every bundle we upload is signed with it, and Google re-signs for phones. A lost upload key can be reset by Google; the signing key is safe with Google.
-- **The APK on the site** should come from Google from now on, so every copy carries the same key and updates line up: in Play Console, App bundle explorer → the version → Downloads → *Signed, universal APK*. Rename it `sumaclara-<version>-<code>.apk` and publish it with `npm run apk:publish` in `infra/`. The 1.0 (1) APK there now is signed with our key, so a phone that has it must uninstall it before installing from Play.
+- **The APK on the site** comes from Google too, so every copy carries the same key and updates line up: `docs/releasing.md`, Android.
 - **First track:** Internal testing, with the team's Google accounts.
 
 ## Main store listing

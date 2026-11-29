@@ -75,10 +75,10 @@ Builds made earlier against the CloudFront address (`https://<distribution>.clou
 
 ### The Android APK
 
-Android ships as a signed APK from the site, not through Google Play. In the root, `npm run apk` builds the web app against `app.sumaclara.org`, builds the release APK, checks its signature and leaves it in `dist-android/`. Then, from `infra/`, `npm run apk:publish -- ../dist-android/<file>.apk` puts it at `https://sumaclara.org/downloads/sumaclara.apk` (always the newest, `no-cache`) and at its own versioned address. The site links that newest address (under the home page's buttons, and in its footers), so a new APK needs no change to the site.
+Android ships through Google Play and as an APK on the site; the steps for a new version are in `docs/releasing.md`. From `infra/`, `npm run apk:publish -- <apk>` puts the APK Google Play signed at `https://sumaclara.org/downloads/sumaclara.apk` (always the newest, `no-cache`) and at its own versioned address. It refuses an APK signed by another key, for another app, or no newer than the one there. The site links that newest address (under the home page's buttons, and in its footers), so a new APK needs no change to the site.
 
-- **The release key** is `~/.config/sumaclara/android-release.jks`, with its passwords in `android-release.properties` beside it (or the file `SUMACLARA_SIGNING` names), never in the repository. Keep a copy somewhere safe: every APK must be signed with this key, or phones that have the app refuse the update. Certificate SHA-256: `03:66:E6:4D:F1:A7:3D:F4:0B:62:52:EF:E8:DE:92:F5:E2:25:B6:4A:E6:31:31:5E:54:AA:D5:CE:2F:E9:B6:F3`.
-- **Google Play** takes an app bundle instead: `npm run aab` builds `dist-android/sumaclara-<version>-<code>.aab`, signed with the same key, for upload in Play Console. There our key is the upload key; Google holds the key phones see (`docs/store/google-play.md`). So from 1.0.1 on, the APK for the site is the one Play Console makes (App bundle explorer → *Signed, universal APK*), renamed and published with `npm run apk:publish`, and every copy updates every other. `npm run apk` stays for a quick build to test.
+- **The upload key** is `~/.config/sumaclara/android-release.jks`, with its passwords in `android-release.properties` beside it (or the file `SUMACLARA_SIGNING` names), never in the repository. Google Play holds the key phones see; if ours is lost, Play Console can reset the upload key. Certificate SHA-256: `03:66:E6:4D:F1:A7:3D:F4:0B:62:52:EF:E8:DE:92:F5:E2:25:B6:4A:E6:31:31:5E:54:AA:D5:CE:2F:E9:B6:F3`.
+- **Google Play** takes an app bundle: `npm run aab` builds `dist-android/sumaclara-<version>-<code>.aab`, signed with the upload key. `npm run apk` builds an APK with the same key, for a quick test only.
 - **Bump `versionCode`** in `android/app/build.gradle` for each APK or bundle handed out.
 - **Needs** JDK 21 (Homebrew's `openjdk@21` is found by itself) and the Android SDK (`ANDROID_HOME`, or `~/Library/Android/sdk`).
 
@@ -89,7 +89,7 @@ Android ships as a signed APK from the site, not through Google Play. In the roo
 | `npm test` | The Lambda's tests and the stacks' assertions |
 | `npm run synth` | Synthesises the templates (needs `npm run build` in the root first for the site upload) |
 | `npx cdk diff TraceStack` | What a deploy would change (needs credentials) |
-| `npm run apk:publish -- <apk>` | Puts a signed APK on the site (see The Android APK) |
+| `npm run apk:publish -- <apk>` | Puts the APK Google Play signed on the site (`docs/releasing.md`) |
 | `npm run requests` | What people have asked us to trace, most asked first (`-- --csv` for a spreadsheet; needs credentials) |
 | `npx cdk destroy TraceStack` | Removes the stack; the saves and requests tables are kept on purpose |
 

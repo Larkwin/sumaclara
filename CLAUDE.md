@@ -32,6 +32,8 @@ What is left to do is tracked in the [Sumaclara Tracker](https://claude.ai/artif
 - `npm run e2e`: the judge's path in a browser (builds with the stand-in sync server)
 - `npm run sync:dev`: the stand-in sync server on port 4175
 - `npm run sync`: build and copy into the native projects
+- `npm run aab`: the signed Android bundle for Google Play; releasing either phone app, and the APK on the site: `docs/releasing.md`
+- `npm run store:assets`: store screenshots and the Play feature graphic, from the real app
 
 ## Stack
 
