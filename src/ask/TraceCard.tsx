@@ -16,7 +16,6 @@ export function TraceCard(props: { entry: CatalogueEntry; locale: Locale; onOpen
         {category && <span className="trace-card-variant">{t(locale, 'confirm.category')}</span>}
         {entry.sample && <span className="stamp-sm">{t(locale, 'sample.stamp')}</span>}
         {category && <span className="tag">{t(locale, 'confirm.categoryTag')}</span>}
-        {entry.status === 'draft' && <span className="tag">{t(locale, 'home.draft')}</span>}
       </span>
       <span className="chev" aria-hidden="true">
         ›

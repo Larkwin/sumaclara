@@ -16,10 +16,28 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    // The release key lives outside the repository: ~/.config/sumaclara/android-release.properties
+    // (storeFile, storePassword, keyAlias, keyPassword), or the file SUMACLARA_SIGNING names.
+    // Without it, a release build is left unsigned. Every APK we hand out must be signed with
+    // this same key, or phones that have the app refuse the update.
+    def signingFile = file(System.getenv('SUMACLARA_SIGNING') ?: "${System.getProperty('user.home')}/.config/sumaclara/android-release.properties")
+    signingConfigs {
+        if (signingFile.exists()) {
+            release {
+                def p = new Properties()
+                signingFile.withInputStream { p.load(it) }
+                storeFile file(p.storeFile)
+                storePassword p.storePassword
+                keyAlias p.keyAlias
+                keyPassword p.keyPassword
+            }
+        }
+    }
     buildTypes {
         release {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+            if (signingFile.exists()) signingConfig signingConfigs.release
         }
     }
 }

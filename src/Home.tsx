@@ -17,7 +17,7 @@ function privacyUrl(locale: Locale): string {
 
 /** One trace in the list: its title, what tells it apart, a word for what kind it is. */
 function TraceRow({ entry, locale, onOpen }: { entry: CatalogueEntry; locale: Locale; onOpen: (e: CatalogueEntry) => void }) {
-  const kind = entry.sample ? null : entry.kind === 'category' ? 'home.category' : entry.status === 'draft' ? 'home.draft' : 'home.sourced'
+  const kind = entry.sample ? null : entry.kind === 'category' ? 'home.category' : 'home.sourced'
   return (
     <button type="button" className="trace-row" onClick={() => onOpen(entry)}>
       <span className="trace-row-text">

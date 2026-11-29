@@ -1,6 +1,6 @@
 // The prototype's UX, kept: Ask's hero and switch, the suggested match, the
 // cue on deeper parts, Journey's All parts and named stop actions, the
-// producer sheet, and the Saved card with Earlier below it.
+// end of the record, and the Saved card with Earlier below it.
 import { expect, test } from './fixtures.ts'
 
 test('Ask: the hero, the Photo / Type switch, and a suggested match as you type', async ({ page }) => {
@@ -34,18 +34,16 @@ test('Trace: deeper parts show ›; All parts adds up the journey; a stop names 
   await expect(page.getByRole('tab', { name: 'Made of' })).toHaveAttribute('aria-selected', 'true')
 })
 
-test('Where the record stops: Add your record opens the producer sheet', async ({ page }) => {
+test('Where the record stops: the trace ends with Save, and no Add your record', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('button', { name: /BRAND1/ }).click()
   for (const part of ['Cathode metals', 'Nickel and cobalt', 'Black mass', 'Mined and recycled material']) {
     await page.locator('.part-label', { hasText: part }).click()
     await page.getByRole('button', { name: 'Look inside', exact: true }).click()
   }
-  await page.getByRole('button', { name: 'Add your record' }).click()
-  const sheet = page.getByRole('dialog', { name: 'Add your record' })
-  await expect(sheet).toContainText('Free, always.')
-  await sheet.getByRole('button', { name: 'Not now' }).click()
-  await expect(sheet).toHaveCount(0)
+  await expect(page.getByText('The record stops here.')).toBeVisible()
+  await expect(page.locator('.end-actions').getByRole('button')).toHaveCount(1)
+  await expect(page.getByRole('button', { name: 'Add your record' })).toHaveCount(0)
 })
 
 test('Saved: the latest as a card with its drawing, depth and where it stops; earlier ones as rows', async ({ page }) => {

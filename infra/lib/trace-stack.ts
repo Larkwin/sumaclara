@@ -5,8 +5,9 @@
 //   https://<site>/about       the site's home page (site/index.html in the build)
 //   https://<site>/details     its long version (site/details.html)
 //   https://<site>/privacy     its privacy policy (site/privacy.html)
-//   https://<site>/api/*       the API: saves (API Gateway → Lambda → DynamoDB), and
-//                              photo matching (API Gateway → Lambda → Claude)
+//   https://<site>/api/*       the API: saves (API Gateway → Lambda → DynamoDB),
+//                              photo matching (API Gateway → Lambda → Claude), and
+//                              requests for traces we don't have (→ Lambda → DynamoDB)
 //
 // With a domain (sumaclara.org), the same distribution also answers the domain:
 // the site at its root, the app at app.<domain>, www redirected to the root.
@@ -198,6 +199,43 @@ export class TraceStack extends Stack {
     cfnStage.routeSettings = { 'POST /api/match': { ThrottlingRateLimit: 2, ThrottlingBurstLimit: 5 } }
     for (const route of matchRoutes) cfnStage.node.addDependency(route)
 
+    // Requests for traces we don't have: one row per product name, with a count.
+    // Nothing about who asked (lambda/requests.ts). A row goes two years after
+    // the name was last asked for, as the privacy policy says.
+    const requestsTable = new TableV2(this, 'Requests', {
+      partitionKey: { name: 'name', type: AttributeType.STRING },
+      billing: Billing.onDemand(),
+      timeToLiveAttribute: 'expires',
+      removalPolicy: RemovalPolicy.RETAIN,
+    })
+    const requestsFn = new NodejsFunction(this, 'TraceRequests', {
+      entry: fileURLToPath(new URL('../lambda/requests.ts', import.meta.url)),
+      handler: 'handler',
+      runtime: Runtime.NODEJS_22_X,
+      architecture: Architecture.ARM_64,
+      memorySize: 256,
+      timeout: Duration.seconds(5),
+      environment: {
+        TABLE_NAME: requestsTable.tableName,
+        ALLOWED_ORIGINS: [...NATIVE_ORIGINS, ...(props.extraOrigins ?? [])].join(','),
+      },
+      logGroup: new LogGroup(this, 'RequestsLogs', {
+        retention: RetentionDays.ONE_MONTH,
+        removalPolicy: RemovalPolicy.DESTROY,
+      }),
+      bundling: { format: OutputFormat.ESM, minify: true, sourceMap: true, target: 'node22', externalModules: ['@aws-sdk/*'] },
+    })
+    // Add one to a count, and nothing else: it can't read or list what others asked.
+    requestsTable.grant(requestsFn, 'dynamodb:UpdateItem')
+    const requestRoutes = api.addRoutes({
+      path: '/api/requests',
+      methods: [HttpMethod.POST, HttpMethod.OPTIONS],
+      integration: new HttpLambdaIntegration('RequestsIntegration', requestsFn),
+    })
+    // A person asks now and then; anything faster is scripted.
+    cfnStage.routeSettings = { ...cfnStage.routeSettings, 'POST /api/requests': { ThrottlingRateLimit: 1, ThrottlingBurstLimit: 3 } }
+    for (const route of requestRoutes) cfnStage.node.addDependency(route)
+
     // Which page each address serves, by host and path: lib/routing.ts.
     const spaRoutes = new cloudfront.Function(this, 'SpaRoutes', {
       runtime: cloudfront.FunctionRuntime.JS_2_0,
@@ -298,5 +336,6 @@ export class TraceStack extends Stack {
     })
     new CfnOutput(this, 'DistributionId', { value: distribution.distributionId })
     new CfnOutput(this, 'TableName', { value: table.tableName })
+    new CfnOutput(this, 'RequestsTableName', { value: requestsTable.tableName, description: 'Counts of traces people asked for: npm run requests' })
   }
 }
