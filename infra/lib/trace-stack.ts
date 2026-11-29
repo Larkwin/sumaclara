@@ -275,10 +275,11 @@ export class TraceStack extends Stack {
       integration: new HttpLambdaIntegration('PitchIntegration', pitchFn),
     })
     // The big screen polls about three times a second; the phone posts on each tap.
+    // Limits are shared by every caller, so there is room for a few stray pollers.
     cfnStage.routeSettings = {
       ...cfnStage.routeSettings,
-      'GET /api/pitch': { ThrottlingRateLimit: 10, ThrottlingBurstLimit: 20 },
-      'POST /api/pitch': { ThrottlingRateLimit: 5, ThrottlingBurstLimit: 10 },
+      'GET /api/pitch': { ThrottlingRateLimit: 50, ThrottlingBurstLimit: 100 },
+      'POST /api/pitch': { ThrottlingRateLimit: 10, ThrottlingBurstLimit: 20 },
     }
     for (const route of pitchRoutes) cfnStage.node.addDependency(route)
 

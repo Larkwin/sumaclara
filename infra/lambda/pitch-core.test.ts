@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { checkSlide, deckTitles, decodeNotes, encodeNotes, linkNotes, MAX_SLIDES } from './pitch-core.ts'
+import { checkSlide, deckTitles, decodeNotes, encodeNotes, linkNotes, MAX_SLIDES, presenterLink, screenLink } from './pitch-core.ts'
 
 describe('pitch remote core', () => {
   it('accepts a slide number from 0 to the last slide, and nothing else', () => {
@@ -35,5 +35,10 @@ describe('pitch remote core', () => {
   it('refuses notes written for another version of the deck', () => {
     expect(() => linkNotes([{ t: 'A', notes: [] }], ['A', 'B'])).toThrow(/1 slides of notes, but the deck has 2/)
     expect(() => linkNotes([{ t: 'A', notes: [] }, { t: 'C', notes: [] }], ['A', 'B'])).toThrow(/slide 2.*"C".*"B"/)
+  })
+
+  it('makes links with a query, so a browser’s old copy of /pitch is never reused', () => {
+    expect(presenterLink('https://sumaclara.org', 'K3y', 'abc')).toBe('https://sumaclara.org/pitch?remote#remote=K3y&n=abc')
+    expect(screenLink('https://sumaclara.org')).toBe('https://sumaclara.org/pitch?screen#present')
   })
 })

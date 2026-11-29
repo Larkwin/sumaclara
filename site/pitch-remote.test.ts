@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest'
-import { follow, latestSender, notesHtml, parseRemote, Refused, type SendStatus } from './pitch-remote.ts'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { follow, getState, joinTalk, latestSender, notesHtml, parseRemote, postSlide, Refused, type PitchState, type SendStatus } from './pitch-remote.ts'
 
 describe('the presenter link', () => {
   it('carries the key and the notes after the #', () => {
@@ -80,5 +80,71 @@ describe('sending from the phone', () => {
     tap(2)
     await expect.poll(() => sent.length).toBe(2)
     expect(sent).toEqual([1, 2])
+  })
+})
+
+describe('a stalled connection (venue Wi-Fi)', () => {
+  afterEach(() => vi.unstubAllGlobals())
+  // A fetch that never answers, until its signal gives up.
+  const hang = () =>
+    vi.stubGlobal('fetch', (_url: string, init?: RequestInit) => new Promise((_, reject) => init?.signal?.addEventListener('abort', () => reject(new Error('timed out')))))
+
+  it('gives up reading the slide instead of waiting on it', async () => {
+    hang()
+    await expect(getState('/api', 20)).rejects.toThrow()
+  })
+
+  it('gives up sending, so the phone can say Retrying', async () => {
+    hang()
+    const sent = postSlide('/api', 'k', 3, 20)
+    await expect(sent).rejects.toThrow()
+    await expect(sent).rejects.not.toBeInstanceOf(Refused)
+  })
+})
+
+describe('the phone joining the talk', () => {
+  const noWait = () => Promise.resolve()
+  const recent = (slide: number): PitchState => ({ slide, at: 1000, age: 60_000 })
+
+  it('keeps asking until the server answers, then picks up the slide in progress', async () => {
+    const adopt = vi.fn()
+    const start = vi.fn()
+    const offline = vi.fn()
+    let calls = 0
+    const get = async () => {
+      if (++calls < 3) throw new Error('offline')
+      return recent(7)
+    }
+    await joinTalk(get, { moved: () => false, adopt, start, offline, stopped: () => false }, noWait)
+    expect(calls).toBe(3)
+    expect(offline).toHaveBeenCalledTimes(2)
+    expect(adopt).toHaveBeenCalledWith(7)
+    expect(start).not.toHaveBeenCalled()
+  })
+
+  it('leaves the phone where the presenter moved it while it waited', async () => {
+    const adopt = vi.fn()
+    const start = vi.fn()
+    await joinTalk(async () => recent(7), { moved: () => true, adopt, start, offline: () => {}, stopped: () => false }, noWait)
+    expect(adopt).not.toHaveBeenCalled()
+    expect(start).not.toHaveBeenCalled()
+  })
+
+  it('starts at the first slide when no talk is in progress', async () => {
+    const start = vi.fn()
+    await joinTalk(async () => ({ slide: 9, at: 1000, age: 60 * 60_000 }), { moved: () => false, adopt: vi.fn(), start, offline: () => {}, stopped: () => false }, noWait)
+    expect(start).toHaveBeenCalledOnce()
+  })
+
+  it('stops asking once the view has gone', async () => {
+    let calls = 0
+    let gone = false
+    const get = async (): Promise<PitchState> => {
+      calls++
+      gone = true
+      throw new Error('offline')
+    }
+    await joinTalk(get, { moved: () => false, adopt: vi.fn(), start: vi.fn(), offline: () => {}, stopped: () => gone }, noWait)
+    expect(calls).toBe(1)
   })
 })

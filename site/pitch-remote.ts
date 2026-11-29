@@ -43,6 +43,9 @@ export class Refused extends Error {}
 const RECENT_MS = 15 * 60_000
 const POLL_MS = 350
 const RETRY_MS = 1000
+/** A request that hasn't answered by then has stalled (venue Wi-Fi): give up and retry. */
+const TIMEOUT_MS = 2500
+const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms))
 
 /** The key and the packed notes from the presenter's link, or null. */
 export function parseRemote(hash: string): { key: string; notes: string } | null {
@@ -75,7 +78,7 @@ export function follow(lastAt: number | null, res: PitchState): { show: number |
 export function latestSender(
   send: (i: number) => Promise<void>,
   onStatus: (s: SendStatus) => void,
-  wait: (ms: number) => Promise<void> = (ms) => new Promise((r) => setTimeout(r, ms)),
+  wait: (ms: number) => Promise<void> = sleep,
 ): (i: number) => void {
   let want: number | null = null
   let busy = false
@@ -114,11 +117,52 @@ function asState(v: unknown): PitchState | null {
   return { slide, at: r.at, age: r.age }
 }
 
-async function getState(api: string): Promise<PitchState> {
-  const res = await fetch(`${api}/pitch`, { cache: 'no-store' })
+/** The slide in progress, giving up after `ms`. */
+export async function getState(api: string, ms = TIMEOUT_MS): Promise<PitchState> {
+  const res = await fetch(`${api}/pitch`, { cache: 'no-store', signal: AbortSignal.timeout(ms) })
   const state = res.ok ? asState(await res.json()) : null
   if (!state) throw new Error(`pitch state: ${res.status}`)
   return state
+}
+
+/** Sends the phone's slide, giving up after `ms`; throws Refused on a wrong key or slide. */
+export async function postSlide(api: string, key: string, i: number, ms = TIMEOUT_MS): Promise<void> {
+  const res = await fetch(`${api}/pitch`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ slide: i, key }),
+    signal: AbortSignal.timeout(ms),
+  })
+  if (res.status === 400 || res.status === 401) throw new Refused()
+  if (!res.ok) throw new Error(`pitch: ${res.status}`)
+}
+
+/**
+ * The phone's first contact: keeps asking until the server answers, then picks
+ * up the slide in progress, or starts at the first slide if there is none. If
+ * the presenter has moved meanwhile, their move stands.
+ */
+export async function joinTalk(
+  get: () => Promise<PitchState>,
+  on: { moved(): boolean; adopt(slide: number): void; start(): void; offline(): void; stopped(): boolean },
+  wait: (ms: number) => Promise<void> = sleep,
+): Promise<void> {
+  let delay = RETRY_MS
+  while (!on.stopped()) {
+    try {
+      const state = await get()
+      if (on.stopped() || on.moved()) return
+      const f = follow(null, state)
+      if (f.show !== null) on.adopt(f.show)
+      else on.start()
+      return
+    } catch {
+      if (on.stopped()) return
+      on.offline()
+      await wait(delay)
+      delay = Math.min(delay * 2, 5000)
+    }
+  }
 }
 
 /** The big screen: polls while visible, backing off while the API fails. */
@@ -136,7 +180,7 @@ export function startFollowing(deck: Deck, api: string): () => void {
         if (f.show !== null && f.show !== deck.current()) deck.show(f.show, 'server')
         delay = POLL_MS
       } catch {
-        delay = Math.min(delay * 2, 5000)
+        delay = Math.min(delay * 2, 2000)
       }
     }
     if (!stopped) timer = setTimeout(tick, delay)
@@ -167,6 +211,11 @@ export function startRemote(deck: Deck, api: string, remote: { key: string; note
   }
   let notes: string[][] | null = null
   let notesFailed = false
+  let stopped = false
+  // moved: the presenter has moved since the page opened. quiet: a move made
+  // for them (the first slide, Start over), which is sent but starts no clock.
+  let moved = false
+  let quiet = false
 
   // The clock starts at the first move, against each slide's target time.
   const total = deck.slides.reduce((a, s) => a + s.sec, 0)
@@ -208,31 +257,47 @@ export function startRemote(deck: Deck, api: string, remote: { key: string; note
     preview('rnext', i + 1)
   }
 
-  const sendSlide = latestSender(async (i) => {
-    const res = await fetch(`${api}/pitch`, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ slide: i, key: remote.key }),
-    })
-    if (res.status === 400 || res.status === 401) throw new Refused()
-    if (!res.ok) throw new Error(`pitch: ${res.status}`)
-  }, setStatus)
+  const sendSlide = latestSender((i) => postSlide(api, remote.key, i), setStatus)
 
   const onShow = (e: Event) => {
     const { i, from } = (e as CustomEvent<DeckShow>).detail
     render()
     if (from === 'server') return
+    sendSlide(i)
+    if (quiet) return
+    moved = true
     t0 ??= Date.now()
     navigator.vibrate?.(10)
-    sendSlide(i)
+  }
+  const toFirst = () => {
+    quiet = true
+    deck.show(0)
+    quiet = false
+    t0 = null
+    $('clock').textContent = '0:00'
   }
   document.addEventListener('deck:show', onShow)
   const back = () => deck.show(deck.current() - 1)
   const next = () => deck.show(deck.current() + 1)
-  const reset = () => (t0 = null)
+  // Start over (after a rehearsal): two taps, so one stray tap mid-talk can't rewind it.
+  let armed: ReturnType<typeof setTimeout> | undefined
+  const disarm = () => {
+    clearTimeout(armed)
+    armed = undefined
+    $('restart').textContent = 'Start over'
+  }
+  const restart = () => {
+    if (!armed) {
+      $('restart').textContent = 'Tap again'
+      armed = setTimeout(disarm, 3000)
+      return
+    }
+    disarm()
+    toFirst()
+  }
   $('nprev').addEventListener('click', back)
   $('nnext').addEventListener('click', next)
-  $('reset').addEventListener('click', reset)
+  $('restart').addEventListener('click', restart)
   const resize = new ResizeObserver(() => {
     preview('rcur', deck.current())
     preview('rnext', deck.current() + 1)
@@ -254,22 +319,23 @@ export function startRemote(deck: Deck, api: string, remote: { key: string; note
     () => (notesFailed = true),
   ).finally(render)
   // Pick up the talk where it is (a reload mid-talk), or start it at the first slide.
-  getState(api).then(
-    (state) => {
-      const f = follow(null, state)
-      if (f.show !== null) deck.show(f.show, 'server')
-      else deck.show(0)
-    },
-    () => setStatus('offline'),
-  )
+  void joinTalk(() => getState(api), {
+    moved: () => moved,
+    adopt: (slide) => deck.show(slide, 'server'),
+    start: toFirst,
+    offline: () => setStatus('offline'),
+    stopped: () => stopped,
+  })
 
   return () => {
+    stopped = true
+    disarm()
     clearInterval(clock)
     document.removeEventListener('deck:show', onShow)
     document.removeEventListener('visibilitychange', wake)
     $('nprev').removeEventListener('click', back)
     $('nnext').removeEventListener('click', next)
-    $('reset').removeEventListener('click', reset)
+    $('restart').removeEventListener('click', restart)
     resize.disconnect()
     void lock?.release()
   }

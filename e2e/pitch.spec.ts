@@ -39,6 +39,28 @@ test('the presenter’s phone moves the big screen and shows its notes', async (
   await expect(phone.locator('#nbody li')).toHaveText('Say slide 2, with feeling')
 })
 
+test('after a rehearsal, two taps on Start over bring both back to the first slide', async ({ context }) => {
+  const screen = await context.newPage()
+  await screen.goto('/pitch?screen#present')
+  const phone = await context.newPage()
+  await phone.goto(`/pitch?remote#remote=dev&n=${await encodeNotes(notes)}`)
+  await expect(phone.locator('#clock')).toHaveText('0:00')
+  await phone.waitForTimeout(1200)
+  await expect(phone.locator('#clock')).toHaveText('0:00')
+  for (let i = 0; i < 3; i++) await phone.getByRole('button', { name: 'Next' }).click()
+  await onSlide(screen, 3)
+
+  const over = phone.getByRole('button', { name: 'Start over' })
+  await over.click()
+  await expect(phone.getByRole('button', { name: 'Tap again' })).toBeVisible()
+  await onSlide(screen, 3)
+  await phone.getByRole('button', { name: 'Tap again' }).click()
+  await onSlide(screen, 0)
+  await expect(phone.locator('#nbody li')).toHaveText('Say slide 1, with feeling')
+  await expect(phone.locator('#clock')).toHaveText('0:00')
+  await expect(over).toBeVisible()
+})
+
 test('a wrong key moves nothing, and says so', async ({ context }) => {
   const screen = await context.newPage()
   await screen.goto('/pitch#present')

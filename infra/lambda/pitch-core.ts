@@ -46,6 +46,14 @@ export function linkNotes(entries: { t: string; notes: string[] }[], titles: str
   return entries.map((e) => e.notes.map((n) => n.replace(/<b>(.*?)<\/b>/g, '**$1**').replace(/<[^>]*>/g, '')))
 }
 
+/**
+ * The presenter's phone link, and the big screen's. The query makes each a
+ * different address from /pitch, so a browser never reuses an old copy of the
+ * page (it was once cached for a year); CloudFront ignores it.
+ */
+export const presenterLink = (site: string, key: string, notes: string) => `${site}/pitch?remote#remote=${encodeURIComponent(key)}&n=${notes}`
+export const screenLink = (site: string) => `${site}/pitch?screen#present`
+
 async function pipe(bytes: Uint8Array<ArrayBuffer>, through: CompressionStream | DecompressionStream): Promise<Uint8Array> {
   return new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(through)).arrayBuffer())
 }

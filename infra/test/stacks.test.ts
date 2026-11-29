@@ -188,11 +188,12 @@ describe('pitch remote', () => {
     expect(dynamoActions('PitchRemote')).toEqual(['dynamodb:GetItem', 'dynamodb:PutItem'])
   })
 
+  // Shared by every caller: room for a few stray pollers without stalling the presenter's screen.
   it('throttles both routes', () => {
     template.hasResourceProperties('AWS::ApiGatewayV2::Stage', {
       RouteSettings: Match.objectLike({
-        'GET /api/pitch': { ThrottlingRateLimit: 10, ThrottlingBurstLimit: 20 },
-        'POST /api/pitch': { ThrottlingRateLimit: 5, ThrottlingBurstLimit: 10 },
+        'GET /api/pitch': { ThrottlingRateLimit: 50, ThrottlingBurstLimit: 100 },
+        'POST /api/pitch': { ThrottlingRateLimit: 10, ThrottlingBurstLimit: 20 },
       }),
     })
   })
