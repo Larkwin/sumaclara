@@ -1,0 +1,4 @@
+/* Spanish permission text. The English is in Info.plist. */
+"NSCameraUsageDescription" = "Sumaclara usa la cámara para reconocer el producto que usted fotografía.";
+"NSPhotoLibraryUsageDescription" = "Sumaclara abre sus fotos para reconocer un producto a partir de una imagen.";
+"NSPhotoLibraryAddUsageDescription" = "Sumaclara puede guardar la tarjeta de un rastreo en sus fotos.";
