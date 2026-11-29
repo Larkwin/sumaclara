@@ -8,7 +8,7 @@ Drafted 28 November 2026. Tracker row 30.
 
 | What | Where | Make it with |
 | --- | --- | --- |
-| App bundle | `dist-android/sumaclara-<version>-<code>.aab` | `npm run aab` (signed with the release key; see `infra/README.md`, "The Android APK") |
+| App bundle | `dist-android/sumaclara-<version>-<code>.aab` | `npm run aab` (signed with our upload key; see `infra/README.md`, "The Android APK"). Raise `versionCode` in `android/app/build.gradle` first: Play takes each code once. |
 | App icon, 512 × 512 | `brand/store/play-store-icon-512.png` | already made |
 | Feature graphic, 1024 × 500 | `brand/store/play-feature-graphic-en.png`, `-es.png` | `npm run store:assets` |
 | Phone screenshots, 1080 × 1920, seven per language | `dist-store/google-play/en/`, `es/` | `npm run store:assets` |
@@ -19,7 +19,8 @@ The screenshots are the real app at phone size, in order: Ask, Confirm, Made of,
 ## Creating the app
 
 - **App name:** Sumaclara. **Default language:** English (United States). **App or game:** App. **Free.**
-- **Play App Signing: use our own key**, so the APK on the site and the Play app are signed alike and can update each other. On the first upload choose *Use a different app signing key* → *Export and upload a key from Java keystore*. Play shows an encryption public key; with it, run Google's PEPK tool on `~/.config/sumaclara/android-release.jks` (alias `sumaclara`) and upload the zip it makes. Our key then also serves as the upload key.
+- **Play App Signing: Google's key** (decided 29 November). Play Console generated the app signing key when the app was made (certificate SHA-256 `70:1C:55:96:00:06:0C:42:E1:3A:00:F6:5F:A0:CB:84:E4:63:E2:DB:E0:48:F9:4B:73:A4:2E:83:3D:D0:A8:66`). Our release key (`~/.config/sumaclara/`) is the **upload key**: every bundle we upload is signed with it, and Google re-signs for phones. A lost upload key can be reset by Google; the signing key is safe with Google.
+- **The APK on the site** should come from Google from now on, so every copy carries the same key and updates line up: in Play Console, App bundle explorer → the version → Downloads → *Signed, universal APK*. Rename it `sumaclara-<version>-<code>.apk` and publish it with `npm run apk:publish` in `infra/`. The 1.0 (1) APK there now is signed with our key, so a phone that has it must uninstall it before installing from Play.
 - **First track:** Internal testing, with the team's Google accounts.
 
 ## Main store listing
@@ -107,6 +108,9 @@ The screenshots are the real app at phone size, in order: Ask, Confirm, Made of,
 | --- | --- |
 | Privacy policy | https://sumaclara.org/privacy |
 | Ads | No, the app has no ads. |
+| Advertising ID | No. The release build asks only for internet, camera and network state; no ads or analytics library is in it. |
+| Trader status | Yes, it applies: Larkwin Group Limited publishes it as part of its business, free or not. Google shows the account's trader contact details to people in the EU and UK. |
+| Terms of Service | Left blank (optional); there is no terms page. |
 | App access | All functionality is available without special access (no login). |
 | Target audience | 13 and over; not designed for children. (Choosing under 13 brings the Families policy; the beer sample is another reason not to.) |
 | Content rating | See below. |
