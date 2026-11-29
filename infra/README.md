@@ -20,7 +20,7 @@ The CloudFront address (`*.cloudfront.net`) keeps serving the app at `/` and the
 - **Sync function.** It can read and write single saves and nothing else. It validates every field, refuses to overwrite another device's save, and never returns device IDs.
 - **Requests table and function.** One row per product name asked for: a count, search or photo, the first and last day, and nothing about who asked; a row goes two years after the last ask (time to live on `expires`). The function checks the name with `lambda/request-core.ts` (refused, never cleaned), may only `UpdateItem`, and never logs the text. The table is kept if the stack is deleted.
 - **Uploads.** Hashed files are cached for a year; `index.html` and `bundles/index.json` are never cached. Old files are kept, so a share link to an earlier version of a trace still loads that version.
-- **Deploys.** GitHub Actions deploys through OpenID Connect, so no AWS keys are stored in GitHub. Only workflows on `main` of `Larkwin/sdg-trace` can assume the role, and the role can only hand off to the CDK bootstrap roles. The repository uses GitHub's immutable OIDC subjects, so tokens name it by IDs (`repo:Larkwin@263109032/sdg-trace@1475136838`); that prefix is `subjectPrefix` in `bin/app.ts`. If the role can't be assumed ("Not authorized to perform sts:AssumeRoleWithWebIdentity"), compare it with `gh api repos/Larkwin/sdg-trace/actions/oidc/customization/sub`.
+- **Deploys.** GitHub Actions deploys through OpenID Connect, so no AWS keys are stored in GitHub. Only workflows on `main` of `Larkwin/sumaclara` (renamed from `sdg-trace` on 29 November; the role's trust names the new name, since GitHub's subject carries it) can assume the role, and the role can only hand off to the CDK bootstrap roles. The repository uses GitHub's immutable OIDC subjects, so tokens name it by IDs (`repo:Larkwin@263109032/sumaclara@1475136838`); that prefix is `subjectPrefix` in `bin/app.ts`. If the role can't be assumed ("Not authorized to perform sts:AssumeRoleWithWebIdentity"), compare it with `gh api repos/Larkwin/sumaclara/actions/oidc/customization/sub`.
 
 ## One-time set-up
 
@@ -43,6 +43,8 @@ If the account already has a GitHub OIDC provider (another project made one), pa
 ```bash
 npx cdk deploy GithubDeployStack -c githubOidcProviderArn=arn:aws:iam::<ACCOUNT_ID>:oidc-provider/token.actions.githubusercontent.com
 ```
+
+The stacks live in `us-east-1`. If your AWS profile defaults to another region, prefix the command with `AWS_REGION=us-east-1`, or CDK looks for the stack in the wrong region and tries to create the role again. Renaming the repository changes the subject GitHub signs its tokens with, so the role must be redeployed before the next deploy from `main` (done on 29 November, `sdg-trace` → `sumaclara`).
 
 Copy the `DeployRoleArn` output, then in GitHub go to the repository's **Settings → Secrets and variables → Actions → Variables**, and add:
 

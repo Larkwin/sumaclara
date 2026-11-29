@@ -28,9 +28,9 @@ new TraceStack(app, 'TraceStack', {
 new GithubDeployStack(app, 'GithubDeployStack', {
   env,
   description: 'Trace: the role GitHub Actions deploys with',
-  repository: 'Larkwin/sdg-trace',
+  repository: 'Larkwin/sumaclara',
   // The repository uses GitHub's immutable OIDC subjects (owner and repository IDs).
-  subjectPrefix: 'repo:Larkwin@263109032/sdg-trace@1475136838',
+  subjectPrefix: 'repo:Larkwin@263109032/sumaclara@1475136838',
   branch: 'main',
   existingProviderArn: app.node.tryGetContext('githubOidcProviderArn') as string | undefined,
 })

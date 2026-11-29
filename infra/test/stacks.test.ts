@@ -271,8 +271,8 @@ describe('GitHub deploy role', () => {
   const gh = Template.fromStack(
     new GithubDeployStack(new App(), 'Gh', {
       env,
-      repository: 'Larkwin/sdg-trace',
-      subjectPrefix: 'repo:Larkwin@263109032/sdg-trace@1475136838',
+      repository: 'Larkwin/sumaclara',
+      subjectPrefix: 'repo:Larkwin@263109032/sumaclara@1475136838',
       branch: 'main',
     }),
   )
@@ -288,7 +288,7 @@ describe('GitHub deploy role', () => {
             Condition: {
               StringEquals: {
                 'token.actions.githubusercontent.com:aud': 'sts.amazonaws.com',
-                'token.actions.githubusercontent.com:sub': 'repo:Larkwin@263109032/sdg-trace@1475136838:ref:refs/heads/main',
+                'token.actions.githubusercontent.com:sub': 'repo:Larkwin@263109032/sumaclara@1475136838:ref:refs/heads/main',
               },
             },
           }),
@@ -310,8 +310,8 @@ describe('GitHub deploy role', () => {
     const reuse = Template.fromStack(
       new GithubDeployStack(new App(), 'Gh2', {
         env,
-        repository: 'Larkwin/sdg-trace',
-        subjectPrefix: 'repo:Larkwin@263109032/sdg-trace@1475136838',
+        repository: 'Larkwin/sumaclara',
+        subjectPrefix: 'repo:Larkwin@263109032/sumaclara@1475136838',
         branch: 'main',
         existingProviderArn: 'arn:aws:iam::123456789012:oidc-provider/token.actions.githubusercontent.com',
       }),
