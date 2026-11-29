@@ -15,7 +15,7 @@ import { TrailEnd } from './TrailEnd.tsx'
 import { Toast, TOAST_MS } from '../Toast.tsx'
 import { Sheet } from '../Sheet.tsx'
 import { Tips } from './Tips.tsx'
-import { setTipsSeen, tipsSeen } from './tips.ts'
+import { setTipsSeen, shouldShowTips } from './tips.ts'
 import './trace.css'
 
 const LENS_ICONS: Record<Lens, string> = {
@@ -56,6 +56,8 @@ export function TraceScreen(props: {
   openOther?: (item: string) => (() => void) | undefined
   /** Opens How to read, remembering where this trace was. */
   onGuide?: (path: string[], lens: Lens) => void
+  /** Someone with saves has used the app before: no first-run tips. */
+  hasSaves?: boolean
 }) {
   const { bundle, locale, onExit, onSave, saved, savedCopy, offline, notice, openOther, onGuide } = props
   const [path, setPath] = useState<string[]>(() => startPath(bundle, props.initialPath))
@@ -69,7 +71,7 @@ export function TraceScreen(props: {
   const [toast, setToast] = useState<string | null>(null)
   const [producer, setProducer] = useState(false)
   // The first-run tips: on the first trace opened, at its top level, in Made of.
-  const [tipsOn, setTipsOn] = useState(() => !tipsSeen() && !props.savedCopy)
+  const [tipsOn, setTipsOn] = useState(() => !props.savedCopy && shouldShowTips(Boolean(props.hasSaves)))
   const endTips = () => {
     setTipsSeen(true)
     setTipsOn(false)

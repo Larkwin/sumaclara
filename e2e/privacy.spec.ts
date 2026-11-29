@@ -1,7 +1,8 @@
 // What the privacy policy promises, checked in a browser: the page is there in
 // both languages and linked from the site and the app; the site sets no
 // cookies; and the app stores nothing on the device until something is saved.
-import { expect, test, type Page } from '@playwright/test'
+import type { Page } from '@playwright/test'
+import { expect, test } from './fixtures.ts'
 
 /** Paths in the IndexedDB store Capacitor's file system uses in a browser. */
 async function storedFiles(page: Page): Promise<string[]> {

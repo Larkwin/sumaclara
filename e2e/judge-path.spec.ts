@@ -1,7 +1,8 @@
 // The judge's path, in English (the default): open a sample, complete the task,
 // save, and get the saved result back. Plus the missing-data, failure and
 // offline cases, and the switch to Spanish.
-import { expect, test, type Page } from '@playwright/test'
+import type { Page } from '@playwright/test'
+import { expect, test } from './fixtures.ts'
 
 const SYNC = 'http://127.0.0.1:4175'
 

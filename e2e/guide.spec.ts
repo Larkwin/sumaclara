@@ -1,10 +1,9 @@
 // How to read, and the three first-run tips over the first trace.
-import { expect, test } from '@playwright/test'
+import { test as plain } from '@playwright/test'
+import { expect, test } from './fixtures.ts'
 
-test.describe('first run', () => {
-  test.use({ storageState: { cookies: [], origins: [] } })
-
-  test('three tips ring the drawing, a label and the lenses, once; How to read brings them back', async ({ page }) => {
+plain.describe('first run', () => {
+  plain('three tips ring the drawing, a label and the lenses, once; How to read brings them back', async ({ page }) => {
     await page.goto('/')
     await page.getByRole('button', { name: /BRAND1/ }).click()
     const tip = page.getByRole('dialog', { name: 'Tip' })
@@ -17,6 +16,8 @@ test.describe('first run', () => {
     await expect(tip).toContainText('Tip 3 of 3')
     await tip.getByRole('button', { name: 'Got it' }).click()
     await expect(tip).toHaveCount(0)
+    // Remembered for this session only: the privacy policy promises nothing on the device before a save.
+    expect(await page.evaluate(() => Object.keys(localStorage).length)).toBe(0)
 
     // Seen: not again on the next trace.
     await page.getByRole('button', { name: 'Back', exact: true }).click()

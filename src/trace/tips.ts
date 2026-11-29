@@ -1,24 +1,17 @@
-// Whether the three first-run tips have been seen. A convenience on this
-// device only: if storage is unavailable the tips simply show again.
-const KEY = 'sumaclara.tipsDone'
-let seen: boolean | undefined
+// Whether to show the three first-run tips. Nothing is stored for this: the
+// privacy policy promises nothing on the device before a save. The tips show
+// to someone with no saves yet, once per session, and again when asked from
+// How to read. (Tests set `__sumaclaraTipsSeen` on the page to start without them.)
+type State = 'unset' | 'seen' | 'again'
 
-export function tipsSeen(): boolean {
-  if (seen !== undefined) return seen
-  try {
-    seen = localStorage.getItem(KEY) === '1'
-  } catch {
-    seen = false
-  }
-  return seen
+let state: State = (globalThis as { __sumaclaraTipsSeen?: boolean }).__sumaclaraTipsSeen ? 'seen' : 'unset'
+
+/** Show the tips? Not to someone who already has saves, unless they asked for them again. */
+export function shouldShowTips(hasSaves: boolean): boolean {
+  return state === 'again' || (state === 'unset' && !hasSaves)
 }
 
-export function setTipsSeen(value: boolean): void {
-  seen = value
-  try {
-    if (value) localStorage.setItem(KEY, '1')
-    else localStorage.removeItem(KEY)
-  } catch {
-    // Remembered for this session only.
-  }
+/** Seen (Skip, Got it, Escape), or asked for again from How to read. */
+export function setTipsSeen(seen: boolean): void {
+  state = seen ? 'seen' : 'again'
 }

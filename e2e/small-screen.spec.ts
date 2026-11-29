@@ -1,6 +1,6 @@
 // A small phone (iPhone SE size). The peek card must show whole: its title,
 // grade and the way down, even when its lines need more room than the band has.
-import { expect, test } from '@playwright/test'
+import { expect, test } from './fixtures.ts'
 
 test.use({ viewport: { width: 375, height: 667 } })
 

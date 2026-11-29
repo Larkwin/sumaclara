@@ -1,7 +1,7 @@
 // The prototype's UX, kept: Ask's hero and switch, the suggested match, the
 // cue on deeper parts, Journey's All parts and named stop actions, the
 // producer sheet, and the Saved card with Earlier below it.
-import { expect, test } from '@playwright/test'
+import { expect, test } from './fixtures.ts'
 
 test('Ask: the hero, the Photo / Type switch, and a suggested match as you type', async ({ page }) => {
   await page.goto('/')

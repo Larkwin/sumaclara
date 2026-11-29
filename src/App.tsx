@@ -189,6 +189,7 @@ export default function App() {
         offline={!online}
         notice={view.notice}
         onGuide={(path, lens) => setView({ kind: 'guide', from: { ...view, path, lens } })}
+        hasSaves={saves.all().length > 0}
         openOther={(item) => {
           const entry = catalogue?.find((e) => e.item === item)
           return entry ? () => void openEntry(entry, view.back) : undefined
