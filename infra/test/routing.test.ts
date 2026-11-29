@@ -56,6 +56,14 @@ describe('routing on sumaclara.org', () => {
     expect(served(route(D, 'www.sumaclara.org', '/privacy'))).toBe('301 https://sumaclara.org/privacy')
   })
 
+  it('serves the pitch deck at /pitch on every host', () => {
+    for (const host of ['sumaclara.org', 'app.sumaclara.org', 'd1ygma80xyigxw.cloudfront.net']) {
+      expect(served(route(D, host, '/pitch'))).toBe('/site/pitch.html')
+      expect(served(route(D, host, '/pitch/'))).toBe('/site/pitch.html')
+    }
+    expect(served(route(D, 'www.sumaclara.org', '/pitch'))).toBe('301 https://sumaclara.org/pitch')
+  })
+
   it("sends the site's Open buttons to the app's host", () => {
     expect(served(route(D, 'sumaclara.org', '/app'))).toBe('302 https://app.sumaclara.org/')
     expect(served(route(D, 'app.sumaclara.org', '/app'))).toBe('302 /')

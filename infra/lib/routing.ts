@@ -11,6 +11,7 @@
 //   /about                    the site's home page
 //   /details                  its long version: the details, the principles, all the sources
 //   /privacy                  its privacy policy (linked from the app and the stores)
+//   /pitch                    the pitch deck (/pitch#present for the big screen)
 //   /app                      where the site's buttons point: app.<domain>/ from the
 //                             site's own host, / everywhere else
 //   a path with no extension  the app (/, /t/<id>)
@@ -62,6 +63,10 @@ function handler(event) {
   }
   if (uri === '/privacy' || uri === '/privacy/') {
     request.uri = '/site/privacy.html';
+    return request;
+  }
+  if (uri === '/pitch' || uri === '/pitch/') {
+    request.uri = '/site/pitch.html';
     return request;
   }
 

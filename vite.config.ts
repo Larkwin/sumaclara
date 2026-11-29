@@ -17,6 +17,7 @@ export default defineConfig({
         site: resolve(import.meta.dirname, 'site/index.html'),
         details: resolve(import.meta.dirname, 'site/details.html'),
         privacy: resolve(import.meta.dirname, 'site/privacy.html'),
+        pitch: resolve(import.meta.dirname, 'site/pitch.html'),
       },
     },
   },
