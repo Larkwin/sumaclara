@@ -2,7 +2,7 @@
 
 Ask about anything you buy or use. See what it is made of, where each part has been and what it took, with every fact graded and sourced. No scores, no verdicts. Hackathon entry for UN SDG target 12.8, for Costa Rica. Opens in English, with Spanish one tap away.
 
-Name: Sumaclara (first called Trace). The site is at https://sumaclara.org and the app at https://app.sumaclara.org. App ID: `co.larkwin.trace`. Where the build stands and what comes next: [STATUS.md](STATUS.md).
+Name: Sumaclara (first called Trace). The site is at https://sumaclara.org and the app at https://app.sumaclara.org. App ID: `org.sumaclara.app` (iOS and Android). Where the build stands and what comes next: [STATUS.md](STATUS.md).
 
 ## Design docs
 

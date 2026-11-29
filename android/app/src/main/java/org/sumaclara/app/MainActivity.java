@@ -1,4 +1,4 @@
-package co.larkwin.trace;
+package org.sumaclara.app;
 
 import com.getcapacitor.BridgeActivity;
 
