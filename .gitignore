@@ -45,3 +45,6 @@ playwright-report/
 dist-android/
 # Store screenshots from npm run store:assets
 dist-store/
+
+# Local drafts from Claude (the pitch with speaker notes): never committed
+Claude outputs/
