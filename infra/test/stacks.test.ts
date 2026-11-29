@@ -16,6 +16,7 @@ function fakeSite(): string {
   writeFileSync(join(dir, 'site', 'index.html'), '<!doctype html><title>Trace: about</title>')
   writeFileSync(join(dir, 'site', 'details.html'), '<!doctype html><title>Trace: in detail</title>')
   writeFileSync(join(dir, 'site', 'privacy.html'), '<!doctype html><title>Privacy</title>')
+  writeFileSync(join(dir, 'site', 'pitch.html'), '<!doctype html><title>Sumaclara pitch</title>')
   writeFileSync(join(dir, 'assets', 'index-abc123.js'), 'console.log(1)')
   writeFileSync(join(dir, 'bundles', 'index.json'), '[]')
   writeFileSync(join(dir, 'bundles', 'match.json'), '{"products":[],"categories":[]}')
@@ -224,7 +225,7 @@ describe('web hosting', () => {
     ])
     expect(deployments.every((d) => d.Prune === false)).toBe(true)
     const entry = deployments.find((d) => d.SystemMetadata['cache-control'] === 'no-cache')!
-    expect(entry.DistributionPaths).toEqual(['/index.html', '/site/index.html', '/site/details.html', '/site/privacy.html', '/bundles/index.json', '/bundles/match.json'])
+    expect(entry.DistributionPaths).toEqual(['/index.html', '/site/index.html', '/site/details.html', '/site/privacy.html', '/site/pitch.html', '/bundles/index.json', '/bundles/match.json'])
   })
 
   it('serves sumaclara.org, www and app with a DNS-validated certificate and TLS 1.2, given its zone', () => {

@@ -54,9 +54,9 @@ export interface TraceStackProps extends StackProps {
 }
 
 // Files that change in place with every build: uploaded uncached, after the rest,
-// and invalidated on each deploy. The app, the site's three pages, the catalogue
+// and invalidated on each deploy. The app, the site's four pages, the catalogue
 // of traces, and the product list photos are matched against.
-const ENTRY_POINTS = ['index.html', 'site/index.html', 'site/details.html', 'site/privacy.html', 'bundles/index.json', 'bundles/match.json']
+const ENTRY_POINTS = ['index.html', 'site/index.html', 'site/details.html', 'site/privacy.html', 'site/pitch.html', 'bundles/index.json', 'bundles/match.json']
 
 // The origins Capacitor serves the native apps from.
 const NATIVE_ORIGINS = ['capacitor://localhost', 'https://localhost']
