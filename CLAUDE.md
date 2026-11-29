@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Sumaclara (one word; first called Trace, and the repository is still `sdg-trace`): a phone-first app (plus a one-page site) that shows what a product or service is made of, where each part has been and what it took. Hackathon build for UN SDG 12.8, Costa Rica.
+Sumaclara (one word; first called Trace, and the repository is still `sdg-trace`): a phone-first app (plus a short public site) that shows what a product or service is made of, where each part has been and what it took. Hackathon build for UN SDG 12.8, Costa Rica.
 
 Read the technical design doc before changing data shapes or drawings: https://claude.ai/artifact/LLh1YE4CKJUWApG6LhHoR5
 
@@ -14,8 +14,8 @@ What is left to do is tracked in the [Sumaclara Tracker](https://claude.ai/artif
 - **No scores, ratings or verdicts.** No red, amber or green. Grades are never shown by colour.
 - **Grades are stored as five values:** `documented`, `disclosed`, `typical`, `modelled`, `unknown`. Screens show words: Proven, Company says, Typical, Estimate, Unknown (in Spanish: Probado, La empresa dice, Típico, Estimación, Desconocido). Drawings and maps show three line styles: solid for documented, dashed for the middle three, a cut for unknown.
 - **Unknown is a result.** Write it out where the value would be; never blank, never zero.
-- **The accent colour (`--accent`, #FFC94D) means "tappable" and nothing else.**
-- **English is the default display language; Spanish is the source language.** The app opens in English because the demo audience reads English (decided 28 November 2026); Spanish is one tap away. Every screen string goes in `src/i18n/es-CR.json` first, then `en.json` (the one-page site's words: `site/i18n/`, the same way). Data is written in Spanish, and every data string needs English in `data/i18n/en.yaml` (`npm run data:strings` lists gaps; a published item without full English fails the build). Leave about 25% extra room for Spanish.
+- **The accent colour (`--accent`, #FFC94D) means "tappable" and nothing else.** That holds in the app. The public site (`site/`) is a marketing page and may also use it as a highlight, always as a fill behind navy text or on navy (decided 29 November 2026); grades there are still never shown by colour.
+- **English is the default display language; Spanish is the source language.** The app opens in English because the demo audience reads English (decided 28 November 2026); Spanish is one tap away. Every screen string goes in `src/i18n/es-CR.json` first, then `en.json` (the site's words: `site/i18n/`, the same way). Data is written in Spanish, and every data string needs English in `data/i18n/en.yaml` (`npm run data:strings` lists gaps; a published item without full English fails the build). Leave about 25% extra room for Spanish.
 - **Models are for photo matching only.** No generated drawings (the current drawings stay) and no machine translation job.
 - **Samples are always stamped** and use invented companies only (BRAND1, BRAND2, BRAND3, REFINERY1, PROCESSOR1).
 - **Saved traces open offline.** Fonts are bundled; nothing on the trace screen may need the network.
@@ -23,7 +23,7 @@ What is left to do is tracked in the [Sumaclara Tracker](https://claude.ai/artif
 
 ## Commands
 
-- `npm run dev`: compile data, then the web dev server (the app at `/`, the one-page site at `/about`, its privacy policy at `/privacy`)
+- `npm run dev`: compile data, then the web dev server (the app at `/`, the site's home page at `/about`, its long version at `/details`, its privacy policy at `/privacy`)
 - `npm run data:check`: check `data/` and list missing fields per item
 - `npm run data:strings`: list data text with no current English, as a stub for `data/i18n/en.yaml`
 - `npm run maps`: redraw the base maps in `src/maps/` from `data/registry/maps.yaml` (bump a map's version when its drawing changes; commit the output)

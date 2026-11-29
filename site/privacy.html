@@ -21,29 +21,58 @@
   <body class="privacy">
     <a class="skip" href="#policy" data-t="skip"></a>
 
-    <header class="masthead">
-      <div class="masthead-inner">
+    <header class="nav sheet">
+      <div class="wrap nav-inner">
         <a class="brand" href="/about" data-t-aria-label="brand.home">
-          <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
-            <line x1="12" y1="3" x2="12" y2="29" class="mark-centre" />
-            <ellipse cx="12" cy="9" rx="7" ry="2" class="mark-part" />
-            <path d="M5 17 L7 25 Q12 27 17 25 L19 17" class="mark-part" />
-            <ellipse cx="12" cy="17" rx="7" ry="2" class="mark-part" />
-            <path d="M19 9 H27" class="mark-tap" />
-          </svg>
+          <img class="brand-mark" src="/favicon.svg" width="30" height="30" alt="" />
           <span class="brand-word">Sumaclara</span>
         </a>
-        <div class="masthead-actions">
-          <button type="button" class="btn btn-quiet btn-small" id="lang" lang="es" data-t-aria-label="lang.button">
-            <span class="wide-only" data-t="lang.button"></span><span class="narrow-only" aria-hidden="true" data-t="lang.short"></span>
-          </button>
-          <a class="btn btn-small" href="/app"><span class="wide-only" data-t="nav.open"></span><span class="narrow-only" data-t="nav.openShort"></span></a>
-        </div>
+        <nav class="nav-links" data-t-aria-label="nav.label">
+          <a class="nav-link" href="/about#down" data-t="nav.down"></a>
+          <a class="nav-link" href="/about#route" data-t="nav.route"></a>
+          <a class="nav-link" href="/about#sure" data-t="nav.sure"></a>
+          <a class="nav-link" href="/about#why" data-t="nav.why"></a>
+          <details class="menu">
+            <summary class="menu-button">
+              <span class="menu-wide" data-t="nav.details"></span>
+              <span class="menu-narrow vh" data-t="nav.menu"></span>
+              <svg class="menu-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+              <svg class="menu-chevron" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4" /></svg>
+            </summary>
+            <div class="menu-panel">
+              <p class="menu-head menu-home" data-t="menu.home"></p>
+              <ul class="menu-list menu-home">
+                <li><a href="/about#down" data-t="nav.down"></a></li>
+                <li><a href="/about#route" data-t="nav.route"></a></li>
+                <li><a href="/about#sure" data-t="nav.sure"></a></li>
+                <li><a href="/about#why" data-t="nav.why"></a></li>
+              </ul>
+              <p class="menu-head" data-t="nav.details"></p>
+              <ul class="menu-list">
+                <li><a href="/details" data-t="menu.all"></a></li>
+                <li><a href="/details#idea" data-t="idea.kicker"></a></li>
+                <li><a href="/details#figures" data-t="why.kicker"></a></li>
+                <li><a href="/details#how" data-t="how.kicker"></a></li>
+                <li><a href="/details#journey" data-t="journey.kicker"></a></li>
+                <li><a href="/details#grades" data-t="grades.kicker"></a></li>
+                <li><a href="/details#goal" data-t="nav.goal"></a></li>
+                <li><a href="/details#principles" data-t="principles.kicker"></a></li>
+                <li><a href="/details#records" data-t="try.kicker"></a></li>
+                <li><a href="/details#free" data-t="free.kicker"></a></li>
+                <li><a href="/details#sources" data-t="sources.kicker"></a></li>
+              </ul>
+            </div>
+          </details>
+        </nav>
+        <button type="button" class="btn btn-quiet btn-small lang" id="lang" lang="es" data-t-aria-label="lang.button">
+          <span class="wide-only" data-t="lang.button"></span><span class="narrow-only" aria-hidden="true" data-t="lang.short"></span>
+        </button>
+        <a class="btn btn-small" href="/app"><span class="wide-only" data-t="nav.open"></span><span class="narrow-only" data-t="nav.openShort"></span></a>
       </div>
     </header>
 
     <main id="top">
-      <section class="band band-navy pv-hero" aria-labelledby="pv-title">
+      <section class="band sheet pv-hero" aria-labelledby="pv-title">
         <div class="wrap">
           <p class="eyebrow" data-t="pv.eyebrow"></p>
           <h1 id="pv-title" data-t="pv.title"></h1>
@@ -52,7 +81,7 @@
         </div>
       </section>
 
-      <section class="band band-paper pv-body" id="policy">
+      <section class="band pv-body" id="policy">
         <div class="wrap pv-wrap">
           <h2 data-t="pv.short.title"></h2>
           <ul class="pv-short">
@@ -177,12 +206,12 @@
     </main>
 
     <footer class="foot">
-      <div class="wrap foot-grid">
-        <div class="foot-copy">
-          <p data-t="foot.about"></p>
-          <p data-t="foot.un"></p>
-          <p><a href="/about" data-t="pv.foot.site"></a> · <a href="#top" data-t="foot.top"></a></p>
+      <div class="wrap foot-inner">
+        <div>
+          <p data-t="foot.line1"></p>
+          <p data-t="foot.line2"></p>
         </div>
+        <p class="foot-links"><a href="/about" data-t="pv.foot.site"></a> · <a href="/details" data-t="nav.details"></a> · <a href="#top" data-t="foot.top"></a></p>
       </div>
     </footer>
 
